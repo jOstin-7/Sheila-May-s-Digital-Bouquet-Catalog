@@ -6,7 +6,10 @@ export default function PublicLayout() {
     <>
       <header className="nav">
         <div className="wrap nav-in">
-          <Link to="/" className="logo">Sheila May's Blossoms</Link>
+          <Link to="/" className="brand">
+            <span className="logo-ph" aria-hidden="true">Logo</span>
+            <span className="brand-name">Sheila May's Blossoms</span>
+          </Link>
           <input type="checkbox" id="nav-toggle" className="nav-toggle" />
           <label htmlFor="nav-toggle" className="burger" aria-label="Open menu">☰</label>
           <nav className="links" aria-label="Main">
