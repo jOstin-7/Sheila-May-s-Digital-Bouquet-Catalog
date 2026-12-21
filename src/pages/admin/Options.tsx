@@ -1,6 +1,6 @@
 import { categories, colors, flowerTypes, occasions } from '../../data/sample.ts'
 
-const linkBtn = 'cursor-pointer pl-3 text-magenta'
+const linkBtn = 'cursor-pointer pl-3 text-magenta hover:text-magenta-dark hover:underline'
 
 function List({ title, items }: { title: string; items: string[] }) {
   return (
