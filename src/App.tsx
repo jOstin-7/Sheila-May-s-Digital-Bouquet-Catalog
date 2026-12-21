@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import BodyBlooms from './components/BodyBlooms.tsx'
 import PublicLayout from './components/PublicLayout.tsx'
 import AdminLayout from './components/AdminLayout.tsx'
 import Home from './pages/public/Home.tsx'
@@ -18,6 +19,8 @@ import Present from './pages/admin/Present.tsx'
 
 export default function App() {
   return (
+    <>
+    <BodyBlooms />
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
@@ -39,5 +42,6 @@ export default function App() {
         <Route path="shop-info" element={<ShopInfo />} />
       </Route>
     </Routes>
+    </>
   )
 }

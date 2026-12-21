@@ -13,7 +13,7 @@ function Group({ title, items }: { title: string; items: string[] }) {
 
 export default function FilterPanel() {
   return (
-    <form aria-label="Filters">
+    <form aria-label="Filters" className="rounded-xl border border-line bg-white p-4">
       <label className="field">Search<input type="search" placeholder="Search arrangements" /></label>
       <Group title="Category" items={categories} />
       <Group title="Occasion" items={occasions.map((o) => o.name)} />

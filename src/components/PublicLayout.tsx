@@ -17,21 +17,21 @@ export default function PublicLayout() {
           <input type="checkbox" id="nav-toggle" className="peer hidden" />
           <label htmlFor="nav-toggle" className="block cursor-pointer text-[1.6rem] md:hidden" aria-label="Open menu">☰</label>
           <nav
-            className="absolute inset-x-0 top-[72px] hidden flex-col items-start gap-3.5 border-b border-[#ecbdd3] bg-header px-5 py-4 peer-checked:flex md:static md:flex md:flex-row md:items-center md:gap-[26px] md:border-0 md:bg-transparent md:p-0 [&_a.active]:border-b-2 [&_a.active]:border-magenta [&_a.active]:text-magenta"
+            className="absolute inset-x-0 top-[72px] hidden flex-col items-start gap-3.5 border-b border-[#ecbdd3] bg-header px-5 py-4 peer-checked:flex md:static md:flex md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0"
             aria-label="Main"
           >
-            <NavLink to="/" end>Home</NavLink>
-            <NavLink to="/catalog">Catalog</NavLink>
+            <NavLink to="/" end className="nav-link">Home</NavLink>
+            <NavLink to="/catalog" className="nav-link">Catalog</NavLink>
             <div className="group relative">
-              <button type="button" className="cursor-pointer hover:text-magenta">Occasions ▾</button>
-              <ul className="dropdown-menu static block min-w-[230px] border-0 pt-1 pl-3 md:absolute md:top-full md:left-[-12px] md:hidden md:border md:border-line md:bg-white md:py-2 md:pl-0 md:group-focus-within:block md:group-hover:block">
+              <button type="button" className="nav-link">Occasions ▾</button>
+              <ul className="dropdown-menu static block min-w-[230px] border-0 pt-1 pl-3 md:absolute md:top-full md:left-0 md:hidden md:rounded-xl md:border md:border-line md:bg-white md:p-1.5 md:pl-1.5 md:shadow-[0_12px_28px_rgba(138,22,72,.18)] md:group-focus-within:block md:group-hover:block">
                 {occasions.map((o) => (
-                  <li key={o.slug}><Link to={`/catalog?occasion=${o.slug}`} className="block px-4 py-2 hover:bg-blush">{o.name}</Link></li>
+                  <li key={o.slug}><Link to={`/catalog?occasion=${o.slug}`} className="block rounded-lg px-4 py-2 hover:bg-blush">{o.name}</Link></li>
                 ))}
               </ul>
             </div>
-            <NavLink to="/about">About</NavLink>
-            <NavLink to="/contact">Contact</NavLink>
+            <NavLink to="/about" className="nav-link">About</NavLink>
+            <NavLink to="/contact" className="nav-link">Contact</NavLink>
           </nav>
         </div>
       </header>
