@@ -1,8 +1,24 @@
 import { Link } from 'react-router-dom'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
+import FlowerIcon from '../../components/FlowerIcon.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
-import { occasions, products } from '../../data/sample.ts'
+import { flowerTypes, occasions, products } from '../../data/sample.ts'
+
+// Petal colour for each flower's card. Static for now, like the flower list itself.
+const flowerColors: Record<string, string> = {
+  Roses: '#e0679a',
+  Sunflowers: '#f6c453',
+  Lilies: '#f7b6d2',
+  Carnations: '#e0457b',
+  Gerbera: '#f08a4b',
+  "Baby's breath": '#b9d9c8',
+}
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+// Shared by every card in the flower picker, including "Browse all", so they match.
+const flowerCard =
+  'flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-white px-4 py-5 text-center font-bold text-ink transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-magenta hover:text-magenta hover:shadow-[0_8px_20px_rgba(138,22,72,.14)] active:translate-y-0 active:scale-95'
 
 export default function Home() {
   return (
@@ -37,20 +53,20 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="relative overflow-hidden bg-leaf-tint pt-6 pb-7 text-center" aria-labelledby="occ-title">
+      <section className="relative overflow-hidden bg-leaf-tint py-3 text-center" aria-labelledby="occ-title">
         {/* Leaves growing in from the left and right edges */}
-        <Leaf className="-left-5 top-1 size-16 rotate-[20deg] text-leaf/25" />
-        <Leaf className="-left-2 bottom-0 size-10 -rotate-[35deg] text-leaf/20" />
-        <Leaf className="-right-5 top-2 size-16 -rotate-[200deg] text-leaf/25" />
-        <Leaf className="-right-1 bottom-0 size-10 rotate-[150deg] text-leaf/20" />
-        <div className="wrap relative">
-          <h2 id="occ-title" className="mb-3 text-[.9rem] tracking-[.14em] text-leaf uppercase">Shop by occasion</h2>
-          <ul className="flex flex-wrap justify-center gap-x-3.5 gap-y-2.5">
+        <Leaf className="-left-4 -top-1 size-12 rotate-[20deg] text-leaf/25" />
+        <Leaf className="-left-1 -bottom-1 size-8 -rotate-[35deg] text-leaf/20" />
+        <Leaf className="-right-4 -top-1 size-12 -rotate-[200deg] text-leaf/25" />
+        <Leaf className="-right-1 -bottom-1 size-8 rotate-[150deg] text-leaf/20" />
+        <div className="wrap-wide relative flex flex-col items-center gap-1.5">
+          <h2 id="occ-title" className="m-0 shrink-0 text-[.9rem] tracking-[.14em] whitespace-nowrap text-leaf uppercase">Shop by occasion</h2>
+          <ul className="flex max-w-full flex-nowrap justify-center-safe gap-2.5 overflow-x-auto px-1 py-1.5">
             {occasions.map((o) => (
-              <li key={o.slug}>
+              <li key={o.slug} className="shrink-0">
                 <Link
                   to={`/catalog?occasion=${o.slug}`}
-                  className="block rounded-full border border-leaf/30 bg-white/60 px-5 py-[7px] text-[.95rem] font-bold text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(31,95,70,.2)] active:translate-y-0 active:scale-95"
+                  className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold whitespace-nowrap text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(31,95,70,.2)] active:translate-y-0 active:scale-95"
                 >
                   {o.name}
                 </Link>
@@ -66,6 +82,29 @@ export default function Home() {
             {/* TODO: pick these at random based on the day; for now, the first four */}
             {products.slice(0, 4).map((p) => <ProductCard key={p.id} {...p} />)}
           </div>
+        </div>
+      </section>
+      <section className="px-5 pb-12" aria-labelledby="flower-title">
+        <div className="wrap">
+          <h2 id="flower-title" className="mb-[.6em] font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Choose your kind of flower</h2>
+          {/* TODO: list every flower currently available in the database; for now, the static list */}
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+            {flowerTypes.map((f) => (
+              <li key={f}>
+                <Link to={`/catalog?flower=${slugify(f)}`} className={flowerCard}>
+                  <FlowerIcon color={flowerColors[f]} className="size-10" />
+                  {f}
+                </Link>
+              </li>
+            ))}
+            {/* Fixed: always the last card, whatever flowers the list holds */}
+            <li>
+              <Link to="/catalog" className={flowerCard}>
+                <span className="grid size-10 place-items-center rounded-full bg-leaf-tint text-[1.3rem] text-leaf" aria-hidden="true">→</span>
+                Browse all
+              </Link>
+            </li>
+          </ul>
         </div>
       </section>
     </>
