@@ -1,24 +1,17 @@
 import { Link } from 'react-router-dom'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
-import FlowerIcon from '../../components/FlowerIcon.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import { flowerTypes, occasions, products } from '../../data/sample.ts'
 
-// Petal colour for each flower's card. Static for now, like the flower list itself.
-const flowerColors: Record<string, string> = {
-  Roses: '#e0679a',
-  Sunflowers: '#f6c453',
-  Lilies: '#f7b6d2',
-  Carnations: '#e0457b',
-  Gerbera: '#f08a4b',
-  "Baby's breath": '#b9d9c8',
-}
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-// Shared by every card in the flower picker, including "Browse all", so they match.
+// Shared by every card in the flower picker, including "Browse all", so they match:
+// a tall arched card with a thin outer line, and a photo slot above the name.
 const flowerCard =
-  'flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-white px-4 py-5 text-center font-bold text-ink transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-magenta hover:text-magenta hover:shadow-[0_8px_20px_rgba(138,22,72,.14)] active:translate-y-0 active:scale-95'
+  'flex h-full flex-col items-center gap-3 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
+const flowerSlot = 'grid aspect-[4/5] w-full place-items-center rounded-t-[999px] rounded-b-2xl'
+const flowerName = 'flex min-h-[2.6rem] items-center'
 
 export default function Home() {
   return (
@@ -75,33 +68,34 @@ export default function Home() {
           </ul>
         </div>
       </section>
-      <section className="px-5 py-10">
-        <div className="wrap">
+      <section className="py-14">
+        <div className="wrap-wide">
           <h2 className="mb-[.6em] font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Today's picks</h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-7">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-8">
             {/* TODO: pick these at random based on the day; for now, the first four */}
             {products.slice(0, 4).map((p) => <ProductCard key={p.id} {...p} />)}
           </div>
         </div>
       </section>
-      <section className="px-5 pb-12" aria-labelledby="flower-title">
-        <div className="wrap">
+      <section className="pb-16" aria-labelledby="flower-title">
+        <div className="wrap-wide">
           <h2 id="flower-title" className="mb-[.6em] font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Choose your kind of flower</h2>
           {/* TODO: list every flower currently available in the database; for now, the static list */}
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+          <ul className="-mx-2 grid auto-cols-[minmax(130px,190px)] grid-flow-col justify-center-safe gap-6 overflow-x-auto px-2 pt-2 pb-5">
             {flowerTypes.map((f) => (
               <li key={f}>
                 <Link to={`/catalog?flower=${slugify(f)}`} className={flowerCard}>
-                  <FlowerIcon color={flowerColors[f]} className="size-10" />
-                  {f}
+                  {/* TODO: replace this placeholder with a photo of the flower */}
+                  <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
+                  <span className={flowerName}>{f}</span>
                 </Link>
               </li>
             ))}
-            {/* Fixed: always the last card, whatever flowers the list holds */}
+            {/* Fixed: always the last card, same size and shape as the flowers */}
             <li>
               <Link to="/catalog" className={flowerCard}>
-                <span className="grid size-10 place-items-center rounded-full bg-leaf-tint text-[1.3rem] text-leaf" aria-hidden="true">→</span>
-                Browse all
+                <span className={`${flowerSlot} bg-leaf-tint font-sans text-[2rem] text-leaf`} aria-hidden="true">→</span>
+                <span className={flowerName}>Browse all</span>
               </Link>
             </li>
           </ul>
