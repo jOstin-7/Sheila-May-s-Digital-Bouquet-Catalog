@@ -23,8 +23,7 @@ p{margin:0 0 1em;max-width:62ch}
 .nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:10}
 .nav-in{display:flex;justify-content:flex-start;align-items:center;gap:24px;height:72px}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto;color:var(--magenta);text-decoration:none}
-.logo-ph{flex:none;width:44px;height:44px;display:grid;place-items:center;border:2px dashed var(--magenta);border-radius:50%;background:var(--blush);color:var(--magenta);font-size:.7rem;font-weight:bold;text-transform:uppercase;letter-spacing:.04em}
-.brand-name{font-weight:bold;font-size:1.2rem;line-height:1.1}
+.brand-logo{display:block;height:60px;width:auto}
 .links{display:flex;gap:26px;align-items:center}
 .links a.active{color:var(--magenta);border-bottom:2px solid var(--magenta)}
 .drop{position:relative}.drop button{font:inherit;background:none;border:0;cursor:pointer;padding:0;color:inherit}
@@ -33,9 +32,18 @@ p{margin:0 0 1em;max-width:62ch}
 .drop:hover ul,.drop:focus-within ul{display:block}
 .nav-toggle,.burger{display:none}
 /* home */
-.hero{background:var(--blush);padding:56px 0}
-.hero-in{text-align:center;max-width:720px;margin:0 auto}
-.hero-in p{margin:0 auto 1.5em}
+.hero{background:var(--blush);padding:56px 0;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:center}
+.hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.hero-copy .eyebrow{margin:0 0 18px;color:var(--leaf);font-size:.8rem;font-weight:bold;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:400;font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:1.05;letter-spacing:-.01em;color:var(--ink);margin:0 0 .45em}
+.hero h1 em{color:var(--magenta);font-style:italic;white-space:nowrap}
+.hero .lead{font-size:1.15rem;color:var(--stone);max-width:46ch;margin:0 0 1.8em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero-actions .btn{border-radius:999px;padding:.8em 1.7em}
+.hero-art{position:relative;justify-self:center;width:min(100%,400px)}
+.hero-art::before{content:"";position:absolute;inset:18px -18px -18px 18px;border:2px solid var(--leaf);border-radius:999px 999px 28px 28px}
+.hero-photo{position:relative;aspect-ratio:4/5;display:grid;place-items:center;border-radius:999px 999px 28px 28px;background:linear-gradient(165deg,#F6C9DC,#E4F1EA);color:var(--stone);font-size:.95rem;box-shadow:0 28px 50px -12px rgba(138,22,72,.35),0 10px 20px rgba(35,32,31,.12)}
+.hero-badge{position:absolute;left:-22px;bottom:36px;width:96px;height:96px;display:grid;place-items:center;text-align:center;border-radius:50%;background:var(--leaf);color:#fff;font-size:.78rem;font-weight:bold;line-height:1.15;text-transform:uppercase;letter-spacing:.06em;box-shadow:0 6px 16px rgba(31,95,70,.25)}
 .occasions{background:#fff;border-bottom:1px solid var(--line);padding:32px 0;text-align:center}
 .occasions h2{margin:0 0 16px;font-size:1.1rem;color:var(--magenta-dark);text-transform:uppercase;letter-spacing:.08em}
 .occ-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px}
@@ -84,7 +92,7 @@ input[type=checkbox]{width:auto}
 .present header,.present footer{display:flex;justify-content:space-between;align-items:end;gap:16px}
 .present select{max-width:260px}
 .stage{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.stage .price{color:#F6C9DC}
-@media(max-width:860px){.catalog,.detail,.hero-in,.stage{grid-template-columns:1fr}.foot-in{grid-template-columns:1fr}.admin{grid-template-columns:1fr}.barrow{grid-template-columns:120px 1fr 32px}}
+@media(max-width:860px){.catalog,.detail,.hero-in,.stage{grid-template-columns:1fr}.hero-in{gap:40px}.hero-art{width:min(80%,320px)}.hero-art::before{inset:14px -12px -14px 12px}.hero-badge{left:-12px;width:84px;height:84px}.foot-in{grid-template-columns:1fr}.admin{grid-template-columns:1fr}.barrow{grid-template-columns:120px 1fr 32px}}
 @media(max-width:760px){
 .burger{display:block;font-size:1.6rem;cursor:pointer}
 .links{display:none;position:absolute;top:72px;left:0;right:0;background:#fff;flex-direction:column;align-items:flex-start;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}

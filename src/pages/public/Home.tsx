@@ -7,9 +7,24 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="wrap hero-in">
-          <h1>Flowers for every occasion in Los Baños</h1>
-          <p>Browse our ready-made bouquets and arrangements, then call or message us to order.</p>
-          <Link to="/catalog" className="btn">Browse the catalog</Link>
+          <div className="hero-copy">
+            <p className="eyebrow">Flower &amp; gift shop · Los Baños</p>
+            <h1>
+              Flowers made fresh for <em>every occasion</em>
+            </h1>
+            <p className="lead">
+              Ready-made bouquets and gift arrangements, put together by hand and waiting for you
+              to pick one out. Call or message us to order.
+            </p>
+            <div className="hero-actions">
+              <Link to="/catalog" className="btn">Browse the catalog</Link>
+              <Link to="/contact" className="btn ghost">How to order</Link>
+            </div>
+          </div>
+          <div className="hero-art" aria-hidden="true">
+            <div className="hero-photo">Bouquet photo</div>
+            <span className="hero-badge">Fresh<br />every<br />morning</span>
+          </div>
         </div>
       </section>
       <section className="occasions" aria-labelledby="occ-title">
@@ -24,8 +39,9 @@ export default function Home() {
       </section>
       <section className="section">
         <div className="wrap">
-          <h2>Popular arrangements</h2>
+          <h2>Today's picks</h2>
           <div className="grid">
+            {/* TODO: pick these at random based on the day; for now, the first four */}
             {products.slice(0, 4).map((p) => <ProductCard key={p.id} {...p} />)}
           </div>
         </div>
