@@ -4,12 +4,14 @@ type Props = { id: number; name: string; price: number; flowers: number; availab
 
 export default function ProductCard({ id, name, price, flowers, available }: Props) {
   return (
-    <Link to={`/catalog/${id}`} className="card">
+    <Link to={`/catalog/${id}`} className="block">
       <div className="ph">Photo</div>
-      <h3>{name}</h3>
-      <p className="price">₱{price.toLocaleString()}</p>
-      <p className="meta">{flowers} flowers</p>
-      <span className={available ? 'tag' : 'tag out'}>{available ? 'Available' : 'Out of stock'}</span>
+      <h3 className="mt-2.5 mb-0.5">{name}</h3>
+      <p className="m-0 font-bold text-magenta">₱{price.toLocaleString()}</p>
+      <p className="mb-1.5 text-[.9rem] text-stone">{flowers} flowers</p>
+      <span className={`inline-block rounded-xs px-2 py-0.5 text-[.8rem] ${available ? 'bg-leaf-tint text-leaf' : 'bg-[#eee] text-stone'}`}>
+        {available ? 'Available' : 'Out of stock'}
+      </span>
     </Link>
   )
 }
