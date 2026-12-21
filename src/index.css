@@ -3,10 +3,15 @@
 @theme {
   --font-sans: Arial, Helvetica, sans-serif;
   --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  /* Fonts that echo the logo: a Book Antiqua-style serif and a brush script. */
+  --font-logo-serif: "Book Antiqua", "Palatino Linotype", Palatino, "URW Palladio L", Georgia, serif;
+  --font-logo-script: "Brush Script MT", "Brush Script Std", "Segoe Script", "Lucida Handwriting", cursive;
 
   --color-magenta: #b3205f;
   --color-magenta-dark: #8a1648;
   --color-blush: #fceaf2;
+  /* Hero blush (#fceaf2), a touch darker. */
+  --color-header: #f6d3e3;
   --color-leaf: #1f5f46;
   --color-leaf-tint: #e4f1ea;
   --color-ink: #23201f;
@@ -53,6 +58,14 @@
   margin-inline: auto;
   max-width: 1120px;
   padding-inline: 20px;
+}
+
+/* Wide container for the header and hero: nearly full width with a small,
+   screen-relative side margin, so content sits close to the left edge. */
+@utility wrap-wide {
+  margin-inline: auto;
+  max-width: 1600px;
+  padding-inline: clamp(16px, 2.5vw, 40px);
 }
 
 @layer base {
@@ -123,4 +136,110 @@
   .tbl td {
     @apply border-b border-line px-3 py-2.5 text-left;
   }
+}
+
+/* ---------- Smooth button + dropdown motion ----------
+   Plain CSS (not @apply) so it always applies. It uses the individual
+   `translate` / `scale` properties so it never clashes with Tailwind utilities,
+   and it is deliberately NOT switched off by the OS "reduce motion" setting. */
+button,
+.btn,
+select {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    translate 0.2s ease,
+    scale 0.15s ease;
+}
+
+button:not(:disabled):hover,
+.btn:hover {
+  translate: 0 -2px;
+}
+button:not(:disabled):active,
+.btn:active {
+  translate: 0 0;
+  scale: 0.95;
+}
+
+.btn:hover {
+  box-shadow: 0 6px 14px rgba(138, 22, 72, 0.25);
+}
+.btn:active {
+  box-shadow: none;
+}
+
+select {
+  cursor: pointer;
+}
+select:hover {
+  border-color: var(--color-magenta);
+  box-shadow: 0 2px 8px rgba(179, 32, 95, 0.18);
+}
+select:focus {
+  border-color: var(--color-magenta);
+  box-shadow: 0 0 0 3px rgba(179, 32, 95, 0.18);
+}
+select:active {
+  scale: 0.98;
+}
+
+/* Occasions dropdown: fades and slides in; items slide on hover and press. */
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.group:hover > .dropdown-menu,
+.group:focus-within > .dropdown-menu {
+  animation: dropdown-in 0.22s ease-out;
+}
+.dropdown-menu a {
+  transition:
+    background-color 0.15s ease,
+    padding-left 0.15s ease,
+    scale 0.12s ease;
+}
+.dropdown-menu a:hover {
+  padding-left: 1.25rem;
+}
+.dropdown-menu a:active {
+  scale: 0.97;
+  background-color: rgba(179, 32, 95, 0.12);
+}
+
+/* Small leaf tucked onto the corner of a button. Add "btn-leaf" next to "btn".
+   It perks up on hover and tucks back on click. */
+.btn-leaf {
+  position: relative;
+}
+.btn-leaf::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: -7px;
+  width: 24px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 56C6 30 22 8 56 6c2 30-14 50-48 50Z' fill='%232f8a5f'/%3E%3Cpath d='M8 56C22 40 34 28 50 12' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  rotate: 15deg;
+  pointer-events: none;
+  transition:
+    rotate 0.25s ease,
+    scale 0.25s ease;
+}
+.btn-leaf:hover::after {
+  rotate: 40deg;
+  scale: 1.2;
+}
+.btn-leaf:active::after {
+  rotate: 5deg;
+  scale: 0.9;
 }

@@ -10,7 +10,7 @@ export default function ShopInfo() {
         <label className="field">Messenger link<input type="text" defaultValue={shop.messenger} /></label>
         <label className="field">Address<input type="text" defaultValue={shop.address} /></label>
         <label className="field">Store hours<textarea rows={3} defaultValue={shop.hours} /></label>
-        <div className="my-4 flex flex-wrap items-center gap-3"><button type="button" className="btn">Save changes</button></div>
+        <div className="my-4 flex flex-wrap items-center gap-3"><button type="button" className="btn btn-leaf">Save changes</button></div>
       </form>
     </>
   )

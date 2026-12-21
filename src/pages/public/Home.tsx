@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
+import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import { occasions, products } from '../../data/sample.ts'
 
@@ -8,7 +9,7 @@ export default function Home() {
     <>
       <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">
         <FloatingPetals />
-        <div className="wrap relative z-10 grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-14">
+        <div className="wrap-wide relative z-10 grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-14">
           <div>
             <p className="mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Flower &amp; gift shop · Los Baños</p>
             <h1 className="mb-[.45em] font-serif text-[length:clamp(2.4rem,5.6vw,4.4rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
@@ -19,8 +20,8 @@ export default function Home() {
               to pick one out. Call or message us to order.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link to="/catalog" className="btn rounded-full px-[1.7em] py-[.8em]">Browse the catalog</Link>
-              <Link to="/contact" className="btn btn-ghost rounded-full px-[1.7em] py-[.8em]">How to order</Link>
+              <Link to="/catalog" className="btn btn-leaf rounded-full px-[1.7em] py-[.8em]">Browse the catalog</Link>
+              <Link to="/contact" className="btn btn-ghost btn-leaf rounded-full px-[1.7em] py-[.8em]">How to order</Link>
             </div>
           </div>
           <div
@@ -36,15 +37,20 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="bg-leaf pt-5 pb-[22px] text-center text-white" aria-labelledby="occ-title">
-        <div className="wrap">
-          <h2 id="occ-title" className="mb-3 text-[.9rem] tracking-[.14em] text-white uppercase">Shop by occasion</h2>
+      <section className="relative overflow-hidden bg-leaf-tint pt-6 pb-7 text-center" aria-labelledby="occ-title">
+        {/* Leaves growing in from the left and right edges */}
+        <Leaf className="-left-5 top-1 size-16 rotate-[20deg] text-leaf/25" />
+        <Leaf className="-left-2 bottom-0 size-10 -rotate-[35deg] text-leaf/20" />
+        <Leaf className="-right-5 top-2 size-16 -rotate-[200deg] text-leaf/25" />
+        <Leaf className="-right-1 bottom-0 size-10 rotate-[150deg] text-leaf/20" />
+        <div className="wrap relative">
+          <h2 id="occ-title" className="mb-3 text-[.9rem] tracking-[.14em] text-leaf uppercase">Shop by occasion</h2>
           <ul className="flex flex-wrap justify-center gap-x-3.5 gap-y-2.5">
             {occasions.map((o) => (
               <li key={o.slug}>
                 <Link
                   to={`/catalog?occasion=${o.slug}`}
-                  className="block rounded-full border border-white/70 px-5 py-[7px] text-[.95rem] font-bold text-white hover:border-white hover:bg-white hover:text-leaf"
+                  className="block rounded-full border border-leaf/30 bg-white/60 px-5 py-[7px] text-[.95rem] font-bold text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(31,95,70,.2)] active:translate-y-0 active:scale-95"
                 >
                   {o.name}
                 </Link>

@@ -27,7 +27,7 @@ export default function ProductForm({ editing }: { editing: boolean }) {
         <Checks title="Colors" items={colors} />
         <label className="flex items-center gap-2 font-bold"><input type="checkbox" defaultChecked /> Available</label>
         <div className="my-4 flex flex-wrap items-center gap-3">
-          <button type="button" className="btn">Save product</button>
+          <button type="button" className="btn btn-leaf">Save product</button>
           <Link to="/admin/products" className="btn btn-ghost">Cancel</Link>
           {editing && <button type="button" className="btn btn-danger">Delete product</button>}
         </div>
