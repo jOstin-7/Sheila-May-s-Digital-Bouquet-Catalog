@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { occasions, shop } from '../data/sample.ts'
+import { useSite } from '../lib/site-context.ts'
 
 export default function PublicLayout() {
+  const { shop, options } = useSite()
+  const { occasions } = options
   const { pathname, search } = useLocation()
   // The occasion chosen in the catalog, if any, so the header can show it as selected.
   const selected = pathname === '/catalog' ? new URLSearchParams(search).get('occasion') : null
@@ -34,11 +36,11 @@ export default function PublicLayout() {
               <button type="button" className={`nav-link${selected ? ' active' : ''}`}>Occasions ▾</button>
               <ul className="dropdown-menu static block min-w-[230px] border-0 pt-1 pl-3 md:absolute md:top-full md:left-0 md:hidden md:rounded-xl md:border md:border-line md:bg-white md:p-1.5 md:pl-1.5 md:shadow-[0_12px_28px_rgba(138,22,72,.18)] md:group-focus-within:block md:group-hover:block">
                 {occasions.map((o) => (
-                  <li key={o.slug}>
+                  <li key={o.id}>
                     <Link
-                      to={`/catalog?occasion=${o.slug}`}
-                      aria-current={selected === o.slug ? 'page' : undefined}
-                      className={`block rounded-lg px-4 py-2 hover:bg-blush ${selected === o.slug ? 'bg-blush font-bold text-magenta' : ''}`}
+                      to={`/catalog?occasion=${o.id}`}
+                      aria-current={selected === String(o.id) ? 'page' : undefined}
+                      className={`block rounded-lg px-4 py-2 hover:bg-blush ${selected === String(o.id) ? 'bg-blush font-bold text-magenta' : ''}`}
                     >
                       {o.name}
                     </Link>
@@ -54,9 +56,9 @@ export default function PublicLayout() {
       <main><Outlet /></main>
       <footer className="mt-10 bg-leaf py-9 text-white">
         <div className="wrap grid grid-cols-1 gap-8 lg:grid-cols-3 [&_p]:mb-2">
-          <div><h3>Sheila May's Blossoms Flower and Gift Shop</h3><p>{shop.address}</p></div>
-          <div><h3>How to order</h3><p>Call {shop.phone} or message us on Messenger.</p></div>
-          <div><h3>Store hours</h3><p>{shop.hours}</p><Link to="/admin/login" className="text-[.85rem] opacity-80">Staff</Link></div>
+          <div><h3>Sheila May's Blossoms Flower and Gift Shop</h3>{shop.address && <p>{shop.address}</p>}</div>
+          <div><h3>How to order</h3><p>{shop.phone ? `Call ${shop.phone} or message us on Messenger.` : 'Message us on Messenger to order.'}</p></div>
+          <div><h3>Store hours</h3><p className="whitespace-pre-line">{shop.hours || 'Store hours coming soon.'}</p><Link to="/admin/login" className="text-[.85rem] opacity-80">Staff</Link></div>
         </div>
       </footer>
     </>

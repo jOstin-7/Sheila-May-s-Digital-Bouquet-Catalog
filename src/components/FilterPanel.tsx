@@ -1,9 +1,33 @@
-import { useState } from 'react'
-import { categories, colors, flowerCounts, flowerTypes, occasions, priceRanges } from '../data/sample.ts'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useSite } from '../lib/site-context.ts'
 
-function Group({ title, items, defaultOpen = false }: { title: string; items: string[]; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen)
+type Item = { id: string; label: string }
+
+function Group({
+  title,
+  param,
+  items,
+  defaultOpen = false,
+}: {
+  title: string
+  param: string
+  items: Item[]
+  defaultOpen?: boolean
+}) {
+  const [params, setParams] = useSearchParams()
+  const selected = params.getAll(param)
+  const [open, setOpen] = useState(defaultOpen || selected.length > 0)
   const id = `filter-${title.toLowerCase().replace(/\s+/g, '-')}`
+
+  const toggle = (id: string) => {
+    const next = new URLSearchParams(params)
+    next.delete(param)
+    const values = selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]
+    values.forEach((v) => next.append(param, v))
+    setParams(next, { replace: true })
+  }
+
   return (
     <fieldset className="filter-group m-0 min-w-0 border-0 border-t border-line p-0" data-open={open}>
       <legend className="sr-only">{title}</legend>
@@ -22,7 +46,9 @@ function Group({ title, items, defaultOpen = false }: { title: string; items: st
       <div id={id} className="filter-body" inert={!open}>
         <div className="filter-body-inner">
           {items.map((i) => (
-            <label key={i} className="block py-0.5"><input type="checkbox" /> {i}</label>
+            <label key={i.id} className="block py-0.5">
+              <input type="checkbox" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} /> {i.label}
+            </label>
           ))}
         </div>
       </div>
@@ -32,17 +58,48 @@ function Group({ title, items, defaultOpen = false }: { title: string; items: st
 
 // `occasion` is set when the visitor arrived from an occasion link. It is already applied
 // as the filter, so the Occasion group is hidden instead of asking again.
-export default function FilterPanel({ occasion }: { occasion?: { slug: string; name: string } }) {
+export default function FilterPanel({ occasion }: { occasion?: { name: string } }) {
+  const { options } = useSite()
+  const [params, setParams] = useSearchParams()
+  const urlQuery = params.get('q') ?? ''
+  const [text, setText] = useState(urlQuery)
+
+  // Wait for a pause in typing before searching.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (text.trim() === urlQuery) return
+      const next = new URLSearchParams(params)
+      if (text.trim()) next.set('q', text.trim())
+      else next.delete('q')
+      setParams(next, { replace: true })
+    }, 300)
+    return () => clearTimeout(t)
+  }, [text, urlQuery, params, setParams])
+
+  const names = (list: { id: number; name: string }[]) => list.map((o) => ({ id: String(o.id), label: o.name }))
+
   return (
-    <form aria-label="Filters" className="rounded-xl border border-line bg-white p-4">
-      <label className="field mb-3">Search<input type="search" placeholder="Search arrangements" /></label>
-      <Group title="Category" items={categories} defaultOpen />
-      {!occasion && <Group title="Occasion" items={occasions.map((o) => o.name)} defaultOpen />}
-      <Group title="Number of flowers" items={flowerCounts} />
-      <Group title="Flower type" items={flowerTypes} />
-      <Group title="Color" items={colors} />
-      <Group title="Price range" items={priceRanges} />
-      <button type="button" className="btn btn-ghost mt-3">Clear filters</button>
+    <form aria-label="Filters" className="rounded-xl border border-line bg-white p-4" onSubmit={(e) => e.preventDefault()}>
+      <label className="field mb-3">
+        Search
+        <input type="search" placeholder="Search arrangements" value={text} onChange={(e) => setText(e.target.value)} />
+      </label>
+      <Group title="Category" param="category" items={names(options.categories)} defaultOpen />
+      {!occasion && <Group title="Occasion" param="occasion" items={names(options.occasions)} defaultOpen />}
+      <Group title="Number of flowers" param="count" items={names(options.flowerCounts)} />
+      <Group title="Flower type" param="flower" items={names(options.flowerTypes)} />
+      <Group title="Color" param="color" items={names(options.colors)} />
+      <Group title="Price range" param="price" items={options.priceRanges} />
+      <button
+        type="button"
+        className="btn btn-ghost mt-3"
+        onClick={() => {
+          setText('')
+          setParams(new URLSearchParams(), { replace: true })
+        }}
+      >
+        Clear filters
+      </button>
     </form>
   )
 }
