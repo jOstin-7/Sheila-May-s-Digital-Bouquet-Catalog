@@ -1,32 +1,53 @@
-# React + TypeScript + Vite
+# Sheila May's Digital Bouquet Catalog
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A React + TypeScript front end (Vite, Tailwind) with a Node + Express API and a PostgreSQL database.
 
-Currently, two official plugins are available:
+## What you need
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 22.9 or newer
+- PostgreSQL 12 or newer
 
-## React Compiler
+## First-time setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Create an empty database, for example `createdb bouquet`.
+2. Copy `.env.example` to `.env` and fill it in (`DATABASE_URL` and `JWT_SECRET`).
+3. Install, then create the tables and starting filter options:
 
-## Expanding the Oxlint configuration
+   ```sh
+   npm install
+   npm run db:init
+   ```
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+4. Create the first staff account (the password must be at least 10 characters):
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+   ```sh
+   npm run user:create -- owner@example.com "a long password" owner
+   ```
+
+   Run the same command again to reset a password. Roles are `owner` or `florist`.
+
+## Running it while developing
+
+Use two terminals:
+
+```sh
+npm run server:dev   # the API on http://localhost:3001
+npm run dev          # the site on http://localhost:5173 (talks to the API through a proxy)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Log in at `/admin/login` with the email and password from step 4, then add the real arrangements and photos under **Products**.
+
+## Running it for real
+
+```sh
+npm start            # builds the site, then serves it and the API from one port
+```
+
+Set `NODE_ENV=production` when the site is served over HTTPS (it makes the login cookie HTTPS-only). Set `TRUST_PROXY=true` if it sits behind a proxy such as nginx.
+
+## Notes
+
+- **Database:** `db/schema.sql` (tables) and `db/seed.sql` (filter options and shop details). Both are safe to run again. No arrangements are seeded; add yours in the staff area.
+- **Photos** are saved in `uploads/` (change with `UPLOAD_DIR`). Back this folder up with the database.
+- **Price** is stored as text so it can hold a number like `1450` or the word `Sold`. `Price_Num` is a numeric copy used by the price filter, and it is empty for sold items.
+- **Analytics** records page views, card clicks and "How to order" clicks. Views by logged-in staff are not counted.

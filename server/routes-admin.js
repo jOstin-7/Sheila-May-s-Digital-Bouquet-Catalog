@@ -1,0 +1,267 @@
+import { Router } from 'express'
+import { query, withTransaction } from './db.js'
+import { requireStaff } from './auth.js'
+import { CARD_COLUMNS, OPTION_TABLES } from './queries.js'
+import { looksLikeImage, removeUploadedFile, upload } from './uploads.js'
+import { HttpError, intId, parseProductBody } from './util.js'
+import fs from 'node:fs'
+
+export const adminRoutes = Router()
+adminRoutes.use(requireStaff)
+
+// ---------- Products ----------
+
+adminRoutes.get('/products', async (req, res) => {
+  const search = String(req.query.q ?? '').trim().slice(0, 100)
+  const params = search ? [`%${search.replace(/[\\%_]/g, '\\$&')}%`] : []
+  const where = search ? 'WHERE a.Arrangement_Name ILIKE $1' : ''
+  const { rows } = await query(`SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a ${where} ORDER BY a.Arrangement_ID DESC`, params)
+  res.json(rows)
+})
+
+adminRoutes.get('/products/:id', async (req, res) => {
+  const id = intId(req.params.id)
+  const { rows } = await query(
+    `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name, COALESCE(a.Description, '') AS description,
+            a.Size AS size, a.Price AS price, a.Stem_Count AS flowers,
+       ARRAY(SELECT Category_ID FROM Product_Category WHERE Arrangement_ID = a.Arrangement_ID) AS "categoryIds",
+       ARRAY(SELECT Occasion_ID FROM Product_Occasion WHERE Arrangement_ID = a.Arrangement_ID) AS "occasionIds",
+       ARRAY(SELECT Flower_ID FROM Arrangement_flowers WHERE Arrangement_ID = a.Arrangement_ID) AS "flowerIds",
+       ARRAY(SELECT Color_ID FROM Arrangement_Color WHERE Arrangement_ID = a.Arrangement_ID) AS "colorIds",
+       COALESCE((SELECT json_agg(json_build_object('id', p.Picture_ID, 'src', p.Image_source, 'isPrimary', p.Is_Primary)
+                 ORDER BY p.Is_Primary DESC, p.Picture_ID)
+                 FROM Arrangement_Picture p WHERE p.Arrangement_ID = a.Arrangement_ID), '[]') AS pictures
+     FROM Flower_Arrangement a WHERE a.Arrangement_ID = $1`,
+    [id],
+  )
+  if (!rows[0]) throw new HttpError(404, 'Product not found.')
+  res.json(rows[0])
+})
+
+async function saveLinks(client, id, p) {
+  const links = [
+    ['Product_Category', 'Category_ID', p.categoryIds],
+    ['Product_Occasion', 'Occasion_ID', p.occasionIds],
+    ['Arrangement_flowers', 'Flower_ID', p.flowerIds],
+    ['Arrangement_Color', 'Color_ID', p.colorIds],
+  ]
+  for (const [table, column, ids] of links) {
+    await client.query(`DELETE FROM ${table} WHERE Arrangement_ID = $1`, [id])
+    if (ids.length) await client.query(`INSERT INTO ${table} (Arrangement_ID, ${column}) SELECT $1, unnest($2::int[])`, [id, ids])
+  }
+}
+
+adminRoutes.post('/products', async (req, res) => {
+  const p = parseProductBody(req.body)
+  const id = await withTransaction(async (client) => {
+    const { rows } = await client.query(
+      `INSERT INTO Flower_Arrangement (Arrangement_Name, Description, Size, Price, Stem_Count)
+       VALUES ($1, $2, $3, $4, $5) RETURNING Arrangement_ID AS id`,
+      [p.name, p.description, p.size, p.price, p.flowers],
+    )
+    await saveLinks(client, rows[0].id, p)
+    return rows[0].id
+  })
+  res.status(201).json({ id })
+})
+
+adminRoutes.put('/products/:id', async (req, res) => {
+  const id = intId(req.params.id)
+  const p = parseProductBody(req.body)
+  await withTransaction(async (client) => {
+    const { rowCount } = await client.query(
+      `UPDATE Flower_Arrangement SET Arrangement_Name = $2, Description = $3, Size = $4, Price = $5, Stem_Count = $6
+       WHERE Arrangement_ID = $1`,
+      [id, p.name, p.description, p.size, p.price, p.flowers],
+    )
+    if (!rowCount) throw new HttpError(404, 'Product not found.')
+    await saveLinks(client, id, p)
+  })
+  res.json({ id })
+})
+
+adminRoutes.delete('/products/:id', async (req, res) => {
+  const id = intId(req.params.id)
+  const pics = await query('SELECT Image_source AS src FROM Arrangement_Picture WHERE Arrangement_ID = $1', [id])
+  const { rowCount } = await query('DELETE FROM Flower_Arrangement WHERE Arrangement_ID = $1', [id])
+  if (!rowCount) throw new HttpError(404, 'Product not found.')
+  pics.rows.forEach((r) => removeUploadedFile(r.src))
+  res.status(204).end()
+})
+
+// ---------- Photos ----------
+
+const PICTURE_COLUMNS = 'Picture_ID AS id, Image_source AS src, Is_Primary AS "isPrimary"'
+
+adminRoutes.post('/products/:id/pictures', upload.array('photos', 10), async (req, res) => {
+  const files = req.files ?? []
+  const discard = () => files.forEach((f) => fs.rm(f.path, { force: true }, () => {}))
+  try {
+    const id = intId(req.params.id)
+    if (!files.length) throw new HttpError(400, 'Choose at least one photo.')
+    if (!files.every(looksLikeImage)) throw new HttpError(400, 'One of the files is not a real image.')
+    const pictures = await withTransaction(async (client) => {
+      const exists = await client.query('SELECT 1 FROM Flower_Arrangement WHERE Arrangement_ID = $1 FOR UPDATE', [id])
+      if (!exists.rowCount) throw new HttpError(404, 'Product not found.')
+      const has = await client.query('SELECT 1 FROM Arrangement_Picture WHERE Arrangement_ID = $1 AND Is_Primary', [id])
+      let needsPrimary = !has.rowCount
+      for (const f of files) {
+        await client.query('INSERT INTO Arrangement_Picture (Arrangement_ID, Image_source, Is_Primary) VALUES ($1, $2, $3)', [
+          id,
+          `/uploads/${f.filename}`,
+          needsPrimary,
+        ])
+        needsPrimary = false
+      }
+      return (await client.query(`SELECT ${PICTURE_COLUMNS} FROM Arrangement_Picture WHERE Arrangement_ID = $1 ORDER BY Is_Primary DESC, Picture_ID`, [id])).rows
+    })
+    res.status(201).json(pictures)
+  } catch (err) {
+    discard()
+    throw err
+  }
+})
+
+adminRoutes.put('/pictures/:id/primary', async (req, res) => {
+  const id = intId(req.params.id)
+  await withTransaction(async (client) => {
+    const { rows } = await client.query('SELECT Arrangement_ID AS "arrangementId" FROM Arrangement_Picture WHERE Picture_ID = $1', [id])
+    if (!rows[0]) throw new HttpError(404, 'Photo not found.')
+    await client.query('UPDATE Arrangement_Picture SET Is_Primary = FALSE WHERE Arrangement_ID = $1 AND Is_Primary', [rows[0].arrangementId])
+    await client.query('UPDATE Arrangement_Picture SET Is_Primary = TRUE WHERE Picture_ID = $1', [id])
+  })
+  res.status(204).end()
+})
+
+adminRoutes.delete('/pictures/:id', async (req, res) => {
+  const id = intId(req.params.id)
+  const src = await withTransaction(async (client) => {
+    const { rows } = await client.query(
+      'DELETE FROM Arrangement_Picture WHERE Picture_ID = $1 RETURNING Arrangement_ID AS "arrangementId", Image_source AS src, Is_Primary AS "wasPrimary"',
+      [id],
+    )
+    if (!rows[0]) throw new HttpError(404, 'Photo not found.')
+    if (rows[0].wasPrimary) {
+      await client.query(
+        `UPDATE Arrangement_Picture SET Is_Primary = TRUE WHERE Picture_ID =
+           (SELECT Picture_ID FROM Arrangement_Picture WHERE Arrangement_ID = $1 ORDER BY Picture_ID LIMIT 1)`,
+        [rows[0].arrangementId],
+      )
+    }
+    return rows[0].src
+  })
+  removeUploadedFile(src)
+  res.status(204).end()
+})
+
+// ---------- Filter options (categories, occasions, flower types, colors) ----------
+
+function optionTable(kind) {
+  const t = OPTION_TABLES[kind]
+  if (!t) throw new HttpError(404, 'Unknown option list.')
+  return t
+}
+function optionName(body, label) {
+  const name = String(body?.name ?? '').trim()
+  if (!name || name.length > 60) throw new HttpError(400, `Enter a ${label} name (up to 60 characters).`)
+  return name
+}
+const duplicate = (err, label) => {
+  if (err.code === '23505') throw new HttpError(409, `That ${label} already exists.`)
+  throw err
+}
+
+// Occasion links look like /catalog?occasion=<slug>. The slug is made once, here, and never changes on rename.
+const makeSlug = (name) =>
+  name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `occasion-${Date.now()}`
+
+adminRoutes.post('/options/:kind', async (req, res) => {
+  const t = optionTable(req.params.kind)
+  const name = optionName(req.body, t.label)
+  try {
+    const { rows } =
+      t.table === 'Occasion'
+        ? await query('INSERT INTO Occasion (Occasion_Name, Slug) VALUES ($1, $2) RETURNING Occasion_ID AS id', [name, makeSlug(name)])
+        : await query(`INSERT INTO ${t.table} (${t.name}) VALUES ($1) RETURNING ${t.id} AS id`, [name])
+    res.status(201).json({ id: rows[0].id })
+  } catch (err) {
+    duplicate(err, t.label)
+  }
+})
+
+adminRoutes.put('/options/:kind/:id', async (req, res) => {
+  const t = optionTable(req.params.kind)
+  const name = optionName(req.body, t.label)
+  try {
+    const { rowCount } = await query(`UPDATE ${t.table} SET ${t.name} = $2 WHERE ${t.id} = $1`, [intId(req.params.id), name])
+    if (!rowCount) throw new HttpError(404, 'Not found.')
+    res.status(204).end()
+  } catch (err) {
+    duplicate(err, t.label)
+  }
+})
+
+adminRoutes.delete('/options/:kind/:id', async (req, res) => {
+  const t = optionTable(req.params.kind)
+  const { rowCount } = await query(`DELETE FROM ${t.table} WHERE ${t.id} = $1`, [intId(req.params.id)])
+  if (!rowCount) throw new HttpError(404, 'Not found.')
+  res.status(204).end()
+})
+
+// ---------- Shop info ----------
+
+adminRoutes.put('/shop', async (req, res) => {
+  const text = (key, max) => {
+    const v = String(req.body?.[key] ?? '').trim()
+    if (v.length > max) throw new HttpError(400, `${key} is too long.`)
+    return v
+  }
+  const { rows } = await query(
+    `INSERT INTO Shop_Info (Shop_ID, Description, Phone, Messenger, Address, Store_Hours) VALUES (1, $1, $2, $3, $4, $5)
+     ON CONFLICT (Shop_ID) DO UPDATE SET Description = $1, Phone = $2, Messenger = $3, Address = $4, Store_Hours = $5
+     RETURNING Description AS description, Phone AS phone, Messenger AS messenger, Address AS address, Store_Hours AS hours`,
+    [text('description', 5000), text('phone', 60), text('messenger', 200), text('address', 300), text('hours', 2000)],
+  )
+  res.json(rows[0])
+})
+
+// ---------- Dashboard and analytics ----------
+
+adminRoutes.get('/dashboard', async (_req, res) => {
+  const [totals, top] = await Promise.all([
+    query(`SELECT
+        (SELECT count(*)::int FROM Flower_Arrangement) AS arrangements,
+        (SELECT count(*)::int FROM Analytics WHERE Event_type = 'view' AND Time_stamp >= now() - interval '7 days') AS "viewsThisWeek",
+        (SELECT count(*)::int FROM Analytics WHERE Event_type = 'contact_click' AND Time_stamp >= now() - interval '7 days') AS "contactClicksThisWeek"`),
+    query(`SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name, count(*)::int AS views
+           FROM Analytics n JOIN Flower_Arrangement a ON a.Arrangement_ID = n.Arrangement_ID
+           WHERE n.Event_type = 'view' AND n.Time_stamp >= now() - interval '7 days'
+           GROUP BY a.Arrangement_ID, a.Arrangement_Name ORDER BY views DESC, a.Arrangement_ID LIMIT 3`),
+  ])
+  res.json({ ...totals.rows[0], mostViewed: top.rows })
+})
+
+adminRoutes.get('/analytics', async (_req, res) => {
+  const perProduct = (type) =>
+    query(
+      `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name,
+              count(n.Analytics_ID) FILTER (WHERE n.Event_type = $1 AND n.Time_stamp >= now() - interval '30 days')::int AS count
+       FROM Flower_Arrangement a LEFT JOIN Analytics n ON n.Arrangement_ID = a.Arrangement_ID
+       GROUP BY a.Arrangement_ID, a.Arrangement_Name ORDER BY count DESC, a.Arrangement_ID`,
+      [type],
+    )
+  const [views, clicks, months] = await Promise.all([
+    perProduct('view'),
+    perProduct('contact_click'),
+    query(`SELECT to_char(m.month, 'Mon YYYY') AS label, count(n.Analytics_ID)::int AS views
+           FROM generate_series(date_trunc('month', now()) - interval '11 months', date_trunc('month', now()), interval '1 month') AS m(month)
+           LEFT JOIN Analytics n ON n.Event_type = 'view' AND date_trunc('month', n.Time_stamp) = m.month
+           GROUP BY m.month ORDER BY m.month`),
+  ])
+  res.json({
+    views: views.rows,
+    contactClicks: clicks.rows,
+    byMonth: months.rows,
+    needsPromotion: [...views.rows].reverse().slice(0, 3),
+  })
+})

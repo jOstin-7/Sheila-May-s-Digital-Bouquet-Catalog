@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import BodyBlooms from './components/BodyBlooms.tsx'
+import RequireAuth from './components/RequireAuth.tsx'
 import PublicLayout from './components/PublicLayout.tsx'
 import AdminLayout from './components/AdminLayout.tsx'
 import Home from './pages/public/Home.tsx'
@@ -31,8 +32,8 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="admin/login" element={<Login />} />
-      <Route path="admin/present" element={<Present />} />
-      <Route path="admin" element={<AdminLayout />}>
+      <Route path="admin/present" element={<RequireAuth><Present /></RequireAuth>} />
+      <Route path="admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
         <Route index element={<Dashboard />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="products" element={<Products />} />

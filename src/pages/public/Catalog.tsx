@@ -1,11 +1,18 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import FilterPanel from '../../components/FilterPanel.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
-import { occasions, products } from '../../data/sample.ts'
+import { useApi, type Product } from '../../lib/api.ts'
+import { useSite } from '../../lib/site-context.ts'
 
 export default function Catalog() {
   const [params] = useSearchParams()
-  const occasion = occasions.find((o) => o.slug === params.get('occasion'))
+  const { options } = useSite()
+  const filters = params.toString()
+  const { data: products, error, loading } = useApi<Product[]>(`/products?${filters}`)
+
+  const chosen = params.getAll('occasion')
+  const occasion = chosen.length === 1 ? options.occasions.find((o) => o.slug === chosen[0]) : undefined
+
   return (
     <div className="wrap-wide py-10">
       <h1>{occasion ? occasion.name : 'All arrangements'}</h1>
@@ -23,11 +30,23 @@ export default function Catalog() {
       )}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
         <FilterPanel occasion={occasion} />
-        <div>
-          <p className="text-[.9rem] text-stone">Showing {products.length} arrangements</p>
-          <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5">
-            {products.map((p) => <ProductCard key={p.id} {...p} />)}
-          </div>
+        <div aria-live="polite">
+          {error && <p className="text-[#b42318]">{error}</p>}
+          {!error && loading && !products && <p className="text-stone">Loading arrangements…</p>}
+          {products && (
+            <>
+              <p className="text-[.9rem] text-stone">
+                Showing {products.length} {products.length === 1 ? 'arrangement' : 'arrangements'}
+              </p>
+              {products.length === 0 ? (
+                <p>{filters ? 'No arrangements match these filters. Try removing one.' : 'New arrangements are coming soon. Please check back.'}</p>
+              ) : (
+                <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5">
+                  {products.map((p) => <ProductCard key={p.id} product={p} />)}
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>
