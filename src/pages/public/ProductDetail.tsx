@@ -28,7 +28,11 @@ function Arrangement({ p }: { p: Detail }) {
   const main = p.pictures[selected] ?? p.pictures[0]
   return (
     <div className="wrap py-10">
-      <p><Link to="/catalog" className="text-magenta">Back to catalog</Link></p>
+      <p>
+        <Link to="/catalog" aria-label="Back to catalog" title="Back to catalog" className="inline-grid size-10 place-items-center rounded-full border border-magenta/35 bg-white text-magenta transition-colors hover:bg-blush">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        </Link>
+      </p>
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <div>
           {main ? (
@@ -56,7 +60,7 @@ function Arrangement({ p }: { p: Detail }) {
         <div>
           <h1>{p.name}</h1>
           <p className={`mb-[.5em] text-[1.6rem] font-bold ${p.price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{formatPrice(p.price)}</p>
-          {p.description && <p className="whitespace-pre-line">{p.description}</p>}
+          {p.description && <p className="text-justify hyphens-auto whitespace-pre-line">{p.description}</p>}
           <dl className="my-5 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 [&_dt]:font-bold">
             {p.flowers !== null && <><dt>Number of flowers</dt><dd>{p.flowers}</dd></>}
             <Row label="Categories" values={p.categories} />

@@ -8,16 +8,15 @@ function Group({
   title,
   param,
   items,
-  defaultOpen = false,
 }: {
   title: string
   param: string
   items: Item[]
-  defaultOpen?: boolean
 }) {
   const [params, setParams] = useSearchParams()
   const selected = params.getAll(param)
-  const [open, setOpen] = useState(defaultOpen || selected.length > 0)
+  // Closed to begin with, unless the address already has a choice from this group.
+  const [open, setOpen] = useState(selected.length > 0)
   const id = `filter-${title.toLowerCase().replace(/\s+/g, '-')}`
 
   const toggle = (id: string) => {
@@ -90,12 +89,12 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
           The filter choices could not be loaded: {error}
         </p>
       )}
-      <Group title="Category" param="category" items={names(options.categories)} defaultOpen />
-      {!occasion && <Group title="Occasion" param="occasion" items={names(options.occasions)} defaultOpen />}
-      <Group title="Number of flowers" param="count" items={names(options.flowerCounts)} defaultOpen />
-      <Group title="Flower type" param="flower" items={names(options.flowerTypes)} defaultOpen />
-      <Group title="Color" param="color" items={names(options.colors)} defaultOpen />
-      <Group title="Price range" param="price" items={options.priceRanges} defaultOpen />
+      <Group title="Category" param="category" items={names(options.categories)} />
+      {!occasion && <Group title="Occasion" param="occasion" items={names(options.occasions)} />}
+      <Group title="Number of flowers" param="count" items={names(options.flowerCounts)} />
+      <Group title="Flower type" param="flower" items={names(options.flowerTypes)} />
+      <Group title="Color" param="color" items={names(options.colors)} />
+      <Group title="Price range" param="price" items={options.priceRanges} />
       <button
         type="button"
         className="btn btn-ghost mt-3"

@@ -17,6 +17,20 @@ const flowerName = 'flex min-h-[2.6rem] items-center'
 
 const FLOWERS_SHOWN = 9
 
+/**
+ * Turns a flower_picture value into an address the browser can load. Web links are kept as they are.
+ * A bare file name is looked up in the uploads folder, and a path inside public/ is served from the site root.
+ */
+function photoUrl(source: string) {
+  const s = source.trim().replace(/\\/g, '/')
+  if (!s) return null
+  if (/^(https?:|data:image\/)/i.test(s)) return s
+  const inside = s.match(/(?:^|\/)(uploads\/.+)$/)?.[1] ?? s.match(/(?:^|\/)public\/(.+)$/)?.[1]
+  if (inside) return `/${inside}`
+  if (s.startsWith('/')) return s
+  return s.includes('/') ? `/${s.replace(/^\.\//, '')}` : `/uploads/${s}`
+}
+
 /** Picks up to 9 flowers at random from those an arrangement uses, each with one of its photos at random. */
 function pickFlowers(list: Option[]) {
   const pool = list.filter((f) => f.uses > 0)
@@ -27,7 +41,7 @@ function pickFlowers(list: Option[]) {
   return pool.slice(0, FLOWERS_SHOWN).map((f) => ({
     id: f.id,
     name: f.name,
-    image: f.images?.length ? f.images[Math.floor(Math.random() * f.images.length)] : null,
+    image: f.images?.length ? photoUrl(f.images[Math.floor(Math.random() * f.images.length)] ?? '') : null,
   }))
 }
 
