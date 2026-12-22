@@ -11,7 +11,7 @@ export default function Catalog() {
   const { data: products, error, loading } = useApi<Product[]>(`/products?${filters}`)
 
   const chosen = params.getAll('occasion')
-  const occasion = chosen.length === 1 ? options.occasions.find((o) => o.slug === chosen[0]) : undefined
+  const occasion = chosen.length === 1 ? options.occasions.find((o) => String(o.id) === chosen[0]) : undefined
 
   return (
     <div className="wrap-wide py-10">

@@ -8,7 +8,6 @@ export type Product = {
   /** Text from the database: a number like "1450", or "Sold". Use formatPrice() to show it. */
   price: string
   flowers: number | null
-  size: string
   image: string | null
   categories: string[]
 }
@@ -25,7 +24,6 @@ export type AdminProduct = {
   id: number
   name: string
   description: string
-  size: string
   price: string
   flowers: number | null
   categoryIds: number[]
@@ -34,15 +32,15 @@ export type AdminProduct = {
   colorIds: number[]
   pictures: Picture[]
 }
-export type Option = { id: number; name: string; slug: string; uses: number }
-export type FlowerCountGroup = { id: number; name: string; slug: string; min: number; max: number | null }
+export type Option = { id: number; name: string; uses: number }
+export type FlowerCountGroup = { id: number; name: string; min: number; max: number | null }
 export type Options = {
   categories: Option[]
   occasions: Option[]
   flowerTypes: Option[]
   colors: Option[]
   flowerCounts: FlowerCountGroup[]
-  priceRanges: { slug: string; label: string }[]
+  priceRanges: { id: string; label: string }[]
 }
 export type Shop = { description: string; phone: string; messenger: string; address: string; hours: string }
 export type StaffUser = { id: number; email: string; role: 'owner' | 'florist' }

@@ -2,11 +2,6 @@
 -- Based on the owner's ER diagram (schema v2). Run on a fresh, empty database.
 -- Price is text so the owner can type "Sold". There is no availability column.
 
--- Turns "Baby's breath" into "baby-s-breath". Used for filter links like /catalog?flower=roses
-CREATE OR REPLACE FUNCTION slugify(txt TEXT) RETURNS TEXT
-LANGUAGE sql IMMUTABLE AS
-$$ SELECT trim(both '-' from lower(regexp_replace(txt, '[^a-zA-Z0-9]+', '-', 'g'))) $$;
-
 CREATE TABLE IF NOT EXISTS Users_table (
   User_ID       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   Email         VARCHAR(150) NOT NULL UNIQUE CHECK (Email = lower(Email)),
@@ -18,7 +13,6 @@ CREATE TABLE IF NOT EXISTS Flower_Arrangement (
   Arrangement_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   Arrangement_Name VARCHAR(150) NOT NULL,
   Description      TEXT,
-  Size             VARCHAR(10)  NOT NULL DEFAULT 'Medium' CHECK (Size IN ('Small', 'Medium', 'Large')),
   Price            VARCHAR(20)  NOT NULL
     CHECK (Price ~ '^[0-9]+(\.[0-9]{1,2})?$' OR Price = 'Sold'),   -- a number like 1450, or the word Sold
   -- Numeric copy of Price for filtering and sorting. NULL when Price is 'Sold'.
@@ -44,8 +38,7 @@ CREATE TABLE IF NOT EXISTS Analytics (
 -- LOOKUP TABLES
 CREATE TABLE IF NOT EXISTS Occasion (
   Occasion_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  Occasion_Name VARCHAR(60) NOT NULL UNIQUE,
-  Slug          VARCHAR(60) NOT NULL UNIQUE          -- used in /catalog?occasion=<slug>; stays stable when renamed
+  Occasion_Name VARCHAR(60) NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS Flower_type (
   Flower_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

@@ -58,7 +58,6 @@ function Arrangement({ p }: { p: Detail }) {
           <p className={`mb-[.5em] text-[1.6rem] font-bold ${p.price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{formatPrice(p.price)}</p>
           {p.description && <p className="whitespace-pre-line">{p.description}</p>}
           <dl className="my-5 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 [&_dt]:font-bold">
-            <dt>Size</dt><dd>{p.size}</dd>
             {p.flowers !== null && <><dt>Number of flowers</dt><dd>{p.flowers}</dd></>}
             <Row label="Categories" values={p.categories} />
             <Row label="Occasions" values={p.occasions} />

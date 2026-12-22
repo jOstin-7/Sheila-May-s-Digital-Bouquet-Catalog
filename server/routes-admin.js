@@ -23,7 +23,7 @@ adminRoutes.get('/products/:id', async (req, res) => {
   const id = intId(req.params.id)
   const { rows } = await query(
     `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name, COALESCE(a.Description, '') AS description,
-            a.Size AS size, a.Price AS price, a.Stem_Count AS flowers,
+            a.Price AS price, a.Stem_Count AS flowers,
        ARRAY(SELECT Category_ID FROM Product_Category WHERE Arrangement_ID = a.Arrangement_ID) AS "categoryIds",
        ARRAY(SELECT Occasion_ID FROM Product_Occasion WHERE Arrangement_ID = a.Arrangement_ID) AS "occasionIds",
        ARRAY(SELECT Flower_ID FROM Arrangement_flowers WHERE Arrangement_ID = a.Arrangement_ID) AS "flowerIds",
@@ -55,9 +55,9 @@ adminRoutes.post('/products', async (req, res) => {
   const p = parseProductBody(req.body)
   const id = await withTransaction(async (client) => {
     const { rows } = await client.query(
-      `INSERT INTO Flower_Arrangement (Arrangement_Name, Description, Size, Price, Stem_Count)
-       VALUES ($1, $2, $3, $4, $5) RETURNING Arrangement_ID AS id`,
-      [p.name, p.description, p.size, p.price, p.flowers],
+      `INSERT INTO Flower_Arrangement (Arrangement_Name, Description, Price, Stem_Count)
+       VALUES ($1, $2, $3, $4) RETURNING Arrangement_ID AS id`,
+      [p.name, p.description, p.price, p.flowers],
     )
     await saveLinks(client, rows[0].id, p)
     return rows[0].id
@@ -70,9 +70,9 @@ adminRoutes.put('/products/:id', async (req, res) => {
   const p = parseProductBody(req.body)
   await withTransaction(async (client) => {
     const { rowCount } = await client.query(
-      `UPDATE Flower_Arrangement SET Arrangement_Name = $2, Description = $3, Size = $4, Price = $5, Stem_Count = $6
+      `UPDATE Flower_Arrangement SET Arrangement_Name = $2, Description = $3, Price = $4, Stem_Count = $5
        WHERE Arrangement_ID = $1`,
-      [id, p.name, p.description, p.size, p.price, p.flowers],
+      [id, p.name, p.description, p.price, p.flowers],
     )
     if (!rowCount) throw new HttpError(404, 'Product not found.')
     await saveLinks(client, id, p)
@@ -171,18 +171,11 @@ const duplicate = (err, label) => {
   throw err
 }
 
-// Occasion links look like /catalog?occasion=<slug>. The slug is made once, here, and never changes on rename.
-const makeSlug = (name) =>
-  name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `occasion-${Date.now()}`
-
 adminRoutes.post('/options/:kind', async (req, res) => {
   const t = optionTable(req.params.kind)
   const name = optionName(req.body, t.label)
   try {
-    const { rows } =
-      t.table === 'Occasion'
-        ? await query('INSERT INTO Occasion (Occasion_Name, Slug) VALUES ($1, $2) RETURNING Occasion_ID AS id', [name, makeSlug(name)])
-        : await query(`INSERT INTO ${t.table} (${t.name}) VALUES ($1) RETURNING ${t.id} AS id`, [name])
+    const { rows } = await query(`INSERT INTO ${t.table} (${t.name}) VALUES ($1) RETURNING ${t.id} AS id`, [name])
     res.status(201).json({ id: rows[0].id })
   } catch (err) {
     duplicate(err, t.label)

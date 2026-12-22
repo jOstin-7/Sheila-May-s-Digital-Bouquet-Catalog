@@ -99,9 +99,9 @@ export default function Home() {
           <h2 id="occ-title" className="m-0 shrink-0 text-[.95rem] font-extrabold tracking-[.14em] whitespace-nowrap text-leaf uppercase">Shop by occasion</h2>
           <ul className="flex max-w-full flex-nowrap justify-center-safe gap-2.5 overflow-x-auto px-1 py-1.5">
             {occasions.map((o) => (
-              <li key={o.slug} className="shrink-0">
+              <li key={o.id} className="shrink-0">
                 <Link
-                  to={`/catalog?occasion=${o.slug}`}
+                  to={`/catalog?occasion=${o.id}`}
                   className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold whitespace-nowrap text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(31,95,70,.2)] active:translate-y-0 active:scale-95"
                 >
                   {o.name}
@@ -170,7 +170,7 @@ export default function Home() {
           <ul className="-mx-2 grid auto-cols-[minmax(130px,190px)] grid-flow-col justify-center-safe gap-6 overflow-x-auto px-2 pt-2 pb-5">
             {flowers.map((f) => (
               <li key={f.id}>
-                <Link to={`/catalog?flower=${f.slug}`} className={flowerCard}>
+                <Link to={`/catalog?flower=${f.id}`} className={flowerCard}>
                   {/* TODO: replace this placeholder with a photo of the flower */}
                   <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
                   <span className={flowerName}>{f.name}</span>

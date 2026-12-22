@@ -1,16 +1,16 @@
 -- Starting filter options and shop details. Safe to run more than once.
 -- No arrangements are seeded: add the real ones from the staff area.
 
-INSERT INTO Occasion (Occasion_Name, Slug) VALUES
-  ('Sympathy and funeral', 'sympathy'),
-  ('Birthday', 'birthday'),
-  ('Anniversary', 'anniversary'),
-  ('Graduation', 'graduation'),
-  ('Valentine''s Day', 'valentines'),
-  ('Mother''s Day', 'mothers-day'),
-  ('Wedding', 'wedding'),
-  ('Inauguration', 'inauguration'),
-  ('Ribbon cutting', 'ribbon-cutting')
+INSERT INTO Occasion (Occasion_Name) VALUES
+  ('Sympathy and funeral'),
+  ('Birthday'),
+  ('Anniversary'),
+  ('Graduation'),
+  ('Valentine''s Day'),
+  ('Mother''s Day'),
+  ('Wedding'),
+  ('Inauguration'),
+  ('Ribbon cutting')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO Category (Category_Name) VALUES

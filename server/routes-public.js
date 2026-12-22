@@ -12,7 +12,7 @@ publicRoutes.get('/options', async (_req, res) => {
     query(OPTION_QUERIES.occasions),
     query(OPTION_QUERIES.flowerTypes),
     query(OPTION_QUERIES.colors),
-    query(`SELECT Group_ID AS id, Group_Name AS name, slugify(Group_Name) AS slug, Min_Stems AS min, Max_Stems AS max
+    query(`SELECT Group_ID AS id, Group_Name AS name, Min_Stems AS min, Max_Stems AS max
            FROM Flower_Count_Group ORDER BY Min_Stems`),
   ])
   res.json({
@@ -21,7 +21,7 @@ publicRoutes.get('/options', async (_req, res) => {
     flowerTypes: flowerTypes.rows,
     colors: colors.rows,
     flowerCounts: groups.rows,
-    priceRanges: PRICE_RANGES.map(({ slug, label }) => ({ slug, label })),
+    priceRanges: PRICE_RANGES.map(({ id, label }) => ({ id, label })),
   })
 })
 
@@ -44,25 +44,25 @@ function catalogFilters(q) {
     const p = add(`%${search.replace(/[\\%_]/g, '\\$&')}%`)
     where.push(`(a.Arrangement_Name ILIKE ${p} OR a.Description ILIKE ${p})`)
   }
-  const exists = (param, link, joinTable, joinKey, slugExpr) => {
-    const slugs = list(q[param])
-    if (!slugs.length) return
-    const p = add(slugs)
+  const exists = (param, link, joinTable, joinKey) => {
+    const ids = list(q[param])
+    if (!ids.length) return
+    const p = add(ids)
     where.push(`EXISTS (SELECT 1 FROM ${link} l JOIN ${joinTable} t ON t.${joinKey} = l.${joinKey}
-      WHERE l.Arrangement_ID = a.Arrangement_ID AND ${slugExpr} = ANY(${p}::text[]))`)
+      WHERE l.Arrangement_ID = a.Arrangement_ID AND t.${joinKey}::text = ANY(${p}::text[]))`)
   }
-  exists('category', 'Product_Category', 'Category', 'Category_ID', 'slugify(t.Category_Name)')
-  exists('occasion', 'Product_Occasion', 'Occasion', 'Occasion_ID', 't.Slug')
-  exists('flower', 'Arrangement_flowers', 'Flower_type', 'Flower_ID', 'slugify(t.Flower_Name)')
-  exists('color', 'Arrangement_Color', 'Color', 'Color_ID', 'slugify(t.Color_Name)')
+  exists('category', 'Product_Category', 'Category', 'Category_ID')
+  exists('occasion', 'Product_Occasion', 'Occasion', 'Occasion_ID')
+  exists('flower', 'Arrangement_flowers', 'Flower_type', 'Flower_ID')
+  exists('color', 'Arrangement_Color', 'Color', 'Color_ID')
 
   const counts = list(q.count)
   if (counts.length) {
     const p = add(counts)
-    where.push(`EXISTS (SELECT 1 FROM Flower_Count_Group g WHERE slugify(g.Group_Name) = ANY(${p}::text[])
+    where.push(`EXISTS (SELECT 1 FROM Flower_Count_Group g WHERE g.Group_ID::text = ANY(${p}::text[])
       AND a.Stem_Count >= g.Min_Stems AND (g.Max_Stems IS NULL OR a.Stem_Count <= g.Max_Stems))`)
   }
-  const ranges = PRICE_RANGES.filter((r) => list(q.price).includes(r.slug))
+  const ranges = PRICE_RANGES.filter((r) => list(q.price).includes(r.id))
   if (ranges.length) where.push(`(${ranges.map((r) => `(${r.sql})`).join(' OR ')})`) // text comes from PRICE_RANGES, never from the request
 
   return { where: where.length ? `WHERE ${where.join(' AND ')}` : '', params }
@@ -83,7 +83,7 @@ publicRoutes.get('/products/:id', async (req, res) => {
   const id = intId(req.params.id)
   const { rows } = await query(
     `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name, a.Description AS description, a.Price AS price,
-            a.Stem_Count AS flowers, a.Size AS size,
+            a.Stem_Count AS flowers,
        COALESCE((SELECT json_agg(json_build_object('id', p.Picture_ID, 'src', p.Image_source, 'isPrimary', p.Is_Primary)
                  ORDER BY p.Is_Primary DESC, p.Picture_ID)
                  FROM Arrangement_Picture p WHERE p.Arrangement_ID = a.Arrangement_ID), '[]') AS pictures,

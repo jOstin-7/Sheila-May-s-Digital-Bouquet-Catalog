@@ -40,8 +40,6 @@ export function parseProductBody(body) {
   if (!name || name.length > 150) throw new HttpError(400, 'Name is required (up to 150 characters).')
   const description = String(body.description ?? '').trim()
   if (description.length > 5000) throw new HttpError(400, 'Description is too long.')
-  const size = body.size ?? 'Medium'
-  if (!['Small', 'Medium', 'Large'].includes(size)) throw new HttpError(400, 'Size must be Small, Medium or Large.')
   let flowers = null
   if (body.flowers !== null && body.flowers !== undefined && body.flowers !== '') {
     flowers = Number(body.flowers)
@@ -52,7 +50,6 @@ export function parseProductBody(body) {
   return {
     name,
     description: description || null,
-    size,
     price: parsePrice(body.price),
     flowers,
     categoryIds: idList(body.categoryIds, 'category'),

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useSite } from '../lib/site-context.ts'
 
-type Item = { slug: string; label: string }
+type Item = { id: string; label: string }
 
 function Group({
   title,
@@ -20,10 +20,10 @@ function Group({
   const [open, setOpen] = useState(defaultOpen || selected.length > 0)
   const id = `filter-${title.toLowerCase().replace(/\s+/g, '-')}`
 
-  const toggle = (slug: string) => {
+  const toggle = (id: string) => {
     const next = new URLSearchParams(params)
     next.delete(param)
-    const values = selected.includes(slug) ? selected.filter((s) => s !== slug) : [...selected, slug]
+    const values = selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]
     values.forEach((v) => next.append(param, v))
     setParams(next, { replace: true })
   }
@@ -46,8 +46,8 @@ function Group({
       <div id={id} className="filter-body" inert={!open}>
         <div className="filter-body-inner">
           {items.map((i) => (
-            <label key={i.slug} className="block py-0.5">
-              <input type="checkbox" checked={selected.includes(i.slug)} onChange={() => toggle(i.slug)} /> {i.label}
+            <label key={i.id} className="block py-0.5">
+              <input type="checkbox" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} /> {i.label}
             </label>
           ))}
         </div>
@@ -58,7 +58,7 @@ function Group({
 
 // `occasion` is set when the visitor arrived from an occasion link. It is already applied
 // as the filter, so the Occasion group is hidden instead of asking again.
-export default function FilterPanel({ occasion }: { occasion?: { slug: string; name: string } }) {
+export default function FilterPanel({ occasion }: { occasion?: { name: string } }) {
   const { options } = useSite()
   const [params, setParams] = useSearchParams()
   const urlQuery = params.get('q') ?? ''
@@ -76,7 +76,7 @@ export default function FilterPanel({ occasion }: { occasion?: { slug: string; n
     return () => clearTimeout(t)
   }, [text, urlQuery, params, setParams])
 
-  const names = (list: { slug: string; name: string }[]) => list.map((o) => ({ slug: o.slug, label: o.name }))
+  const names = (list: { id: number; name: string }[]) => list.map((o) => ({ id: String(o.id), label: o.name }))
 
   return (
     <form aria-label="Filters" className="rounded-xl border border-line bg-white p-4" onSubmit={(e) => e.preventDefault()}>
@@ -89,7 +89,7 @@ export default function FilterPanel({ occasion }: { occasion?: { slug: string; n
       <Group title="Number of flowers" param="count" items={names(options.flowerCounts)} />
       <Group title="Flower type" param="flower" items={names(options.flowerTypes)} />
       <Group title="Color" param="color" items={names(options.colors)} />
-      <Group title="Price range" param="price" items={options.priceRanges.map((p) => ({ slug: p.slug, label: p.label }))} />
+      <Group title="Price range" param="price" items={options.priceRanges} />
       <button
         type="button"
         className="btn btn-ghost mt-3"

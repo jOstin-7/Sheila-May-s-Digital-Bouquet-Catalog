@@ -20,7 +20,7 @@ export default function Present() {
         <label className="field">Show
           <select className="max-w-[260px]" value={occasion} onChange={(e) => { setOccasion(e.target.value); setIndex(0) }}>
             <option value="">All arrangements</option>
-            {options.occasions.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
+            {options.occasions.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
         </label>
       </header>

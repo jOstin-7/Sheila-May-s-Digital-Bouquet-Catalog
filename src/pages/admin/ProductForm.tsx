@@ -4,7 +4,7 @@ import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture
 import { useSite } from '../../lib/site-context.ts'
 
 const blank: AdminProduct = {
-  id: 0, name: '', description: '', size: 'Medium', price: '', flowers: null,
+  id: 0, name: '', description: '', price: '', flowers: null,
   categoryIds: [], occasionIds: [], flowerIds: [], colorIds: [], pictures: [],
 }
 
@@ -51,7 +51,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
     setBusy(true)
     setError('')
     const body = {
-      name: form.name, description: form.description, size: form.size, price: form.price,
+      name: form.name, description: form.description, price: form.price,
       flowers: form.flowers, categoryIds: form.categoryIds, occasionIds: form.occasionIds,
       flowerIds: form.flowerIds, colorIds: form.colorIds,
     }
@@ -122,9 +122,6 @@ function Editor({ initial }: { initial: AdminProduct }) {
           <span className="text-[.85rem] font-normal text-stone">JPG, PNG, WebP or GIF, up to 8 MB each. The first photo becomes the main one.</span>
         </label>
 
-        <label className="field">Size
-          <select value={form.size} onChange={(e) => set('size', e.target.value)}><option>Small</option><option>Medium</option><option>Large</option></select>
-        </label>
         <label className="field">Price in pesos
           <input type="text" inputMode="decimal" required placeholder="1450" value={form.price} onChange={(e) => set('price', e.target.value)} />
         </label>
