@@ -154,6 +154,41 @@ adminRoutes.delete('/pictures/:id', async (req, res) => {
   res.status(204).end()
 })
 
+// ---------- Flower type photos ----------
+
+adminRoutes.get('/flower-pictures', async (_req, res) => {
+  const { rows } = await query('SELECT Picture_ID AS id, Flower_ID AS "flowerId", Image_source AS src FROM Flower_Picture ORDER BY Picture_ID')
+  res.json(rows)
+})
+
+adminRoutes.post('/flower-types/:id/pictures', upload.array('photos', 10), async (req, res) => {
+  const files = req.files ?? []
+  const discard = () => files.forEach((f) => fs.rm(f.path, { force: true }, () => {}))
+  try {
+    const id = intId(req.params.id)
+    if (!files.length) throw new HttpError(400, 'Choose at least one photo.')
+    if (!files.every(looksLikeImage)) throw new HttpError(400, 'One of the files is not a real image.')
+    await withTransaction(async (client) => {
+      const exists = await client.query('SELECT 1 FROM Flower_type WHERE Flower_ID = $1 FOR UPDATE', [id])
+      if (!exists.rowCount) throw new HttpError(404, 'Flower type not found.')
+      for (const f of files) {
+        await client.query('INSERT INTO Flower_Picture (Flower_ID, Image_source) VALUES ($1, $2)', [id, `/uploads/${f.filename}`])
+      }
+    })
+    res.status(201).end()
+  } catch (err) {
+    discard()
+    throw err
+  }
+})
+
+adminRoutes.delete('/flower-pictures/:id', async (req, res) => {
+  const { rows } = await query('DELETE FROM Flower_Picture WHERE Picture_ID = $1 RETURNING Image_source AS src', [intId(req.params.id)])
+  if (!rows[0]) throw new HttpError(404, 'Photo not found.')
+  removeUploadedFile(rows[0].src)
+  res.status(204).end()
+})
+
 // ---------- Filter options (categories, occasions, flower types, colors) ----------
 
 function optionTable(kind) {
@@ -196,8 +231,14 @@ adminRoutes.put('/options/:kind/:id', async (req, res) => {
 
 adminRoutes.delete('/options/:kind/:id', async (req, res) => {
   const t = optionTable(req.params.kind)
-  const { rowCount } = await query(`DELETE FROM ${t.table} WHERE ${t.id} = $1`, [intId(req.params.id)])
+  const id = intId(req.params.id)
+  // A flower type's photo rows are removed by the database, so note the files first.
+  const pics = req.params.kind === 'flower-types'
+    ? (await query('SELECT Image_source AS src FROM Flower_Picture WHERE Flower_ID = $1', [id])).rows
+    : []
+  const { rowCount } = await query(`DELETE FROM ${t.table} WHERE ${t.id} = $1`, [id])
   if (!rowCount) throw new HttpError(404, 'Not found.')
+  pics.forEach((r) => removeUploadedFile(r.src))
   res.status(204).end()
 })
 

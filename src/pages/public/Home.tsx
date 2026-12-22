@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
+import Faq from '../../components/Faq.tsx'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import { useApi, type Product } from '../../lib/api.ts'
-import { linkUrl } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 // Shared by every card in the flower picker, including "Browse all", so they match:
@@ -53,8 +53,8 @@ export default function Home() {
     },
     { title: 'Delivery', note: 'Delivery areas, fees and cut-off times to be confirmed.', icon: deliveryIcon },
   ]
-  // Social media pages for the bottom band. The Facebook page comes from the shop details (staff edit it under Shop info).
-  const socials = shop.messenger ? [{ name: 'Facebook page', href: linkUrl(shop.messenger), icon: facebookIcon }] : []
+  // Social media pages for the bottom band.
+  const socials = [{ name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon }]
   // Only flowers that at least one arrangement actually uses, the 9 most used first.
   // With the "Browse all" card that makes 10 cards.
   const flowers = options.flowerTypes
@@ -191,16 +191,22 @@ export default function Home() {
           </ul>
         </div>
       </section>
-      {socials.length > 0 && (
-        <section className="relative overflow-hidden bg-blush py-9 text-center" aria-labelledby="social-title">
+      <Faq />
+      {/* -mb-10 cancels the footer's top margin on this page only, so the band meets the footer */}
+      <section className="relative isolate -mb-10 overflow-hidden bg-blush py-12 text-center" aria-labelledby="social-title">
+        {/* The same drifting petals as the hero */}
+        <FloatingPetals />
           {/* Soft pink leaves in the corners, to tie in with the other bands */}
           <Leaf className="-left-4 -top-1 size-16 rotate-[20deg] text-magenta/15" />
           <Leaf className="-left-1 -bottom-2 size-10 -rotate-[35deg] text-magenta/10" />
           <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
           <Leaf className="-right-1 -bottom-2 size-10 rotate-[150deg] text-magenta/10" />
-          <div className="wrap-wide relative flex flex-col items-center gap-3">
-            <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.1] font-normal text-ink">Find us on social media</h2>
-            <p className="m-0 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
+          <div className="wrap-wide relative z-10 flex flex-col items-center gap-3">
+            <img src="/logo.png" alt="" className="block h-auto w-[min(70%,260px)]" width="800" height="491" loading="lazy" />
+            <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.15] font-normal text-ink">Sheila May's Blossoms Flower &amp; Gift Shop</h2>
+            {/* TODO: confirm the founding year with the shop */}
+            <p className="m-0 max-w-[60ch] text-balance font-serif text-[1.15rem] text-magenta italic">Bringing joy through beautiful handcrafted flowers since 1996.</p>
+            <p className="m-0 mt-2 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
             {/* TODO: add more pages here (Instagram, TikTok, and so on) as the shop sets them up */}
             <ul className="flex flex-wrap justify-center gap-3">
               {socials.map((l) => (
@@ -215,7 +221,6 @@ export default function Home() {
             </ul>
           </div>
         </section>
-      )}
     </>
   )
 }

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import FlowerPictures from '../../components/FlowerPictures.tsx'
 import { api, errorMessage, type Option } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 
@@ -75,6 +76,7 @@ export default function Options() {
       <List title="Categories" kind="categories" singular="category" items={options.categories} />
       <List title="Occasions" kind="occasions" singular="occasion" items={options.occasions} />
       <List title="Flower types" kind="flower-types" singular="flower type" items={options.flowerTypes} />
+      <FlowerPictures flowers={options.flowerTypes} />
       <List title="Colors" kind="colors" singular="color" items={options.colors} />
       <section className="mb-5 border border-line bg-white p-5">
         <h2>Flower count groups</h2>
