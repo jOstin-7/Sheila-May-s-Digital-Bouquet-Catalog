@@ -1,0 +1,49 @@
+import bcrypt from 'bcryptjs'
+import { Router } from 'express'
+import { query } from './db.js'
+import { checkPassword, currentUser, endSession, startSession } from './auth.js'
+import { HttpError, rateLimit } from './util.js'
+
+export const authRoutes = Router()
+
+// A throwaway hash so a wrong email takes as long to reject as a wrong password.
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12)
+
+authRoutes.post(
+  '/login',
+  rateLimit({
+    windowMs: 15 * 60_000,
+    max: 10,
+    key: (req) => `${req.ip}|${String(req.body?.email ?? '').toLowerCase()}`,
+    message: 'Too many login attempts. Please wait a few minutes and try again.',
+  }),
+  async (req, res) => {
+    const email = String(req.body?.email ?? '').trim().toLowerCase()
+    const password = String(req.body?.password ?? '')
+    const { rows } = await query(
+      'SELECT User_ID AS id, Email AS email, Password_Hash AS hash, Role AS role FROM Users_table WHERE Email = $1',
+      [email],
+    )
+    const user = rows[0]
+    const ok = await checkPassword(password, user?.hash ?? DUMMY_HASH)
+    if (!user || !ok) throw new HttpError(401, 'Wrong email or password.')
+    startSession(res, user)
+    res.json({ id: user.id, email: user.email, role: user.role })
+  },
+)
+
+authRoutes.post('/logout', (_req, res) => {
+  endSession(res)
+  res.status(204).end()
+})
+
+authRoutes.get('/me', async (req, res) => {
+  const session = currentUser(req)
+  if (!session) throw new HttpError(401, 'Not logged in.')
+  const { rows } = await query('SELECT User_ID AS id, Email AS email, Role AS role FROM Users_table WHERE User_ID = $1', [session.id])
+  if (!rows[0]) {
+    endSession(res)
+    throw new HttpError(401, 'Not logged in.')
+  }
+  res.json(rows[0])
+})

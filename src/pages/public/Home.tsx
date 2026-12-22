@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
-import { flowerTypes, occasions, products, shop } from '../../data/sample.ts'
-
-const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+import { useApi, type Product } from '../../lib/api.ts'
+import { linkUrl } from '../../lib/format.ts'
+import { useSite } from '../../lib/site-context.ts'
 
 // Shared by every card in the flower picker, including "Browse all", so they match:
 // a tall arched card with a thin outer line, and a photo slot above the name.
@@ -13,39 +13,13 @@ const flowerCard =
 const flowerSlot = 'grid aspect-[4/5] w-full place-items-center rounded-t-[999px] rounded-b-2xl'
 const flowerName = 'flex min-h-[2.6rem] items-center'
 
-// Placeholder copy for the pickup and delivery band. Swap in the real details later.
+// Icons for the pickup and delivery band. The text is built inside Home, from the shop details.
 const iconProps = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-const orderOptions = [
-  {
-    title: 'Pickup',
-    note: `Pick up at the shop, ${shop.address}. Pickup hours to be confirmed.`,
-    icon: (
-      <svg {...iconProps}><path d="M5 8h14l-1 11H6L5 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
-    ),
-  },
-  {
-    title: 'Delivery',
-    note: 'Delivery areas, fees and cut-off times to be confirmed.',
-    icon: (
-      <svg {...iconProps}><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>
-    ),
-  },
-]
-
-// Social media pages shown in the bottom band. The shop's Facebook page comes from the shop data.
-const socials = [
-  {
-    name: 'Facebook page',
-    href: `https://${shop.messenger}`,
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z" /></svg>
-    ),
-  },
-]
-
-// Static stand-in for the premium list: available arrangements from P1,000 up, priciest first.
-const premium = products.filter((p) => p.available && p.price >= 1000).sort((a, b) => b.price - a.price).slice(0, 5)
-const premiumSlots = Array.from({ length: 5 }, (_, i) => premium[i] ?? null)
+const pickupIcon = <svg {...iconProps}><path d="M5 8h14l-1 11H6L5 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
+const deliveryIcon = <svg {...iconProps}><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>
+const facebookIcon = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z" /></svg>
+)
 
 // Five cards across on wide screens, fewer as the screen narrows (same steps as the catalog).
 const cardGrid = 'grid grid-cols-1 gap-8 min-[480px]:grid-cols-2 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
@@ -64,6 +38,25 @@ function PlaceholderCard() {
 }
 
 export default function Home() {
+  const { options, shop } = useSite()
+  const { occasions } = options
+  const { data: picks } = useApi<Product[]>('/products?pick=today&limit=5')
+  // Premium for now means priced above P1,000. Priciest first, padded to five cards with placeholders.
+  const { data: pricey } = useApi<Product[]>('/products?price=1000-2000&price=over-2000')
+  const premium = [...(pricey ?? [])].sort((a, b) => Number(b.price) - Number(a.price)).slice(0, 5)
+  const premiumSlots: (Product | null)[] = Array.from({ length: 5 }, (_, i) => premium[i] ?? null)
+  const orderOptions = [
+    {
+      title: 'Pickup',
+      note: shop.address ? `Pick up at the shop, ${shop.address}. Pickup hours to be confirmed.` : 'Pick up at the shop. Pickup hours to be confirmed.',
+      icon: pickupIcon,
+    },
+    { title: 'Delivery', note: 'Delivery areas, fees and cut-off times to be confirmed.', icon: deliveryIcon },
+  ]
+  // Social media pages for the bottom band. The Facebook page comes from the shop details (staff edit it under Shop info).
+  const socials = shop.messenger ? [{ name: 'Facebook page', href: linkUrl(shop.messenger), icon: facebookIcon }] : []
+  // Only flowers that at least one arrangement actually uses.
+  const flowers = options.flowerTypes.filter((f) => f.uses > 0)
   return (
     <>
       <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">
@@ -106,9 +99,9 @@ export default function Home() {
           <h2 id="occ-title" className="m-0 shrink-0 text-[.95rem] font-extrabold tracking-[.14em] whitespace-nowrap text-leaf uppercase">Shop by occasion</h2>
           <ul className="flex max-w-full flex-nowrap justify-center-safe gap-2.5 overflow-x-auto px-1 py-1.5">
             {occasions.map((o) => (
-              <li key={o.slug} className="shrink-0">
+              <li key={o.id} className="shrink-0">
                 <Link
-                  to={`/catalog?occasion=${o.slug}`}
+                  to={`/catalog?occasion=${o.id}`}
                   className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold whitespace-nowrap text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(31,95,70,.2)] active:translate-y-0 active:scale-95"
                 >
                   {o.name}
@@ -118,18 +111,19 @@ export default function Home() {
           </ul>
         </div>
       </section>
-      <section className="py-14">
-        <div className="wrap-wide">
-          <div className="mb-6">
-            <h2 className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Today's picks</h2>
-            <p className="m-0 text-stone">Fresh arrangements chosen for today.</p>
+      {picks && picks.length > 0 && (
+        <section className="py-14">
+          <div className="wrap-wide">
+            <div className="mb-6">
+              <h2 className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Today's picks</h2>
+              <p className="m-0 text-stone">Fresh arrangements chosen for today.</p>
+            </div>
+            <div className={cardGrid}>
+              {picks.map((p) => <ProductCard key={p.id} product={p} />)}
+            </div>
           </div>
-          <div className={cardGrid}>
-            {/* TODO: pick these at random based on the day; for now, the first five */}
-            {products.slice(0, 5).map((p) => <ProductCard key={p.id} {...p} />)}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
       <section className="pb-14" aria-labelledby="premium-title">
         <div className="wrap-wide">
           <div className="mb-6">
@@ -137,8 +131,8 @@ export default function Home() {
             <p className="m-0 text-stone">Our finest work, made for the moments that matter most.</p>
           </div>
           <div className={cardGrid}>
-            {/* TODO: use the database's premium flag; for now, the priciest available arrangements, padded to five with placeholders */}
-            {premiumSlots.map((p, i) => (p ? <ProductCard key={p.id} {...p} /> : <PlaceholderCard key={`soon-${i}`} />))}
+            {/* TODO: use a premium flag once the database has one. For now: arrangements priced above P1,000, priciest first, padded to five with placeholders. */}
+            {premiumSlots.map((p, i) => (p ? <ProductCard key={p.id} product={p} /> : <PlaceholderCard key={`soon-${i}`} />))}
           </div>
         </div>
       </section>
@@ -173,14 +167,13 @@ export default function Home() {
             <h2 id="flower-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Choose your kind of flower</h2>
             <p className="m-0 text-stone">Pick a flower to see every arrangement made with it.</p>
           </div>
-          {/* TODO: list every flower currently available in the database; for now, the static list */}
           <ul className="-mx-2 grid auto-cols-[minmax(130px,190px)] grid-flow-col justify-center-safe gap-6 overflow-x-auto px-2 pt-2 pb-5">
-            {flowerTypes.map((f) => (
-              <li key={f}>
-                <Link to={`/catalog?flower=${slugify(f)}`} className={flowerCard}>
+            {flowers.map((f) => (
+              <li key={f.id}>
+                <Link to={`/catalog?flower=${f.id}`} className={flowerCard}>
                   {/* TODO: replace this placeholder with a photo of the flower */}
                   <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
-                  <span className={flowerName}>{f}</span>
+                  <span className={flowerName}>{f.name}</span>
                 </Link>
               </li>
             ))}
@@ -194,29 +187,31 @@ export default function Home() {
           </ul>
         </div>
       </section>
-      <section className="relative overflow-hidden bg-blush py-9 text-center" aria-labelledby="social-title">
-        {/* Soft pink leaves in the corners, to tie in with the other bands */}
-        <Leaf className="-left-4 -top-1 size-16 rotate-[20deg] text-magenta/15" />
-        <Leaf className="-left-1 -bottom-2 size-10 -rotate-[35deg] text-magenta/10" />
-        <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
-        <Leaf className="-right-1 -bottom-2 size-10 rotate-[150deg] text-magenta/10" />
-        <div className="wrap-wide relative flex flex-col items-center gap-3">
-          <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.1] font-normal text-ink">Find us on social media</h2>
-          <p className="m-0 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
-          {/* TODO: add more pages here (Instagram, TikTok, and so on) as the shop sets them up */}
-          <ul className="flex flex-wrap justify-center gap-3">
-            {socials.map((l) => (
-              <li key={l.name}>
-                <a href={l.href} target="_blank" rel="noopener noreferrer" className="btn btn-leaf inline-flex items-center gap-2 rounded-full px-[1.5em] py-[.7em]">
-                  {l.icon}
-                  {l.name}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {socials.length > 0 && (
+        <section className="relative overflow-hidden bg-blush py-9 text-center" aria-labelledby="social-title">
+          {/* Soft pink leaves in the corners, to tie in with the other bands */}
+          <Leaf className="-left-4 -top-1 size-16 rotate-[20deg] text-magenta/15" />
+          <Leaf className="-left-1 -bottom-2 size-10 -rotate-[35deg] text-magenta/10" />
+          <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
+          <Leaf className="-right-1 -bottom-2 size-10 rotate-[150deg] text-magenta/10" />
+          <div className="wrap-wide relative flex flex-col items-center gap-3">
+            <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.1] font-normal text-ink">Find us on social media</h2>
+            <p className="m-0 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
+            {/* TODO: add more pages here (Instagram, TikTok, and so on) as the shop sets them up */}
+            <ul className="flex flex-wrap justify-center gap-3">
+              {socials.map((l) => (
+                <li key={l.name}>
+                  <a href={l.href} target="_blank" rel="noopener noreferrer" className="btn btn-leaf inline-flex items-center gap-2 rounded-full px-[1.5em] py-[.7em]">
+                    {l.icon}
+                    {l.name}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </>
   )
 }
