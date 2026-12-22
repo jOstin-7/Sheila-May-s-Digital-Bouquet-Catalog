@@ -12,6 +12,8 @@
   --color-blush: #fceaf2;
   /* Hero blush (#fceaf2), a touch darker. */
   --color-header: #f6d3e3;
+  /* Hero blush (#fceaf2), lightened: the page background. */
+  --color-blush-light: #fef6fa;
   --color-leaf: #1f5f46;
   --color-leaf-tint: #e4f1ea;
   --color-ink: #23201f;
@@ -70,7 +72,7 @@
 
 @layer base {
   body {
-    @apply bg-white text-ink;
+    @apply bg-blush-light text-ink;
   }
   h1,
   h2,
@@ -353,4 +355,65 @@ select:active {
 /* Staff pages keep their soft grey background, painted on the body so the flowers show. */
 body:has(.admin-shell) {
   background-color: #f8f6f7;
+}
+
+/* ---------- Foldable catalog filters ----------
+   Each group folds with a smooth height animation (0fr -> 1fr grid row), a
+   chevron that turns, and the same hover lift / press feel as the other buttons. */
+.filter-toggle {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  padding: 0.6rem 0.5rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-align: left;
+}
+.filter-toggle:hover {
+  background-color: var(--color-blush);
+  border-color: rgba(179, 32, 95, 0.25);
+  color: var(--color-magenta);
+  box-shadow: 0 4px 10px rgba(138, 22, 72, 0.12);
+}
+.filter-chevron {
+  flex: none;
+  transition: rotate 0.3s ease;
+}
+.filter-group[data-open="true"] .filter-chevron {
+  rotate: 180deg;
+}
+.filter-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s ease,
+    opacity 0.25s ease;
+}
+.filter-group[data-open="true"] .filter-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.filter-body-inner {
+  overflow: hidden;
+  min-height: 0;
+  padding-inline: 0.5rem;
+}
+.filter-group[data-open="true"] .filter-body-inner {
+  padding-bottom: 0.5rem;
+}
+.filter-body label {
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    padding-left 0.15s ease;
+}
+.filter-body label:hover {
+  padding-left: 0.4rem;
+  color: var(--color-magenta);
 }
