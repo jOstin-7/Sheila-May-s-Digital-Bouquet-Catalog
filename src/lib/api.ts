@@ -32,7 +32,13 @@ export type AdminProduct = {
   colorIds: number[]
   pictures: Picture[]
 }
-export type Option = { id: number; name: string; uses: number }
+export type Option = {
+  id: number
+  name: string
+  uses: number
+  /** Photo addresses, only on flower types. Empty when no photo has been uploaded. */
+  images?: string[]
+}
 export type FlowerCountGroup = { id: number; name: string; min: number; max: number | null }
 export type Options = {
   categories: Option[]

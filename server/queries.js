@@ -30,15 +30,19 @@ export const CARD_COLUMNS = `
     JOIN Category c ON c.Category_ID = pc.Category_ID
     WHERE pc.Arrangement_ID = a.Arrangement_ID ORDER BY c.Category_ID) AS categories`
 
-const lookup = ({ table, id, name, link }) => `
+// `extra` adds more columns, written as ", <sql> AS name".
+const lookup = ({ table, id, name, link, extra = '' }) => `
   SELECT t.${id} AS id, t.${name} AS name,
-    (SELECT count(*)::int FROM ${link} l WHERE l.${id} = t.${id}) AS uses
+    (SELECT count(*)::int FROM ${link} l WHERE l.${id} = t.${id}) AS uses${extra}
   FROM ${table} t ORDER BY t.${id}`
 
 export const OPTION_QUERIES = {
   categories: lookup({ table: 'Category', id: 'Category_ID', name: 'Category_Name', link: 'Product_Category' }),
   occasions: lookup({ table: 'Occasion', id: 'Occasion_ID', name: 'Occasion_Name', link: 'Product_Occasion' }),
-  flowerTypes: lookup({ table: 'Flower_type', id: 'Flower_ID', name: 'Flower_Name', link: 'Arrangement_flowers' }),
+  flowerTypes: lookup({ table: 'Flower_type', id: 'Flower_ID', name: 'Flower_Name', link: 'Arrangement_flowers',
+    // The photos staff uploaded for this flower, for the home page cards.
+    extra: ', ARRAY(SELECT p.Image_source FROM Flower_Picture p WHERE p.Flower_ID = t.Flower_ID ORDER BY p.Picture_ID) AS images',
+  }),
   colors: lookup({ table: 'Color', id: 'Color_ID', name: 'Color_Name', link: 'Arrangement_Color' }),
 }
 

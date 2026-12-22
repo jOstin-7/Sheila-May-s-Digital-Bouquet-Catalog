@@ -1,17 +1,44 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Faq from '../../components/Faq.tsx'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
-import { useApi, type Product } from '../../lib/api.ts'
+import { useApi, type Option, type Product } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 // Shared by every card in the flower picker, including "Browse all", so they match:
 // a tall arched card with a thin outer line, and a photo slot above the name.
 const flowerCard =
   'flex h-full flex-col items-center gap-3 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
-const flowerSlot = 'grid aspect-[4/5] w-full place-items-center rounded-t-[999px] rounded-b-2xl'
+const flowerShape = 'aspect-[4/5] w-full rounded-t-[999px] rounded-b-2xl'
+const flowerSlot = `grid place-items-center ${flowerShape}`
 const flowerName = 'flex min-h-[2.6rem] items-center'
+
+const FLOWERS_SHOWN = 9
+
+/** Picks up to 9 flowers at random from those an arrangement uses, each with one of its photos at random. */
+function pickFlowers(list: Option[]) {
+  const pool = list.filter((f) => f.uses > 0)
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, FLOWERS_SHOWN).map((f) => ({
+    id: f.id,
+    name: f.name,
+    image: f.images?.length ? f.images[Math.floor(Math.random() * f.images.length)] : null,
+  }))
+}
+
+/** The flower's photo, or the "Photo" placeholder when there is none (or it fails to load). */
+function FlowerPhoto({ src }: { src: string | null }) {
+  const [broken, setBroken] = useState(false)
+  if (!src || broken) {
+    return <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
+  }
+  return <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className={`block object-cover ${flowerShape}`} />
+}
 
 // Icons for the pickup and delivery band. The text is built inside Home, from the shop details.
 const iconProps = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -55,12 +82,9 @@ export default function Home() {
   ]
   // Social media pages for the bottom band.
   const socials = [{ name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon }]
-  // Only flowers that at least one arrangement actually uses, the 9 most used first.
-  // With the "Browse all" card that makes 10 cards.
-  const flowers = options.flowerTypes
-    .filter((f) => f.uses > 0)
-    .sort((a, b) => b.uses - a.uses || a.id - b.id)
-    .slice(0, 9)
+  // Up to 9 flowers that an arrangement uses, in a new random order on every visit, so every
+  // flower gets its turn. With the "Browse all" card that makes 10 cards.
+  const flowers = useMemo(() => pickFlowers(options.flowerTypes), [options.flowerTypes])
   return (
     <>
       <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">
@@ -175,8 +199,7 @@ export default function Home() {
             {flowers.map((f) => (
               <li key={f.id}>
                 <Link to={`/catalog?flower=${f.id}`} className={flowerCard}>
-                  {/* TODO: replace this placeholder with a photo of the flower */}
-                  <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
+                  <FlowerPhoto src={f.image} />
                   <span className={flowerName}>{f.name}</span>
                 </Link>
               </li>
