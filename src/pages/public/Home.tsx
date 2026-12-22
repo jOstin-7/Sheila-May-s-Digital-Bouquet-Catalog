@@ -55,8 +55,12 @@ export default function Home() {
   ]
   // Social media pages for the bottom band. The Facebook page comes from the shop details (staff edit it under Shop info).
   const socials = shop.messenger ? [{ name: 'Facebook page', href: linkUrl(shop.messenger), icon: facebookIcon }] : []
-  // Only flowers that at least one arrangement actually uses.
-  const flowers = options.flowerTypes.filter((f) => f.uses > 0)
+  // Only flowers that at least one arrangement actually uses, the 9 most used first.
+  // With the "Browse all" card that makes 10 cards.
+  const flowers = options.flowerTypes
+    .filter((f) => f.uses > 0)
+    .sort((a, b) => b.uses - a.uses || a.id - b.id)
+    .slice(0, 9)
   return (
     <>
       <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">

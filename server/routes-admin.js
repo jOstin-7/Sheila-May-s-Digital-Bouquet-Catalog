@@ -209,13 +209,8 @@ adminRoutes.put('/shop', async (req, res) => {
     if (v.length > max) throw new HttpError(400, `${key} is too long.`)
     return v
   }
-  const { rows } = await query(
-    `INSERT INTO Shop_Info (Shop_ID, Description, Phone, Messenger, Address, Store_Hours) VALUES (1, $1, $2, $3, $4, $5)
-     ON CONFLICT (Shop_ID) DO UPDATE SET Description = $1, Phone = $2, Messenger = $3, Address = $4, Store_Hours = $5
-     RETURNING Description AS description, Phone AS phone, Messenger AS messenger, Address AS address, Store_Hours AS hours`,
-    [text('description', 5000), text('phone', 60), text('messenger', 200), text('address', 300), text('hours', 2000)],
-  )
-  res.json(rows[0])
+  text('description', 5000)
+  throw new HttpError(501, 'Shop details are not stored in the database yet.')
 })
 
 // ---------- Dashboard and analytics ----------

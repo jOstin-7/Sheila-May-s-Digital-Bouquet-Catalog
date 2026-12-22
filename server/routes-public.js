@@ -1,36 +1,31 @@
 import { Router } from 'express'
 import { query } from './db.js'
 import { currentUser } from './auth.js'
-import { CARD_COLUMNS, OPTION_QUERIES, PRICE_RANGES } from './queries.js'
+import { CARD_COLUMNS, FLOWER_COUNTS, OPTION_QUERIES, PRICE_RANGES } from './queries.js'
 import { HttpError, intId, list, rateLimit } from './util.js'
 
 export const publicRoutes = Router()
 
 publicRoutes.get('/options', async (_req, res) => {
-  const [categories, occasions, flowerTypes, colors, groups] = await Promise.all([
+  const [categories, occasions, flowerTypes, colors] = await Promise.all([
     query(OPTION_QUERIES.categories),
     query(OPTION_QUERIES.occasions),
     query(OPTION_QUERIES.flowerTypes),
     query(OPTION_QUERIES.colors),
-    query(`SELECT Group_ID AS id, Group_Name AS name, Min_Stems AS min, Max_Stems AS max
-           FROM Flower_Count_Group ORDER BY Min_Stems`),
   ])
   res.json({
     categories: categories.rows,
     occasions: occasions.rows,
     flowerTypes: flowerTypes.rows,
     colors: colors.rows,
-    flowerCounts: groups.rows,
+    flowerCounts: FLOWER_COUNTS,
     priceRanges: PRICE_RANGES.map(({ id, label }) => ({ id, label })),
   })
 })
 
-publicRoutes.get('/shop', async (_req, res) => {
-  const { rows } = await query(
-    `SELECT Description AS description, Phone AS phone, Messenger AS messenger, Address AS address, Store_Hours AS hours
-     FROM Shop_Info WHERE Shop_ID = 1`,
-  )
-  res.json(rows[0] ?? { description: '', phone: '', messenger: '', address: '', hours: '' })
+// There is no shop-details table, so the site gets blank details and its built-in wording.
+publicRoutes.get('/shop', (_req, res) => {
+  res.json({ description: '', phone: '', messenger: '', address: '', hours: '' })
 })
 
 /** Builds "WHERE ..." for the catalog filters. Within one filter any match counts; different filters must all match. */
@@ -56,11 +51,10 @@ function catalogFilters(q) {
   exists('flower', 'Arrangement_flowers', 'Flower_type', 'Flower_ID')
   exists('color', 'Arrangement_Color', 'Color', 'Color_ID')
 
-  const counts = list(q.count)
-  if (counts.length) {
-    const p = add(counts)
-    where.push(`EXISTS (SELECT 1 FROM Flower_Count_Group g WHERE g.Group_ID::text = ANY(${p}::text[])
-      AND a.Stem_Count >= g.Min_Stems AND (g.Max_Stems IS NULL OR a.Stem_Count <= g.Max_Stems))`)
+  const groups = FLOWER_COUNTS.filter((g) => list(q.count).includes(String(g.id)))
+  if (groups.length) {
+    const tests = groups.map((g) => `(a.Stem_Count >= ${g.min}${g.max == null ? '' : ` AND a.Stem_Count <= ${g.max}`})`)
+    where.push(`(${tests.join(' OR ')})`) // numbers come from FLOWER_COUNTS, never from the request
   }
   const ranges = PRICE_RANGES.filter((r) => list(q.price).includes(r.id))
   if (ranges.length) where.push(`(${ranges.map((r) => `(${r.sql})`).join(' OR ')})`) // text comes from PRICE_RANGES, never from the request

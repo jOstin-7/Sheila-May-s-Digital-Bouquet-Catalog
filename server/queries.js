@@ -1,11 +1,21 @@
 // SQL pieces shared by the public and staff routes.
 // Column names are folded to lowercase by PostgreSQL, so everything is aliased to the names the front end uses.
 
+// Price is stored as text (it can be the word Sold), so it is read as a number only when it looks like one.
+const PRICE = "(CASE WHEN a.Price ~ '^[0-9]+(\\.[0-9]{1,2})?$' THEN a.Price::numeric END)"
+
 export const PRICE_RANGES = [
-  { id: 'under-500', label: 'Under ₱500', sql: 'a.Price_Num < 500' },
-  { id: '500-1000', label: '₱500 to ₱1,000', sql: 'a.Price_Num >= 500 AND a.Price_Num <= 1000' },
-  { id: '1000-2000', label: '₱1,000 to ₱2,000', sql: 'a.Price_Num > 1000 AND a.Price_Num <= 2000' },
-  { id: 'over-2000', label: 'Over ₱2,000', sql: 'a.Price_Num > 2000' },
+  { id: 'under-500', label: 'Under ₱500', sql: `${PRICE} < 500` },
+  { id: '500-1000', label: '₱500 to ₱1,000', sql: `${PRICE} >= 500 AND ${PRICE} <= 1000` },
+  { id: '1000-2000', label: '₱1,000 to ₱2,000', sql: `${PRICE} > 1000 AND ${PRICE} <= 2000` },
+  { id: 'over-2000', label: 'Over ₱2,000', sql: `${PRICE} > 2000` },
+]
+
+// The "number of flowers" choices. Fixed here, so no table is needed.
+export const FLOWER_COUNTS = [
+  { id: 1, name: 'By threes', min: 3, max: 5 },
+  { id: 2, name: 'By sixes', min: 6, max: 11 },
+  { id: 3, name: 'By the dozen and more', min: 12, max: null },
 ]
 
 /** Columns every arrangement card needs. Use with "FROM Flower_Arrangement a". */

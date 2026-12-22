@@ -45,6 +45,7 @@ function Group({
       </button>
       <div id={id} className="filter-body" inert={!open}>
         <div className="filter-body-inner">
+          {items.length === 0 && <p className="py-1 text-[.85rem] text-stone">No choices yet.</p>}
           {items.map((i) => (
             <label key={i.id} className="block py-0.5">
               <input type="checkbox" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} /> {i.label}
@@ -59,7 +60,7 @@ function Group({
 // `occasion` is set when the visitor arrived from an occasion link. It is already applied
 // as the filter, so the Occasion group is hidden instead of asking again.
 export default function FilterPanel({ occasion }: { occasion?: { name: string } }) {
-  const { options } = useSite()
+  const { options, error } = useSite()
   const [params, setParams] = useSearchParams()
   const urlQuery = params.get('q') ?? ''
   const [text, setText] = useState(urlQuery)
@@ -84,12 +85,17 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
         Search
         <input type="search" placeholder="Search arrangements" value={text} onChange={(e) => setText(e.target.value)} />
       </label>
+      {error && (
+        <p role="alert" className="mb-3 rounded-lg bg-[#fdecea] p-2 text-[.85rem] text-[#b42318]">
+          The filter choices could not be loaded: {error}
+        </p>
+      )}
       <Group title="Category" param="category" items={names(options.categories)} defaultOpen />
       {!occasion && <Group title="Occasion" param="occasion" items={names(options.occasions)} defaultOpen />}
-      <Group title="Number of flowers" param="count" items={names(options.flowerCounts)} />
-      <Group title="Flower type" param="flower" items={names(options.flowerTypes)} />
-      <Group title="Color" param="color" items={names(options.colors)} />
-      <Group title="Price range" param="price" items={options.priceRanges} />
+      <Group title="Number of flowers" param="count" items={names(options.flowerCounts)} defaultOpen />
+      <Group title="Flower type" param="flower" items={names(options.flowerTypes)} defaultOpen />
+      <Group title="Color" param="color" items={names(options.colors)} defaultOpen />
+      <Group title="Price range" param="price" items={options.priceRanges} defaultOpen />
       <button
         type="button"
         className="btn btn-ghost mt-3"
