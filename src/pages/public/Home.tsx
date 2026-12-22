@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
-import { flowerTypes, occasions, products } from '../../data/sample.ts'
+import { flowerTypes, occasions, products, shop } from '../../data/sample.ts'
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -12,6 +12,56 @@ const flowerCard =
   'flex h-full flex-col items-center gap-3 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
 const flowerSlot = 'grid aspect-[4/5] w-full place-items-center rounded-t-[999px] rounded-b-2xl'
 const flowerName = 'flex min-h-[2.6rem] items-center'
+
+// Placeholder copy for the pickup and delivery band. Swap in the real details later.
+const iconProps = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+const orderOptions = [
+  {
+    title: 'Pickup',
+    note: `Pick up at the shop, ${shop.address}. Pickup hours to be confirmed.`,
+    icon: (
+      <svg {...iconProps}><path d="M5 8h14l-1 11H6L5 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
+    ),
+  },
+  {
+    title: 'Delivery',
+    note: 'Delivery areas, fees and cut-off times to be confirmed.',
+    icon: (
+      <svg {...iconProps}><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>
+    ),
+  },
+]
+
+// Social media pages shown in the bottom band. The shop's Facebook page comes from the shop data.
+const socials = [
+  {
+    name: 'Facebook page',
+    href: `https://${shop.messenger}`,
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z" /></svg>
+    ),
+  },
+]
+
+// Static stand-in for the premium list: available arrangements from P1,000 up, priciest first.
+const premium = products.filter((p) => p.available && p.price >= 1000).sort((a, b) => b.price - a.price).slice(0, 5)
+const premiumSlots = Array.from({ length: 5 }, (_, i) => premium[i] ?? null)
+
+// Five cards across on wide screens, fewer as the screen narrows (same steps as the catalog).
+const cardGrid = 'grid grid-cols-1 gap-8 min-[480px]:grid-cols-2 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
+
+// Stands in for an arrangement that has not been added yet. Same shape as a product card.
+function PlaceholderCard() {
+  return (
+    <div className="block rounded-xl border border-dashed border-line bg-white p-3">
+      <div className="ph">Photo</div>
+      <h3 className="mt-2.5 mb-0.5">Premium arrangement</h3>
+      <p className="m-0 font-bold text-magenta">₱ to be set</p>
+      <p className="mb-1.5 text-[.9rem] text-stone">Flower count to be set</p>
+      <span className="inline-block rounded-xs bg-leaf-tint px-2 py-0.5 text-[.8rem] text-leaf">Coming soon</span>
+    </div>
+  )
+}
 
 export default function Home() {
   return (
@@ -53,7 +103,7 @@ export default function Home() {
         <Leaf className="-right-4 -top-1 size-12 -rotate-[200deg] text-leaf/25" />
         <Leaf className="-right-1 -bottom-1 size-8 rotate-[150deg] text-leaf/20" />
         <div className="wrap-wide relative flex flex-col items-center gap-1.5">
-          <h2 id="occ-title" className="m-0 shrink-0 text-[.9rem] tracking-[.14em] whitespace-nowrap text-leaf uppercase">Shop by occasion</h2>
+          <h2 id="occ-title" className="m-0 shrink-0 text-[.95rem] font-extrabold tracking-[.14em] whitespace-nowrap text-leaf uppercase">Shop by occasion</h2>
           <ul className="flex max-w-full flex-nowrap justify-center-safe gap-2.5 overflow-x-auto px-1 py-1.5">
             {occasions.map((o) => (
               <li key={o.slug} className="shrink-0">
@@ -70,16 +120,59 @@ export default function Home() {
       </section>
       <section className="py-14">
         <div className="wrap-wide">
-          <h2 className="mb-[.6em] font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Today's picks</h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-8">
-            {/* TODO: pick these at random based on the day; for now, the first four */}
-            {products.slice(0, 4).map((p) => <ProductCard key={p.id} {...p} />)}
+          <div className="mb-6">
+            <h2 className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Today's picks</h2>
+            <p className="m-0 text-stone">Fresh arrangements chosen for today.</p>
+          </div>
+          <div className={cardGrid}>
+            {/* TODO: pick these at random based on the day; for now, the first five */}
+            {products.slice(0, 5).map((p) => <ProductCard key={p.id} {...p} />)}
           </div>
         </div>
       </section>
-      <section className="pb-16" aria-labelledby="flower-title">
+      <section className="pb-14" aria-labelledby="premium-title">
         <div className="wrap-wide">
-          <h2 id="flower-title" className="mb-[.6em] font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Choose your kind of flower</h2>
+          <div className="mb-6">
+            <h2 id="premium-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Premium arrangements</h2>
+            <p className="m-0 text-stone">Our finest work, made for the moments that matter most.</p>
+          </div>
+          <div className={cardGrid}>
+            {/* TODO: use the database's premium flag; for now, the priciest available arrangements, padded to five with placeholders */}
+            {premiumSlots.map((p, i) => (p ? <ProductCard key={p.id} {...p} /> : <PlaceholderCard key={`soon-${i}`} />))}
+          </div>
+        </div>
+      </section>
+      <section className="relative overflow-hidden bg-leaf-tint py-4 text-center" aria-labelledby="order-title">
+        {/* Leaves growing in from the left and right edges, like the occasion bar */}
+        <Leaf className="-left-4 -top-1 size-12 -rotate-[10deg] text-leaf/25" />
+        <Leaf className="-left-1 -bottom-1 size-8 rotate-[40deg] text-leaf/20" />
+        <Leaf className="-right-4 -top-1 size-12 rotate-[200deg] text-leaf/25" />
+        <Leaf className="-right-1 -bottom-1 size-8 -rotate-[140deg] text-leaf/20" />
+        <div className="wrap-wide relative flex flex-col items-center gap-2.5">
+          <h2 id="order-title" className="m-0 text-[.95rem] font-extrabold tracking-[.14em] text-leaf uppercase">Order pickup and delivery</h2>
+          {/* PLACEHOLDER: replace with the real pickup and delivery details once confirmed */}
+          <ul className="grid w-full max-w-[860px] grid-cols-1 gap-3 md:grid-cols-2">
+            {orderOptions.map((o) => (
+              <li
+                key={o.title}
+                className="flex items-center gap-3 rounded-2xl border border-leaf/30 bg-white/60 px-4 py-2.5 text-left transition-[border-color,box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:shadow-[0_6px_14px_rgba(31,95,70,.15)]"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-leaf" aria-hidden="true">{o.icon}</span>
+                <span>
+                  <span className="block font-bold text-leaf">{o.title}</span>
+                  <span className="block text-[.9rem] text-stone">{o.note}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="pt-10 pb-16" aria-labelledby="flower-title">
+        <div className="wrap-wide">
+          <div className="mb-6">
+            <h2 id="flower-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Choose your kind of flower</h2>
+            <p className="m-0 text-stone">Pick a flower to see every arrangement made with it.</p>
+          </div>
           {/* TODO: list every flower currently available in the database; for now, the static list */}
           <ul className="-mx-2 grid auto-cols-[minmax(130px,190px)] grid-flow-col justify-center-safe gap-6 overflow-x-auto px-2 pt-2 pb-5">
             {flowerTypes.map((f) => (
@@ -98,6 +191,29 @@ export default function Home() {
                 <span className={flowerName}>Browse all</span>
               </Link>
             </li>
+          </ul>
+        </div>
+      </section>
+      <section className="relative overflow-hidden bg-blush py-9 text-center" aria-labelledby="social-title">
+        {/* Soft pink leaves in the corners, to tie in with the other bands */}
+        <Leaf className="-left-4 -top-1 size-16 rotate-[20deg] text-magenta/15" />
+        <Leaf className="-left-1 -bottom-2 size-10 -rotate-[35deg] text-magenta/10" />
+        <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
+        <Leaf className="-right-1 -bottom-2 size-10 rotate-[150deg] text-magenta/10" />
+        <div className="wrap-wide relative flex flex-col items-center gap-3">
+          <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.1] font-normal text-ink">Find us on social media</h2>
+          <p className="m-0 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
+          {/* TODO: add more pages here (Instagram, TikTok, and so on) as the shop sets them up */}
+          <ul className="flex flex-wrap justify-center gap-3">
+            {socials.map((l) => (
+              <li key={l.name}>
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className="btn btn-leaf inline-flex items-center gap-2 rounded-full px-[1.5em] py-[.7em]">
+                  {l.icon}
+                  {l.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </section>

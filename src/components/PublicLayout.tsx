@@ -1,7 +1,15 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { occasions, shop } from '../data/sample.ts'
 
 export default function PublicLayout() {
+  const { pathname, search } = useLocation()
+  // The occasion chosen in the catalog, if any, so the header can show it as selected.
+  const selected = pathname === '/catalog' ? new URLSearchParams(search).get('occasion') : null
+  // Picking an occasion (or any link) starts the new page at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname, search])
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-[#ecbdd3] bg-header">
@@ -23,10 +31,18 @@ export default function PublicLayout() {
             <NavLink to="/" end className="nav-link">Home</NavLink>
             <NavLink to="/catalog" className="nav-link">Catalog</NavLink>
             <div className="group relative">
-              <button type="button" className="nav-link">Occasions ▾</button>
+              <button type="button" className={`nav-link${selected ? ' active' : ''}`}>Occasions ▾</button>
               <ul className="dropdown-menu static block min-w-[230px] border-0 pt-1 pl-3 md:absolute md:top-full md:left-0 md:hidden md:rounded-xl md:border md:border-line md:bg-white md:p-1.5 md:pl-1.5 md:shadow-[0_12px_28px_rgba(138,22,72,.18)] md:group-focus-within:block md:group-hover:block">
                 {occasions.map((o) => (
-                  <li key={o.slug}><Link to={`/catalog?occasion=${o.slug}`} className="block rounded-lg px-4 py-2 hover:bg-blush">{o.name}</Link></li>
+                  <li key={o.slug}>
+                    <Link
+                      to={`/catalog?occasion=${o.slug}`}
+                      aria-current={selected === o.slug ? 'page' : undefined}
+                      className={`block rounded-lg px-4 py-2 hover:bg-blush ${selected === o.slug ? 'bg-blush font-bold text-magenta' : ''}`}
+                    >
+                      {o.name}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </div>

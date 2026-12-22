@@ -30,12 +30,14 @@ function Group({ title, items, defaultOpen = false }: { title: string; items: st
   )
 }
 
-export default function FilterPanel() {
+// `occasion` is set when the visitor arrived from an occasion link. It is already applied
+// as the filter, so the Occasion group is hidden instead of asking again.
+export default function FilterPanel({ occasion }: { occasion?: { slug: string; name: string } }) {
   return (
     <form aria-label="Filters" className="rounded-xl border border-line bg-white p-4">
       <label className="field mb-3">Search<input type="search" placeholder="Search arrangements" /></label>
       <Group title="Category" items={categories} defaultOpen />
-      <Group title="Occasion" items={occasions.map((o) => o.name)} defaultOpen />
+      {!occasion && <Group title="Occasion" items={occasions.map((o) => o.name)} defaultOpen />}
       <Group title="Number of flowers" items={flowerCounts} />
       <Group title="Flower type" items={flowerTypes} />
       <Group title="Color" items={colors} />
