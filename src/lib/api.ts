@@ -50,6 +50,7 @@ export type Options = {
 }
 export type Shop = { description: string; phone: string; messenger: string; address: string; hours: string }
 export type StaffUser = { id: number; email: string; role: 'owner' | 'florist' }
+export type Account = StaffUser & { isYou: boolean }
 export type Dashboard = {
   arrangements: number
   viewsThisWeek: number

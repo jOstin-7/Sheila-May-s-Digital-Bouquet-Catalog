@@ -456,6 +456,10 @@ body:has(.admin-shell) {
   font-size: 0.85rem;
   line-height: 1.5;
 }
+/* Tick boxes in the green choice groups are green too. */
+.admin-shell .choice-group input[type="checkbox"] {
+  accent-color: var(--color-leaf);
+}
 /* The "add a choice" box and button: just big enough for their text. */
 .admin-shell .add-choice :is(input, .btn) {
   padding: 0.1rem 0.5rem;

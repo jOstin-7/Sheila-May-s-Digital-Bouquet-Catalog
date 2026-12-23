@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture } from '../../lib/api.ts'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
@@ -13,6 +13,8 @@ const blank: AdminProduct = {
 }
 
 type ChecksProps = {
+  /** columns: tick boxes in 3 columns. dropdown: a pick-list menu. swatches: colored samples, 4 to a row. */
+  layout: 'columns' | 'dropdown' | 'swatches'
   title: string
   singular: string
   kind: string
@@ -60,13 +62,88 @@ function PhotoModal({ photo, onClose, onRemove, onMakeMain }: { photo: Shown; on
   )
 }
 
-/** A group of checkboxes with a box for adding a new choice, which is ticked straight away. */
-function Checks({ title, singular, kind, items, selected, onChange, onAdded }: ChecksProps) {
+/** Colors the shop is likely to use. Any other name is tried as a CSS color, then shown as a rainbow sample. */
+const COLOR_HEX: Record<string, string> = {
+  red: '#d62839', pink: '#ef8fb6', white: '#ffffff', yellow: '#f6c453', orange: '#f28c28', purple: '#8e5bb5',
+  peach: '#f9c9a6', magenta: '#b3205f', blue: '#4a7fd1', green: '#3f9b62', lavender: '#b9a1e0', lilac: '#c8a2d8',
+  violet: '#7a4bb0', cream: '#f6ecd2', ivory: '#fbf5e3', burgundy: '#7a1f3d', coral: '#f2776a', rose: '#e0679a',
+  gold: '#d4a62a', black: '#23201f', brown: '#7b5238', gray: '#9a9498', grey: '#9a9498', silver: '#c4c0c2',
+  fuchsia: '#d1308a', salmon: '#f4978e', maroon: '#6d1a36', teal: '#2a8c8c', mixed: '', multicolor: '',
+}
+function swatchStyle(name: string): CSSProperties {
+  const words = name.trim().toLowerCase().split(/\s+/).reverse()
+  const hex = words.map((w) => COLOR_HEX[w]).find(Boolean)
+  const css = typeof CSS !== 'undefined' && CSS.supports('color', name.trim()) ? name.trim() : ''
+  const background = hex ?? (css || 'conic-gradient(#ef8fb6, #f6c453, #3f9b62, #4a7fd1, #8e5bb5, #ef8fb6)')
+  // A little shading so it reads as a glossy sample.
+  return { background, boxShadow: 'inset 0 -3px 5px rgba(0,0,0,.12), inset 0 2px 3px rgba(255,255,255,.5)' }
+}
+
+/** A pick-list menu with tick boxes inside. The chosen items show as small tags below it. */
+function MultiDropdown({ label, items, selected, onToggle }: { label: string; items: Option[]; selected: number[]; onToggle: (id: number) => void }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const outside = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const escape = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('mousedown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+  const chosen = items.filter((i) => selected.includes(i.id))
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-leaf/30 bg-white px-2 py-1.5 text-left text-[.9rem]"
+      >
+        <span className="truncate">{chosen.length ? `${chosen.length} selected` : `Select ${label}`}</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className={`shrink-0 transition-[rotate] duration-200 ${open ? 'rotate-180' : ''}`}>
+          <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <div role="group" aria-label={label} className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-leaf/25 bg-white p-1.5 shadow-[0_10px_24px_rgba(31,95,70,.2)]">
+          {items.length === 0 && <p className="m-0 px-2 py-1 text-stone">None yet. Add one below.</p>}
+          {items.map((i) => (
+            <label key={i.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-[.9rem] hover:bg-leaf-tint">
+              <input type="checkbox" checked={selected.includes(i.id)} onChange={() => onToggle(i.id)} />
+              {i.name}
+            </label>
+          ))}
+        </div>
+      )}
+      {chosen.length > 0 && (
+        <ul aria-label={`Chosen ${label}`} className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
+          {chosen.map((i) => (
+            <li key={i.id} className="flex items-center gap-1 rounded-full border border-leaf/30 bg-white py-0.5 pr-1 pl-2.5 text-[.8rem]">
+              {i.name}
+              <button type="button" aria-label={`Unselect ${i.name}`} onClick={() => onToggle(i.id)} className="grid size-4 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[.8rem] leading-none text-leaf hover:bg-leaf-tint">×</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** A group of choices with a box for adding a new choice, which is ticked straight away. */
+function Checks({ layout, title, singular, kind, items, selected, onChange, onAdded }: ChecksProps) {
   const { reload } = useSite()
   const [ask, confirmDialog] = useConfirm()
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
+
+  const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
 
   async function add() {
     const wanted = name.trim()
@@ -98,24 +175,42 @@ function Checks({ title, singular, kind, items, selected, onChange, onAdded }: C
   }
 
   return (
-    <fieldset className="min-w-0 rounded-xl border border-line bg-blush-light px-4 py-3">
-      <legend className="flex items-center gap-1.5 rounded-full border border-magenta/25 bg-white px-2.5 py-0.5 text-[.85rem]">
+    <fieldset className="choice-group min-w-0 rounded-xl border border-leaf/20 bg-leaf-tint px-4 py-3">
+      <legend className="flex items-center gap-1.5 rounded-full border border-leaf/30 bg-white px-2.5 py-0.5 text-[.85rem]">
         <FlowerIcon className="size-3.5 shrink-0" />
         {title}
       </legend>
-      <div className="flex flex-wrap gap-x-[18px] gap-y-2 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5">
-        {items.length === 0 && <span className="text-stone">None yet. Add one below.</span>}
-        {items.map((i) => (
-          <label key={i.id}>
-            <input
-              type="checkbox"
-              checked={selected.includes(i.id)}
-              onChange={() => onChange(selected.includes(i.id) ? selected.filter((x) => x !== i.id) : [...selected, i.id])}
-            />{' '}
-            {i.name}
-          </label>
-        ))}
-      </div>
+      {layout === 'dropdown' && <MultiDropdown label={title.toLowerCase()} items={items} selected={selected} onToggle={toggle} />}
+      {layout === 'swatches' && (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-4">
+          {items.length === 0 && <span className="col-span-full text-stone">None yet. Add one below.</span>}
+          {items.map((i) => {
+            const on = selected.includes(i.id)
+            return (
+              <label key={i.id} className={`flex min-w-0 cursor-pointer items-center gap-2 rounded-lg p-1 text-[.85rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-leaf ${on ? 'font-bold text-leaf' : ''}`}>
+                <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(i.id)} />
+                <span
+                  aria-hidden="true"
+                  style={swatchStyle(i.name)}
+                  className={`size-7 shrink-0 rounded-full border border-black/15 transition-[scale,box-shadow] duration-150 ${on ? 'scale-110 ring-2 ring-leaf ring-offset-2' : ''}`}
+                />
+                <span className="truncate">{i.name}</span>
+              </label>
+            )
+          })}
+        </div>
+      )}
+      {layout === 'columns' && (
+        <div className="grid grid-cols-3 gap-x-3 gap-y-2 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5">
+          {items.length === 0 && <span className="col-span-full text-stone">None yet. Add one below.</span>}
+          {items.map((i) => (
+            <label key={i.id}>
+              <input type="checkbox" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} />
+              {i.name}
+            </label>
+          ))}
+        </div>
+      )}
       <div className="add-choice mt-3 flex items-center gap-2">
         <input
           type="text"
@@ -345,9 +440,6 @@ function Editor({ initial }: { initial: AdminProduct }) {
         <form onSubmit={save} className="panel compact-fields relative grid gap-[18px] lg:grid-cols-2 [&_.field]:font-normal">
           <PanelTag>Arrangement information</PanelTag>
           <div className="flex flex-col gap-[18px]">
-          <label className="field"><FieldName>Name</FieldName><input type="text" required maxLength={150} value={form.name} onChange={(e) => set('name', e.target.value)} /></label>
-          <label className="field flex-1 grid-rows-[auto_1fr]"><FieldName>Description</FieldName><textarea rows={8} className="h-full min-h-[190px]" maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
-
           <div className="grid gap-3">
             <label className="field">
               <FieldName>{pictures.length ? 'Add more photos' : 'Photos'}</FieldName>
@@ -364,7 +456,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
                 {shown.map((x) => (
                   <li key={x.key} className="relative">
                     <button type="button" aria-label={`View ${x.label}`} title={x.label} onClick={() => setViewing(x.key)} className={`block cursor-zoom-in overflow-hidden rounded-lg border-2 p-0 ${x.saved?.isPrimary ? 'border-leaf' : 'border-line'}`}>
-                      <img src={x.src} alt="" className="size-14 object-cover" />
+                      <img src={x.src} alt="" className="size-24 object-cover" />
                     </button>
                     <button type="button" aria-label={`Remove ${x.label}`} title="Remove" onClick={() => removePhoto(x)} className="absolute -top-1.5 -right-1.5 grid size-5 cursor-pointer place-items-center rounded-full border border-[#b42318]/40 bg-white text-[.8rem] leading-none text-[#b42318]">×</button>
                   </li>
@@ -382,18 +474,23 @@ function Editor({ initial }: { initial: AdminProduct }) {
             )}
           </div>
 
-          <label className="field"><FieldName>Price in pesos</FieldName>
-            <input type="text" inputMode="decimal" required placeholder="1450" value={form.price} onChange={(e) => set('price', e.target.value)} />
-          </label>
-          <label className="field"><FieldName>Number of flowers</FieldName>
-            <input type="number" min={1} step={1} value={form.flowers ?? ''} onChange={(e) => set('flowers', e.target.value === '' ? null : Number(e.target.value))} />
-          </label>
+          <label className="field"><FieldName>Name</FieldName><input type="text" required maxLength={150} value={form.name} onChange={(e) => set('name', e.target.value)} /></label>
+          <label className="field flex-1 grid-rows-[auto_1fr]"><FieldName>Description</FieldName><textarea rows={4} className="h-full min-h-[110px]" maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <label className="field"><FieldName>Price in pesos</FieldName>
+              <input type="text" inputMode="decimal" required placeholder="1450" value={form.price} onChange={(e) => set('price', e.target.value)} />
+            </label>
+            <label className="field"><FieldName>Number of flowers</FieldName>
+              <input type="number" min={1} step={1} value={form.flowers ?? ''} onChange={(e) => set('flowers', e.target.value === '' ? null : Number(e.target.value))} />
+            </label>
+          </div>
           </div>
           <div className="flex flex-col gap-[18px] [&>fieldset]:flex-1">
-          <Checks title="Categories" singular="category" kind="categories" items={options.categories} selected={form.categoryIds} onChange={(v) => set('categoryIds', v)} onAdded={tick('categoryIds')} />
-          <Checks title="Occasions" singular="occasion" kind="occasions" items={options.occasions} selected={form.occasionIds} onChange={(v) => set('occasionIds', v)} onAdded={tick('occasionIds')} />
-          <Checks title="Flower types" singular="flower type" kind="flower-types" items={options.flowerTypes} selected={form.flowerIds} onChange={(v) => set('flowerIds', v)} onAdded={tick('flowerIds')} />
-          <Checks title="Colors" singular="color" kind="colors" items={options.colors} selected={form.colorIds} onChange={(v) => set('colorIds', v)} onAdded={tick('colorIds')} />
+          <Checks layout="columns" title="Categories" singular="category" kind="categories" items={options.categories} selected={form.categoryIds} onChange={(v) => set('categoryIds', v)} onAdded={tick('categoryIds')} />
+          <Checks layout="dropdown" title="Occasions" singular="occasion" kind="occasions" items={options.occasions} selected={form.occasionIds} onChange={(v) => set('occasionIds', v)} onAdded={tick('occasionIds')} />
+          <Checks layout="dropdown" title="Flower types" singular="flower type" kind="flower-types" items={options.flowerTypes} selected={form.flowerIds} onChange={(v) => set('flowerIds', v)} onAdded={tick('flowerIds')} />
+          <Checks layout="swatches" title="Colors" singular="color" kind="colors" items={options.colors} selected={form.colorIds} onChange={(v) => set('colorIds', v)} onAdded={tick('colorIds')} />
 
           </div>
 

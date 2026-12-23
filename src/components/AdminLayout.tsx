@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api.ts'
+import { useStaff } from '../lib/staff-context.ts'
 import Leaf from './Leaf.tsx'
 
 const items = [
@@ -8,11 +9,14 @@ const items = [
   ['/admin/products', 'Arrangements'],
   ['/admin/options', 'Filter options'],
   ['/admin/shop-info', 'Shop info'],
-  ['/admin/present', 'Presentation mode'],
 ]
+const present = ['/admin/present', 'Presentation mode']
 
 export default function AdminLayout() {
   const navigate = useNavigate()
+  const staff = useStaff()
+  // Only the owner sees (and can open) the Accounts page.
+  const links = staff?.role === 'owner' ? [...items, ['/admin/accounts', 'Accounts'], present] : [...items, present]
   async function logout() {
     await api.post('/auth/logout').catch(() => {})
     navigate('/admin/login')
@@ -32,7 +36,7 @@ export default function AdminLayout() {
           <span className="text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Staff area</span>
         </Link>
         <nav aria-label="Staff" className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1">
-          {items.map(([to, label]) => (
+          {links.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/admin'} className="nav-link">{label}</NavLink>
           ))}
         </nav>

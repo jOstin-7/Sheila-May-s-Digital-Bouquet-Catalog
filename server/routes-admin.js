@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { query, withTransaction } from './db.js'
 import { requireStaff } from './auth.js'
+import { accountRoutes } from './routes-accounts.js'
 import { CARD_COLUMNS, catalogFilters, OPTION_TABLES } from './queries.js'
 import { looksLikeImage, removeUploadedFile, upload } from './uploads.js'
 import { HttpError, intId, parseProductBody } from './util.js'
@@ -8,6 +9,7 @@ import fs from 'node:fs'
 
 export const adminRoutes = Router()
 adminRoutes.use(requireStaff)
+adminRoutes.use('/accounts', accountRoutes)
 
 // ---------- Products ----------
 

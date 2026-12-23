@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import { query } from './db.js'
 import { HttpError } from './util.js'
 
 const COOKIE = 'sm_session'
@@ -49,9 +50,18 @@ export function currentUser(req) {
   }
 }
 
-export function requireStaff(req, _res, next) {
+/** Staff only. The account is looked up on every request, so a deleted or changed account takes effect at once. */
+export async function requireStaff(req, _res, next) {
   const user = currentUser(req)
   if (!user) return next(new HttpError(401, 'Please log in.'))
-  req.user = user
+  const { rows } = await query('SELECT Role AS role FROM Users_table WHERE User_ID = $1', [user.id])
+  if (!rows[0]) return next(new HttpError(401, 'Please log in.'))
+  req.user = { id: user.id, role: rows[0].role }
+  next()
+}
+
+/** The owner only. Use after requireStaff. */
+export function requireOwner(req, _res, next) {
+  if (req.user?.role !== 'owner') return next(new HttpError(403, 'Only the owner can manage accounts.'))
   next()
 }
