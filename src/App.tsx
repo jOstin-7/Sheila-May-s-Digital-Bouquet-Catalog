@@ -8,6 +8,8 @@ import Catalog from './pages/public/Catalog.tsx'
 import ProductDetail from './pages/public/ProductDetail.tsx'
 import About from './pages/public/About.tsx'
 import Contact from './pages/public/Contact.tsx'
+import Terms from './pages/public/Terms.tsx'
+import Privacy from './pages/public/Privacy.tsx'
 import NotFound from './pages/public/NotFound.tsx'
 import Login from './pages/admin/Login.tsx'
 import Dashboard from './pages/admin/Dashboard.tsx'
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="catalog/:id" element={<ProductDetail />} />
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="admin/login" element={<Login />} />

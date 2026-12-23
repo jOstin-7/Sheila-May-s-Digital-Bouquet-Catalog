@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useSite } from '../lib/site-context.ts'
+import Footer from './Footer.tsx'
 
 export default function PublicLayout() {
-  const { shop, options } = useSite()
+  const { options } = useSite()
   const { occasions } = options
   const { pathname, search } = useLocation()
   // The occasion chosen in the catalog, if any, so the header can show it as selected.
@@ -54,13 +55,7 @@ export default function PublicLayout() {
         </div>
       </header>
       <main><Outlet /></main>
-      <footer className="mt-10 bg-leaf py-9 text-white">
-        <div className="wrap grid grid-cols-1 gap-8 lg:grid-cols-3 [&_p]:mb-2">
-          <div><h3>Sheila May's Blossoms Flower and Gift Shop</h3>{shop.address && <p>{shop.address}</p>}</div>
-          <div><h3>How to order</h3><p>{shop.phone ? `Call ${shop.phone} or message us on Messenger.` : 'Message us on Messenger to order.'}</p></div>
-          <div><h3>Store hours</h3><p className="whitespace-pre-line">{shop.hours || 'Store hours coming soon.'}</p><Link to="/admin/login" className="text-[.85rem] opacity-80">Staff</Link></div>
-        </div>
-      </footer>
+      <Footer />
     </>
   )
 }
