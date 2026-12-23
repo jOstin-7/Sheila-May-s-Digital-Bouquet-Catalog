@@ -15,7 +15,7 @@ export default function Catalog() {
 
   return (
     <div className="wrap-wide py-10">
-      <h1>{occasion ? occasion.name : 'All arrangements'}</h1>
+      <h1 className="font-serif font-normal tracking-[-.01em]">{occasion ? occasion.name : 'All arrangements'}</h1>
       {occasion && (
         <p className="mb-4 flex flex-wrap items-center gap-2 text-[.9rem] text-stone">
           Filtered by

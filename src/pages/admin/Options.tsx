@@ -1,80 +1,61 @@
-import { useState, type FormEvent } from 'react'
-import { useConfirm } from '../../components/ConfirmModal.tsx'
-import FlowerPictures from '../../components/FlowerPictures.tsx'
-import { api, errorMessage, type Option } from '../../lib/api.ts'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import FlowerIcon from '../../components/FlowerIcon.tsx'
+import FlowerTypes from '../../components/FlowerTypes.tsx'
+import RenameForm from '../../components/RenameForm.tsx'
+import { iconBtn, removeBtn, useOptionActions } from '../../components/OptionActions.tsx'
+import { api, type Option } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 
-const pillBtn = 'cursor-pointer rounded-full border border-magenta/35 px-3 py-0.5 text-[.85rem] font-bold text-magenta hover:bg-blush'
-const pillDanger = 'cursor-pointer rounded-full border border-[#b42318]/30 px-3 py-0.5 text-[.85rem] font-bold text-[#b42318] hover:bg-[#fdecea]'
+/** A green box with a dark label, like the choice boxes on the arrangement form. */
+function Box({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="choice-group flex min-w-0 flex-col rounded-xl border border-leaf/20 bg-leaf-tint px-3 py-2">
+      <legend className="tag-green flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[.85rem]">
+        <FlowerIcon color="#ffffff" className="size-3.5 shrink-0" />
+        {title}
+      </legend>
+      {children}
+    </fieldset>
+  )
+}
+
+const row = 'flex min-h-9 items-center gap-1 rounded-lg bg-white/80 py-1 pr-1 pl-2.5 text-[.9rem]'
 
 function List({ title, kind, items, singular }: { title: string; kind: string; items: Option[]; singular: string }) {
-  const { reload } = useSite()
-  const [ask, confirmDialog] = useConfirm()
-  const [editing, setEditing] = useState<{ id: number; name: string } | null>(null)
+  const { ask, confirmDialog, editing, setEditing, error, run, rename, remove } = useOptionActions(kind, singular)
   const [newName, setNewName] = useState('')
-  const [error, setError] = useState('')
-
-  async function run(action: () => Promise<unknown>) {
-    setError('')
-    try {
-      await action()
-      reload()
-      return true
-    } catch (err) {
-      setError(errorMessage(err))
-      return false
-    }
-  }
 
   async function add(e: FormEvent) {
     e.preventDefault()
     const ok = await ask({ title: `Add this ${singular}?`, message: `"${newName.trim()}" will be added to the ${title.toLowerCase()} list.`, confirmLabel: 'Add' })
-    if (!ok) return
-    if (await run(() => api.post(`/admin/options/${kind}`, { name: newName }))) setNewName('')
-  }
-  async function rename(e: FormEvent) {
-    e.preventDefault()
-    if (!editing) return
-    const old = items.find((o) => o.id === editing.id)?.name ?? ''
-    const ok = await ask({ title: `Rename this ${singular}?`, message: `"${old}" will be renamed to "${editing.name.trim()}".`, confirmLabel: 'Rename' })
-    if (!ok) return
-    if (editing && (await run(() => api.put(`/admin/options/${kind}/${editing.id}`, { name: editing.name })))) setEditing(null)
-  }
-  async function remove(o: Option) {
-    const note = o.uses ? ` It will also be removed from ${o.uses} ${o.uses === 1 ? 'arrangement' : 'arrangements'}.` : ''
-    const ok = await ask({ title: `Remove this ${singular}?`, message: `"${o.name}" will be removed.${note}`, confirmLabel: 'Remove', danger: true })
-    if (ok) run(() => api.del(`/admin/options/${kind}/${o.id}`))
+    if (ok && (await run(() => api.post(`/admin/options/${kind}`, { name: newName })))) setNewName('')
   }
 
   return (
-    <section className="panel">
-      <h2>{title}</h2>
-      <ul className="mb-3 [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:border-b [&_li]:border-line [&_li]:py-2 [&_li:last-child]:border-b-0 [&_span]:mr-auto">
-        {items.map((o) =>
-          editing?.id === o.id ? (
-            <li key={o.id}>
-              <form onSubmit={rename} className="flex w-full items-center gap-2">
-                <input type="text" autoFocus maxLength={60} className="max-w-[280px]" aria-label={`New name for ${o.name}`} value={editing.name} onChange={(e) => setEditing({ id: o.id, name: e.target.value })} />
-                <button type="submit" className={pillBtn}>Save</button>
-                <button type="button" className={pillBtn} onClick={() => setEditing(null)}>Cancel</button>
-              </form>
-            </li>
-          ) : (
-            <li key={o.id}>
-              <span>{o.name}</span>
-              <button type="button" className={pillBtn} onClick={() => setEditing({ id: o.id, name: o.name })}>Rename</button>
-              <button type="button" className={pillDanger} onClick={() => remove(o)}>Remove</button>
-            </li>
-          ),
-        )}
+    <Box title={title}>
+      <ul className="m-0 flex max-h-[28rem] list-none flex-col gap-1 overflow-y-auto p-0">
+        {items.length === 0 && <li className="text-stone">None yet.</li>}
+        {items.map((o) => (
+          <li key={o.id} className={row}>
+            {editing?.id === o.id ? (
+              <RenameForm label={`New name for ${o.name}`} value={editing.name} onChange={(v) => setEditing({ id: o.id, name: v })} onSave={() => rename(o.name)} onCancel={() => setEditing(null)} />
+            ) : (
+              <>
+                <span className="mr-auto min-w-0 break-words">{o.name}</span>
+                <button type="button" className={iconBtn} aria-label={`Rename ${o.name}`} title="Rename" onClick={() => setEditing({ id: o.id, name: o.name })}>✎</button>
+                <button type="button" className={removeBtn} aria-label={`Remove ${o.name}`} title="Remove" onClick={() => remove(o)}>×</button>
+              </>
+            )}
+          </li>
+        ))}
       </ul>
-      {error && <p role="alert" className="text-[#b42318]">{error}</p>}
-      <form onSubmit={add} className="my-4 flex flex-wrap items-center gap-3">
-        <input type="text" required maxLength={60} className="max-w-[280px]" placeholder={`New ${singular} name`} aria-label={`New ${singular} name`} value={newName} onChange={(e) => setNewName(e.target.value)} />
-        <button type="submit" className="btn btn-leaf">Add</button>
+      {error && <p role="alert" className="mt-2 mb-0 text-[.85rem] text-[#b42318]">{error}</p>}
+      <form onSubmit={add} className="add-choice mt-auto flex items-center gap-2 pt-3">
+        <input type="text" required maxLength={60} className="min-w-0 flex-1 text-[.85rem]" placeholder={`New ${singular}`} aria-label={`New ${singular}`} value={newName} onChange={(e) => setNewName(e.target.value)} />
+        <button type="submit" className="btn text-[.85rem]" disabled={!newName.trim()}>Add</button>
       </form>
       {confirmDialog}
-    </section>
+    </Box>
   )
 }
 
@@ -84,20 +65,25 @@ export default function Options() {
     <>
       <h1>Filter options</h1>
       <p>These lists appear in the catalog filters and the Occasions menu.</p>
-      <List title="Categories" kind="categories" singular="category" items={options.categories} />
-      <List title="Occasions" kind="occasions" singular="occasion" items={options.occasions} />
-      <List title="Flower types" kind="flower-types" singular="flower type" items={options.flowerTypes} />
-      <FlowerPictures flowers={options.flowerTypes} />
-      <List title="Colors" kind="colors" singular="color" items={options.colors} />
-      <section className="panel">
-        <h2>Flower count groups</h2>
-        <table className="tbl">
-          <thead><tr><th>Group</th><th>From</th><th>To</th></tr></thead>
-          <tbody>
-            {options.flowerCounts.map((g) => <tr key={g.id}><td>{g.name}</td><td>{g.min}</td><td>{g.max ?? 'and up'}</td></tr>)}
-          </tbody>
-        </table>
-      </section>
+      <div className="panel">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <List title="Categories" kind="categories" singular="category" items={options.categories} />
+          <List title="Occasions" kind="occasions" singular="occasion" items={options.occasions} />
+          <List title="Colors" kind="colors" singular="color" items={options.colors} />
+          <Box title="Flower counts">
+            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              {options.flowerCounts.map((g) => (
+                <li key={g.id} className={`${row} justify-between pr-2.5`}>
+                  <span>{g.name}</span>
+                  <span className="shrink-0 font-bold text-leaf">{g.max == null ? `${g.min}+` : `${g.min}–${g.max}`}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-auto mb-0 pt-3 text-[.8rem] text-stone">These groups are fixed.</p>
+          </Box>
+        </div>
+        <FlowerTypes flowers={options.flowerTypes} />
+      </div>
     </>
   )
 }

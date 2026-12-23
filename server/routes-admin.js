@@ -14,9 +14,16 @@ adminRoutes.use('/accounts', accountRoutes)
 // ---------- Products ----------
 
 adminRoutes.get('/products', async (req, res) => {
-  // The staff list can be narrowed by name, occasion, category and flower type.
+  // The staff table shows every filter a product has, and filters them in the browser.
   const { where, params } = catalogFilters(req.query, { nameOnly: true })
-  const { rows } = await query(`SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a ${where} ORDER BY a.Arrangement_ID DESC`, params)
+  const { rows } = await query(`SELECT ${CARD_COLUMNS},
+    ARRAY(SELECT o.Occasion_Name FROM Product_Occasion x JOIN Occasion o ON o.Occasion_ID = x.Occasion_ID
+          WHERE x.Arrangement_ID = a.Arrangement_ID ORDER BY o.Occasion_ID) AS occasions,
+    ARRAY(SELECT f.Flower_Name FROM Arrangement_flowers x JOIN Flower_type f ON f.Flower_ID = x.Flower_ID
+          WHERE x.Arrangement_ID = a.Arrangement_ID ORDER BY f.Flower_ID) AS "flowerTypes",
+    ARRAY(SELECT k.Color_Name FROM Arrangement_Color x JOIN Color k ON k.Color_ID = x.Color_ID
+          WHERE x.Arrangement_ID = a.Arrangement_ID ORDER BY k.Color_ID) AS colors
+    FROM Flower_Arrangement a ${where} ORDER BY a.Arrangement_ID DESC`, params)
   res.json(rows)
 })
 

@@ -176,23 +176,23 @@ function Checks({ layout, title, singular, kind, items, selected, onChange, onAd
 
   return (
     <fieldset className="choice-group min-w-0 rounded-xl border border-leaf/20 bg-leaf-tint px-4 py-3">
-      <legend className="flex items-center gap-1.5 rounded-full border border-leaf/30 bg-white px-2.5 py-0.5 text-[.85rem]">
-        <FlowerIcon className="size-3.5 shrink-0" />
+      <legend className="tag-green flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[.85rem]">
+        <FlowerIcon color="#ffffff" className="size-3.5 shrink-0" />
         {title}
       </legend>
       {layout === 'dropdown' && <MultiDropdown label={title.toLowerCase()} items={items} selected={selected} onToggle={toggle} />}
       {layout === 'swatches' && (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-x-1.5 gap-y-1">
           {items.length === 0 && <span className="col-span-full text-stone">None yet. Add one below.</span>}
           {items.map((i) => {
             const on = selected.includes(i.id)
             return (
-              <label key={i.id} className={`flex min-w-0 cursor-pointer items-center gap-2 rounded-lg p-1 text-[.85rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-leaf ${on ? 'font-bold text-leaf' : ''}`}>
+              <label key={i.id} className={`flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg p-0.5 text-[.85rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-leaf ${on ? 'font-bold text-leaf' : ''}`}>
                 <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(i.id)} />
                 <span
                   aria-hidden="true"
                   style={swatchStyle(i.name)}
-                  className={`size-7 shrink-0 rounded-full border border-black/15 transition-[scale,box-shadow] duration-150 ${on ? 'scale-110 ring-2 ring-leaf ring-offset-2' : ''}`}
+                  className={`size-6 shrink-0 rounded-full border border-black/15 transition-[scale,box-shadow] duration-150 ${on ? 'scale-110 ring-2 ring-leaf ring-offset-2' : ''}`}
                 />
                 <span className="truncate">{i.name}</span>
               </label>
@@ -201,7 +201,7 @@ function Checks({ layout, title, singular, kind, items, selected, onChange, onAd
         </div>
       )}
       {layout === 'columns' && (
-        <div className="grid grid-cols-3 gap-x-3 gap-y-2 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5">
           {items.length === 0 && <span className="col-span-full text-stone">None yet. Add one below.</span>}
           {items.map((i) => (
             <label key={i.id}>
@@ -248,7 +248,7 @@ function previewPrice(value: string) {
 function CardPreview({ form, photos }: Omit<PreviewProps, 'options'>) {
   const price = previewPrice(form.price)
   return (
-    <div className="flex w-full max-w-[280px] flex-col lg:max-w-none">
+    <div className="flex w-full max-w-[360px] flex-col lg:max-w-none">
       <h3>Catalog card</h3>
       <div data-preview className="rounded-xl border border-line bg-white p-3">
         {photos[0] ? <img src={photos[0]} alt="" className="aspect-[4/5] w-full rounded-xs object-cover" /> : <div className="ph">No photo yet</div>}
@@ -275,7 +275,7 @@ function PagePreview({ form, photos, options }: PreviewProps) {
   return (
     <div className="@container flex min-w-0 flex-col">
       <h3>Arrangement page</h3>
-      <div className="grid flex-1 grid-cols-1 content-start gap-8 rounded-xl border border-line bg-blush-light p-5 @xl:grid-cols-2">
+      <div className="grid flex-1 grid-cols-1 content-start gap-8 rounded-xl border border-line bg-blush-light p-5 @xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div>
           {main ? <img src={main} alt="" className="aspect-square w-full rounded-xs object-cover" /> : <div className="ph aspect-square">No photo yet</div>}
           {photos.length > 1 && (
@@ -296,7 +296,7 @@ function PagePreview({ form, photos, options }: PreviewProps) {
           )}
         </div>
         <div className="min-w-0 break-words">
-          <p className="mb-[.5em] font-serif text-[length:clamp(2rem,5vw,3.2rem)] leading-[1.15]">{form.name || 'Arrangement name'}</p>
+          <p className="mb-[.5em] font-serif text-[length:clamp(1.5rem,2.2vw,2rem)] leading-[1.15]">{form.name || 'Arrangement name'}</p>
           <p className={`mb-[.5em] text-[1.6rem] font-bold ${price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{price ? formatPrice(price) : 'Price'}</p>
           {form.description && <p className="text-justify hyphens-auto whitespace-pre-line">{form.description}</p>}
           <dl className="my-5 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 [&_dt]:font-bold">
@@ -437,7 +437,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
     <>
       <h1>{initial.id ? 'Edit arrangement' : 'Add arrangement'}</h1>
       <div>
-        <form onSubmit={save} className="panel compact-fields relative grid gap-[18px] lg:grid-cols-2 [&_.field]:font-normal">
+        <form onSubmit={save} className="panel compact-fields relative grid gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&_.field]:font-normal">
           <PanelTag>Arrangement information</PanelTag>
           <div className="flex flex-col gap-[18px]">
           <div className="grid gap-3">
@@ -456,7 +456,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
                 {shown.map((x) => (
                   <li key={x.key} className="relative">
                     <button type="button" aria-label={`View ${x.label}`} title={x.label} onClick={() => setViewing(x.key)} className={`block cursor-zoom-in overflow-hidden rounded-lg border-2 p-0 ${x.saved?.isPrimary ? 'border-leaf' : 'border-line'}`}>
-                      <img src={x.src} alt="" className="size-24 object-cover" />
+                      <img src={x.src} alt="" className="size-36 object-cover" />
                     </button>
                     <button type="button" aria-label={`Remove ${x.label}`} title="Remove" onClick={() => removePhoto(x)} className="absolute -top-1.5 -right-1.5 grid size-5 cursor-pointer place-items-center rounded-full border border-[#b42318]/40 bg-white text-[.8rem] leading-none text-[#b42318]">×</button>
                   </li>
@@ -475,7 +475,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
           </div>
 
           <label className="field"><FieldName>Name</FieldName><input type="text" required maxLength={150} value={form.name} onChange={(e) => set('name', e.target.value)} /></label>
-          <label className="field flex-1 grid-rows-[auto_1fr]"><FieldName>Description</FieldName><textarea rows={4} className="h-full min-h-[110px]" maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
+          <label className="field flex-1 grid-rows-[auto_1fr]"><FieldName>Description</FieldName><textarea rows={4} className="h-full min-h-[120px]" maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
 
           <div className="grid grid-cols-2 gap-3">
             <label className="field"><FieldName>Price in pesos</FieldName>
@@ -504,7 +504,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
         </form>
         <aside id="product-preview" aria-label="Preview" className="panel relative min-w-0 scroll-mt-4">
           <PanelTag>Preview</PanelTag>
-          <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
             <CardPreview form={form} photos={photos} />
             <PagePreview form={form} photos={photos} options={options} />
           </div>

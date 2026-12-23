@@ -449,6 +449,8 @@ body:has(.admin-shell) {
   align-items: center;
   gap: 0.375rem;
   margin: 0;
+  border: 0;
+  padding: 0;
   border: 1px solid rgba(179, 32, 95, 0.25);
   border-radius: 999px;
   background-color: #fff;
@@ -531,4 +533,134 @@ body:has(.admin-shell) {
 .filter-body label:hover {
   padding-left: 0.4rem;
   color: var(--color-magenta);
+}
+
+/* Add arrangement page: dark green labels with white flowers. */
+.admin-shell legend.tag-green {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+/* Soft leaves in the bottom right corner of each green choice box. A background, so menus still open over it. */
+.admin-shell .choice-group,
+.admin-shell .panel.green-panel {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='100' viewBox='0 0 150 100'%3E%3Cg transform='translate(100 55)' opacity='.16'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(78 68) rotate(-35 20 20) scale(.75)' opacity='.11'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(122 18) rotate(20 20 20) scale(.6)' opacity='.1'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-position: right bottom;
+  background-repeat: no-repeat;
+}
+/* The Add buttons in the choice boxes: solid, in the same dark green as the labels. */
+.admin-shell .choice-group .add-choice .btn {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .choice-group .add-choice .btn:hover:not(:disabled) {
+  border-color: var(--color-leaf);
+  background-color: var(--color-leaf);
+}
+/* Solid "Add" buttons in the same dark green as the box labels. */
+.admin-shell .add-choice .btn {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .add-choice .btn:hover:not(:disabled) {
+  border-color: #1f5f46;
+  background-color: #1f5f46;
+  color: #fff;
+}
+/* Tick boxes across the whole site are drawn as flowers: a pale outline when empty, a pink bloom when ticked. */
+input[type="checkbox"]:not(.sr-only, .hidden) {
+  vertical-align: middle;
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+input[type="checkbox"]:not(.sr-only, .hidden):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
+}
+/* Green containers and solid buttons on the arrangements list. */
+.admin-shell .panel.green-panel {
+  border-color: rgb(31 95 70 / 0.2);
+  background-color: var(--color-leaf-tint);
+}
+.admin-shell .btn.btn-solid-green {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .btn.btn-solid-green:hover:not(:disabled) {
+  border-color: var(--color-leaf);
+  background-color: var(--color-leaf);
+  color: #fff;
+}
+.admin-shell h2.panel-tag.tag-green {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .tbl-green th {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+/* Arrangements table: the headings are the filters. */
+.admin-shell .tbl-green th { padding: 0.6rem 0.2rem; font-size: 0.7rem; }
+.admin-shell .tbl-green td { padding: 0.5rem 0.4rem; font-size: 0.85rem; }
+.admin-shell .col-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  padding: 0.25rem 0.45rem;
+  font: inherit;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.admin-shell .col-filter:hover,
+.admin-shell .col-filter[aria-expanded="true"] { background-color: var(--color-leaf); }
+.admin-shell .col-filter.is-active { border-color: #fff; background-color: var(--color-leaf); }
+.admin-shell .col-count {
+  border-radius: 999px;
+  background-color: #fff;
+  padding: 0 0.35rem;
+  color: #143f2f;
+}
+.admin-shell .col-menu {
+  position: fixed;
+  z-index: 50;
+  width: 15rem;
+  max-height: min(18rem, 50vh);
+  overflow-y: auto;
+  border: 1px solid rgb(31 95 70 / 0.25);
+  border-radius: 0.75rem;
+  background-color: #fff;
+  padding: 0.5rem;
+  box-shadow: 0 10px 24px rgb(31 95 70 / 0.2);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+}
+.admin-shell .filter-chip {
+  cursor: pointer;
+  border: 1px solid rgb(31 95 70 / 0.3);
+  border-radius: 999px;
+  background-color: #fff;
+  padding: 0.1rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--color-leaf);
 }

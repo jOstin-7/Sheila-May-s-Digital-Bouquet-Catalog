@@ -1,57 +1,71 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
+import ColumnFilter from '../../components/ColumnFilter.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
 import { api, errorMessage, useApi, type Option, type Product } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
 
-const pillBtn = 'cursor-pointer rounded-full border border-magenta/35 px-3.5 py-1 text-[.85rem] font-bold text-magenta hover:bg-blush'
-const pillDanger = 'cursor-pointer rounded-full border border-[#b42318]/30 px-3.5 py-1 text-[.85rem] font-bold text-[#b42318] hover:bg-[#fdecea]'
+const pillBtn = 'cursor-pointer rounded-full border border-[#143f2f] bg-[#143f2f] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf'
+const pillDanger = 'cursor-pointer rounded-full border border-[#b42318] bg-[#b42318] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-[#8f1c13]'
 
-function Pick({ label, all, value, items, onChange }: { label: string; all: string; value: string; items: Option[]; onChange: (v: string) => void }) {
-  return (
-    <label className="field">
-      {label}
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{all}</option>
-        {items.map((o) => <option key={o.id} value={String(o.id)}>{o.name}</option>)}
-      </select>
-    </label>
-  )
+type Row = Product & { occasions: string[]; flowerTypes: string[]; colors: string[] }
+
+type Picked = { categories: string[]; occasions: string[]; flowerTypes: string[]; colors: string[]; counts: string[]; prices: string[] }
+const none: Picked = { categories: [], occasions: [], flowerTypes: [], colors: [], counts: [], prices: [] }
+
+/** The same price ranges as the public catalog. A price of "Sold" is in none of them. */
+function inRange(id: string, price: string) {
+  if (!/^\d+(\.\d{1,2})?$/.test(price)) return false
+  const n = Number(price)
+  if (id === 'under-500') return n < 500
+  if (id === '500-1000') return n >= 500 && n <= 1000
+  if (id === '1000-2000') return n > 1000 && n <= 2000
+  return n > 2000
 }
 
-/** The staff list of arrangements, with filters on top of the table. (The page's address still ends in /products.) */
+/** The staff list of arrangements. Each column heading filters it. (The page's address still ends in /products.) */
 export default function Products() {
   const { options } = useSite()
+  const navigate = useNavigate()
   const [ask, confirmDialog] = useConfirm()
-  const [text, setText] = useState('')
   const [name, setName] = useState('')
-  const [occasion, setOccasion] = useState('')
-  const [category, setCategory] = useState('')
-  const [flower, setFlower] = useState('')
+  const [picked, setPicked] = useState<Picked>(none)
   const [actionError, setActionError] = useState('')
+  const { data, error, reload } = useApi<Row[]>('/admin/products')
 
-  // Wait for a pause in typing before searching by name.
-  useEffect(() => {
-    const t = setTimeout(() => setName(text.trim()), 250)
-    return () => clearTimeout(t)
-  }, [text])
+  // Within one column any ticked choice counts. Different columns must all match.
+  const search = name.trim().toLowerCase()
+  const any = (chosen: string[], has: (c: string) => boolean) => !chosen.length || chosen.some(has)
+  const shown = data?.filter(
+    (p) =>
+      p.name.toLowerCase().includes(search) &&
+      any(picked.categories, (c) => p.categories.includes(c)) &&
+      any(picked.occasions, (c) => p.occasions.includes(c)) &&
+      any(picked.flowerTypes, (c) => p.flowerTypes.includes(c)) &&
+      any(picked.colors, (c) => p.colors.includes(c)) &&
+      any(picked.counts, (id) => options.flowerCounts.some((g) => String(g.id) === id && p.flowers !== null && p.flowers >= g.min && (g.max === null || p.flowers <= g.max))) &&
+      any(picked.prices, (id) => inRange(id, p.price)),
+  )
 
-  const params = new URLSearchParams()
-  if (name) params.set('q', name)
-  if (occasion) params.set('occasion', occasion)
-  if (category) params.set('category', category)
-  if (flower) params.set('flower', flower)
-  const filtered = params.toString() !== ''
-  const { data, error, reload } = useApi<Product[]>(`/admin/products?${params}`)
+  const named = (items: Option[]) => items.map((o) => ({ value: o.name, label: o.name }))
+  const columns: { key: keyof Picked; title: string; choices: { value: string; label: string }[] }[] = [
+    { key: 'categories', title: 'Categories', choices: named(options.categories) },
+    { key: 'occasions', title: 'Occasions', choices: named(options.occasions) },
+    { key: 'flowerTypes', title: 'Flower types', choices: named(options.flowerTypes) },
+    { key: 'colors', title: 'Colors', choices: named(options.colors) },
+    { key: 'counts', title: 'Flowers', choices: options.flowerCounts.map((g) => ({ value: String(g.id), label: g.name })) },
+    { key: 'prices', title: 'Price', choices: options.priceRanges.map((r) => ({ value: r.id, label: r.label })) },
+  ]
+  const toggle = (key: keyof Picked, value: string) =>
+    setPicked((all) => ({ ...all, [key]: all[key].includes(value) ? all[key].filter((v) => v !== value) : [...all[key], value] }))
+  const chips = columns.flatMap((c) => c.choices.filter((x) => picked[c.key].includes(x.value)).map((x) => ({ key: c.key, ...x })))
+  const filtered = search !== '' || chips.length > 0
 
   function clearFilters() {
-    setText('')
     setName('')
-    setOccasion('')
-    setCategory('')
-    setFlower('')
+    setPicked(none)
   }
 
   async function remove(p: Product) {
@@ -78,35 +92,59 @@ export default function Products() {
         <Link to="/admin/products/new" className="btn btn-leaf">Add arrangement</Link>
       </div>
 
-      <section aria-label="Filters" className="panel compact-fields relative mt-8">
-        <PanelTag>Filters</PanelTag>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto] xl:items-end">
-          <label className="field [&_input]:font-normal">
-            Name
-            <input type="search" placeholder="Search by name" value={text} onChange={(e) => setText(e.target.value)} />
-          </label>
-          <Pick label="Occasion" all="All occasions" value={occasion} items={options.occasions} onChange={setOccasion} />
-          <Pick label="Category" all="All categories" value={category} items={options.categories} onChange={setCategory} />
-          <Pick label="Flower" all="All flowers" value={flower} items={options.flowerTypes} onChange={setFlower} />
-          <button type="button" className="btn btn-ghost" disabled={!filtered && !text} onClick={clearFilters}>Clear filters</button>
-        </div>
-      </section>
-
-      <section aria-label="Arrangements" className="panel relative mt-8">
-        <PanelTag>All arrangements</PanelTag>
+      <section aria-label="Arrangements" className="panel green-panel relative mt-8 pb-16">
+        <PanelTag green>All arrangements</PanelTag>
         {error && <p role="alert" className="text-[#b42318]">{error}</p>}
         {actionError && <p role="alert" className="text-[#b42318]">{actionError}</p>}
-        {data && (
-          <p className="mt-0 mb-3 text-[.9rem] text-stone" aria-live="polite">
-            Showing {data.length} {data.length === 1 ? 'arrangement' : 'arrangements'}
-          </p>
-        )}
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {shown && data && (
+            <p className="m-0 mr-2 text-[.9rem] text-stone" aria-live="polite">
+              Showing {shown.length} of {data.length} {data.length === 1 ? 'arrangement' : 'arrangements'}
+            </p>
+          )}
+          {search && <button type="button" className="filter-chip" onClick={() => setName('')}>Name: {name.trim()} ×</button>}
+          {chips.map((c) => (
+            <button key={`${c.key}-${c.value}`} type="button" className="filter-chip" aria-label={`Remove filter ${c.label}`} onClick={() => toggle(c.key, c.value)}>{c.label} ×</button>
+          ))}
+          {filtered ? (
+            <button type="button" className={`${pillBtn} ml-auto`} onClick={clearFilters}>Clear filters</button>
+          ) : (
+            <span className="ml-auto text-[.8rem] text-stone">Click a column heading to filter.</span>
+          )}
+        </div>
         <div className="overflow-x-auto">
-          <table className="tbl">
-            <thead><tr><th><span className="sr-only">Photo</span></th><th>Name</th><th>Categories</th><th>Flowers</th><th>Price</th><th><span className="sr-only">Actions</span></th></tr></thead>
+          <table className="tbl tbl-green">
+            <thead>
+              <tr>
+                <th><span className="sr-only">Photo</span></th>
+                <ColumnFilter title="Name" count={search ? 1 : 0}>
+                  <input type="search" autoFocus placeholder="Search by name" aria-label="Search by name" value={name} onChange={(e) => setName(e.target.value)} />
+                </ColumnFilter>
+                {columns.map((c) => (
+                  <ColumnFilter key={c.key} title={c.title} count={picked[c.key].length}>
+                    {c.choices.length === 0 && <p className="m-0 text-stone">No choices yet.</p>}
+                    {c.choices.map((x) => (
+                      <label key={x.value} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-leaf-tint">
+                        <input type="checkbox" checked={picked[c.key].includes(x.value)} onChange={() => toggle(c.key, x.value)} />
+                        {x.label}
+                      </label>
+                    ))}
+                  </ColumnFilter>
+                ))}
+                <th><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
             <tbody>
-              {data?.map((p) => (
-                <tr key={p.id}>
+              {shown?.map((p) => (
+                <tr
+                  key={p.id}
+                  className="cursor-pointer select-none"
+                  title="Double-click to open"
+                  onDoubleClick={(e) => {
+                    // Double clicks on Edit or Delete keep their own meaning.
+                    if (!(e.target as HTMLElement).closest('a, button')) navigate(`/admin/products/${p.id}/edit`)
+                  }}
+                >
                   <td className="w-[1%]">
                     {p.image ? (
                       <img src={p.image} alt="" loading="lazy" className="size-12 rounded-lg object-cover" />
@@ -115,19 +153,23 @@ export default function Products() {
                     )}
                   </td>
                   <td className="font-bold">{p.name}</td>
-                  <td>{p.categories.join(', ')}</td>
+                  {[p.categories, p.occasions, p.flowerTypes, p.colors].map((list, i) => (
+                    <td key={i}>{list.length ? list.join(', ') : <span className="text-stone">—</span>}</td>
+                  ))}
                   <td>{p.flowers ?? ''}</td>
                   <td>{formatPrice(p.price)}</td>
-                  <td className="text-right whitespace-nowrap">
-                    <Link to={`/admin/products/${p.id}/edit`} className={`${pillBtn} mr-2 inline-block`}>Edit</Link>
+                  <td className="w-[1%] text-right">
+                    <div className="flex flex-col items-stretch gap-1 text-center">
+                    <Link to={`/admin/products/${p.id}/edit`} className={pillBtn}>Edit</Link>
                     <button type="button" className={pillDanger} onClick={() => remove(p)}>Delete</button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {data && data.length === 0 && (
+        {shown && shown.length === 0 && (
           <p className="mb-0 text-stone">{filtered ? 'No arrangements match these filters. Try removing one.' : 'No arrangements yet. Use "Add arrangement" to add the first one.'}</p>
         )}
       </section>
