@@ -279,8 +279,9 @@ adminRoutes.get('/analytics', async (_req, res) => {
        GROUP BY a.Arrangement_ID, a.Arrangement_Name ORDER BY count DESC, a.Arrangement_ID`,
       [type],
     )
-  const [views, clicks, months] = await Promise.all([
+  const [views, cardClicks, clicks, months] = await Promise.all([
     perProduct('view'),
+    perProduct('card_click'),
     perProduct('contact_click'),
     query(`SELECT to_char(m.month, 'Mon YYYY') AS label, count(n.Analytics_ID)::int AS views
            FROM generate_series(date_trunc('month', now()) - interval '11 months', date_trunc('month', now()), interval '1 month') AS m(month)
@@ -289,6 +290,7 @@ adminRoutes.get('/analytics', async (_req, res) => {
   ])
   res.json({
     views: views.rows,
+    cardClicks: cardClicks.rows,
     contactClicks: clicks.rows,
     byMonth: months.rows,
     needsPromotion: [...views.rows].reverse().slice(0, 3),

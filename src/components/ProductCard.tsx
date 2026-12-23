@@ -7,6 +7,8 @@ export default function ProductCard({ product: p }: { product: Product }) {
     <Link
       to={`/catalog/${p.id}`}
       onClick={() => trackEvent(p.id, 'card_click')}
+      // A middle-click opens the arrangement in a new tab without firing onClick.
+      onAuxClick={(e) => e.button === 1 && trackEvent(p.id, 'card_click')}
       className="block rounded-xl border border-line bg-white p-3 transition-shadow duration-200 hover:shadow-[0_8px_20px_rgba(138,22,72,.12)]"
     >
       {p.image ? (

@@ -3,7 +3,8 @@ import FlowerPictures from '../../components/FlowerPictures.tsx'
 import { api, errorMessage, type Option } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 
-const linkBtn = 'cursor-pointer pl-3 text-magenta hover:text-magenta-dark hover:underline'
+const pillBtn = 'cursor-pointer rounded-full border border-magenta/35 px-3 py-0.5 text-[.85rem] font-bold text-magenta hover:bg-blush'
+const pillDanger = 'cursor-pointer rounded-full border border-[#b42318]/30 px-3 py-0.5 text-[.85rem] font-bold text-[#b42318] hover:bg-[#fdecea]'
 
 function List({ title, kind, items, singular }: { title: string; kind: string; items: Option[]; singular: string }) {
   const { reload } = useSite()
@@ -37,23 +38,23 @@ function List({ title, kind, items, singular }: { title: string; kind: string; i
   }
 
   return (
-    <section className="mb-5 border border-line bg-white p-5">
+    <section className="panel">
       <h2>{title}</h2>
-      <ul className="mb-3 [&_li]:flex [&_li]:items-center [&_li]:border-b [&_li]:border-line [&_li]:py-1.5 [&_span]:mr-auto">
+      <ul className="mb-3 [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_li]:border-b [&_li]:border-line [&_li]:py-2 [&_li:last-child]:border-b-0 [&_span]:mr-auto">
         {items.map((o) =>
           editing?.id === o.id ? (
             <li key={o.id}>
               <form onSubmit={rename} className="flex w-full items-center gap-2">
                 <input type="text" autoFocus maxLength={60} className="max-w-[280px]" aria-label={`New name for ${o.name}`} value={editing.name} onChange={(e) => setEditing({ id: o.id, name: e.target.value })} />
-                <button type="submit" className={linkBtn}>Save</button>
-                <button type="button" className={linkBtn} onClick={() => setEditing(null)}>Cancel</button>
+                <button type="submit" className={pillBtn}>Save</button>
+                <button type="button" className={pillBtn} onClick={() => setEditing(null)}>Cancel</button>
               </form>
             </li>
           ) : (
             <li key={o.id}>
               <span>{o.name}</span>
-              <button type="button" className={linkBtn} onClick={() => setEditing({ id: o.id, name: o.name })}>Rename</button>
-              <button type="button" className={linkBtn} onClick={() => remove(o)}>Remove</button>
+              <button type="button" className={pillBtn} onClick={() => setEditing({ id: o.id, name: o.name })}>Rename</button>
+              <button type="button" className={pillDanger} onClick={() => remove(o)}>Remove</button>
             </li>
           ),
         )}
@@ -61,7 +62,7 @@ function List({ title, kind, items, singular }: { title: string; kind: string; i
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
       <form onSubmit={add} className="my-4 flex flex-wrap items-center gap-3">
         <input type="text" required maxLength={60} className="max-w-[280px]" placeholder={`New ${singular} name`} aria-label={`New ${singular} name`} value={newName} onChange={(e) => setNewName(e.target.value)} />
-        <button type="submit" className="btn">Add</button>
+        <button type="submit" className="btn btn-leaf">Add</button>
       </form>
     </section>
   )
@@ -78,7 +79,7 @@ export default function Options() {
       <List title="Flower types" kind="flower-types" singular="flower type" items={options.flowerTypes} />
       <FlowerPictures flowers={options.flowerTypes} />
       <List title="Colors" kind="colors" singular="color" items={options.colors} />
-      <section className="mb-5 border border-line bg-white p-5">
+      <section className="panel">
         <h2>Flower count groups</h2>
         <table className="tbl">
           <thead><tr><th>Group</th><th>From</th><th>To</th></tr></thead>

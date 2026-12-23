@@ -24,7 +24,7 @@ function ShopForm({ initial }: { initial: Shop }) {
   }
 
   return (
-    <form onSubmit={save} className="grid max-w-[720px] gap-[18px]">
+    <form onSubmit={save} className="panel grid max-w-[760px] gap-[18px]">
       <label className="field">Shop description<textarea rows={4} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
       <label className="field">Phone<input type="text" value={form.phone} onChange={(e) => set('phone', e.target.value)} /></label>
       <label className="field">Messenger link<input type="text" value={form.messenger} onChange={(e) => set('messenger', e.target.value)} /></label>

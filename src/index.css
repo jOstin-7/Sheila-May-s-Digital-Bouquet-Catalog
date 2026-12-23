@@ -131,12 +131,25 @@
     @apply grid gap-1.5 font-bold;
   }
 
-  .tbl {
-    @apply w-full border-collapse bg-white;
+  /* White rounded card used for each block of the staff pages. */
+  .panel {
+    @apply mb-5 rounded-2xl border border-magenta/20 bg-white p-6 shadow-[0_6px_18px_rgba(138,22,72,.08)];
   }
-  .tbl th,
+
+  .tbl {
+    @apply w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-line bg-white;
+  }
+  .tbl th {
+    @apply border-b border-line bg-blush px-4 py-3 text-left text-[.78rem] font-bold tracking-[.1em] text-leaf uppercase;
+  }
   .tbl td {
-    @apply border-b border-line px-3 py-2.5 text-left;
+    @apply border-b border-line px-4 py-3 text-left;
+  }
+  .tbl tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .tbl tbody tr:hover td {
+    @apply bg-blush-light;
   }
 }
 
@@ -354,7 +367,38 @@ select:active {
 }
 /* Staff pages keep their soft grey background, painted on the body so the flowers show. */
 body:has(.admin-shell) {
-  background-color: #f8f6f7;
+  background-color: var(--color-blush-light);
+}
+
+/* ---------- Staff area ----------
+   Same look as the public site: serif headings, pill buttons, rounded fields. */
+.admin-shell h1,
+.admin-shell h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.admin-shell h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1.1;
+}
+.admin-shell h2 {
+  font-size: 1.5rem;
+}
+.admin-shell .btn {
+  border-radius: 999px;
+  padding: 0.65em 1.5em;
+}
+.admin-shell :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  border-radius: 0.75rem;
+  border-color: #dcbccb;
+  padding: 0.65rem 1rem;
+}
+.admin-shell :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+  border-color: var(--color-magenta);
+}
+.admin-shell input[type="checkbox"] {
+  accent-color: var(--color-magenta);
 }
 
 /* ---------- Foldable catalog filters ----------

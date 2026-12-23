@@ -107,7 +107,9 @@ publicRoutes.get('/products/:id', async (req, res) => {
   res.json({ ...rows[0], related: related.rows })
 })
 
-// Page views and clicks. Staff browsing the public site are not counted.
+// Page views and clicks. Staff browsing the public site are not counted, unless ANALYTICS_COUNT_STAFF=true
+// (handy for testing, because staff are usually logged in while they try the site).
+const COUNT_STAFF = process.env.ANALYTICS_COUNT_STAFF === 'true'
 publicRoutes.post(
   '/analytics',
   rateLimit({ windowMs: 60_000, max: 120 }),
@@ -115,7 +117,7 @@ publicRoutes.post(
     const type = req.body?.type
     if (!['view', 'card_click', 'contact_click'].includes(type)) throw new HttpError(400, 'Unknown event type.')
     const id = intId(req.body?.arrangementId, 'arrangement')
-    if (!currentUser(req)) {
+    if (COUNT_STAFF || !currentUser(req)) {
       const { rowCount } = await query(
         `INSERT INTO Analytics (Arrangement_ID, Event_type) SELECT Arrangement_ID, $2 FROM Flower_Arrangement WHERE Arrangement_ID = $1`,
         [id, type],

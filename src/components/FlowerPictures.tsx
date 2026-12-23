@@ -40,7 +40,7 @@ export default function FlowerPictures({ flowers }: { flowers: Option[] }) {
   }
 
   return (
-    <section className="mb-5 border border-line bg-white p-5">
+    <section className="panel">
       <h2>Flower type images</h2>
       <p className="text-[.85rem] text-stone">JPG, PNG, WebP or GIF, up to 8 MB each. Changes are saved right away.</p>
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
@@ -52,8 +52,8 @@ export default function FlowerPictures({ flowers }: { flowers: Option[] }) {
             <div className="flex flex-wrap items-end gap-3">
               {pictures.filter((p) => p.flowerId === f.id).map((p) => (
                 <figure key={p.id} className="m-0 text-center">
-                  <img src={p.src} alt={f.name} className="block size-24 rounded-lg border border-line object-cover" />
-                  <button type="button" disabled={busy} className="cursor-pointer text-[.85rem] text-magenta hover:underline" onClick={() => remove(p, f.name)}>Remove</button>
+                  <img src={p.src} alt={f.name} className="block size-24 rounded-xl border border-line object-cover" />
+                  <button type="button" disabled={busy} className="mt-1 cursor-pointer rounded-full border border-magenta/35 px-3 py-0.5 text-[.8rem] font-bold text-magenta hover:bg-blush" onClick={() => remove(p, f.name)}>Remove</button>
                 </figure>
               ))}
               <label className="block max-w-[280px]">

@@ -10,7 +10,7 @@ const blank: AdminProduct = {
 
 function Checks({ title, items, selected, onChange }: { title: string; items: Option[]; selected: number[]; onChange: (ids: number[]) => void }) {
   return (
-    <fieldset className="flex flex-wrap gap-x-[18px] gap-y-2 border border-line bg-white p-3 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5">
+    <fieldset className="flex flex-wrap gap-x-[18px] gap-y-2 rounded-xl border border-line bg-blush-light p-4 [&_label]:flex [&_label]:items-center [&_label]:gap-1.5">
       <legend className="px-1.5 font-bold">{title}</legend>
       {items.length === 0 && <span className="text-stone">Add some under Filter options first.</span>}
       {items.map((i) => (
@@ -93,17 +93,17 @@ function Editor({ initial }: { initial: AdminProduct }) {
   return (
     <>
       <h1>{initial.id ? 'Edit product' : 'Add product'}</h1>
-      <form onSubmit={save} className="grid max-w-[720px] gap-[18px]">
+      <form onSubmit={save} className="panel grid max-w-[760px] gap-[18px]">
         <label className="field">Name<input type="text" required maxLength={150} value={form.name} onChange={(e) => set('name', e.target.value)} /></label>
         <label className="field">Description<textarea rows={4} maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
 
         {pictures.length > 0 && (
-          <fieldset className="border border-line bg-white p-3">
+          <fieldset className="rounded-xl border border-line bg-blush-light p-4">
             <legend className="px-1.5 font-bold">Current photos</legend>
             <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
               {pictures.map((p) => (
                 <li key={p.id} className="grid gap-1.5">
-                  <img src={p.src} alt="" className="aspect-square w-full rounded-xs object-cover" />
+                  <img src={p.src} alt="" className="aspect-square w-full rounded-lg object-cover" />
                   {p.isPrimary ? (
                     <span className="text-[.85rem] font-bold text-leaf">Main photo</span>
                   ) : (
