@@ -408,6 +408,13 @@ body:has(.admin-shell) {
   font-weight: 400;
   letter-spacing: -0.01em;
 }
+/* Every staff heading, in the website's serif and in capitals. Previews of the public site are left as visitors see them. */
+.admin-shell :is(h1, h2, h3, legend):not([data-preview], [data-preview] *) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .admin-shell h1 {
   font-size: clamp(1.9rem, 3.4vw, 2.6rem);
   line-height: 1.1;
@@ -426,6 +433,14 @@ body:has(.admin-shell) {
 }
 .admin-shell :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
   border-color: var(--color-magenta);
+}
+/* The "add a choice" box and button: just big enough for their text. */
+.admin-shell .add-choice :is(input, .btn) {
+  padding: 0.1rem 0.5rem;
+  line-height: 1.4;
+}
+.admin-shell .add-choice .btn {
+  border-width: 1px;
 }
 .admin-shell input[type="checkbox"] {
   accent-color: var(--color-magenta);

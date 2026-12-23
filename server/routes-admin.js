@@ -296,3 +296,66 @@ adminRoutes.get('/analytics', async (_req, res) => {
     needsPromotion: [...views.rows].reverse().slice(0, 3),
   })
 })
+
+// ---------- Dashboard insights ----------
+
+// Days and months are counted in the shop's time zone, whatever the database server is set to.
+const SHOP_TIME = "AT TIME ZONE 'Asia/Manila'"
+const TODAY = `(now() ${SHOP_TIME})::date`
+const DAY = `(n.Time_stamp ${SHOP_TIME})::date`
+
+const TAGS = [
+  { key: 'categories', table: 'Category', id: 'Category_ID', name: 'Category_Name', link: 'Product_Category' },
+  { key: 'occasions', table: 'Occasion', id: 'Occasion_ID', name: 'Occasion_Name', link: 'Product_Occasion' },
+  { key: 'flowerTypes', table: 'Flower_type', id: 'Flower_ID', name: 'Flower_Name', link: 'Arrangement_flowers' },
+]
+
+adminRoutes.get('/insights', async (_req, res) => {
+  // Last 60 days, so the last 30 can be compared with the 30 before. Today is included.
+  const daily = query(
+    `SELECT to_char(d.day, 'YYYY-MM-DD') AS date,
+            count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'view')::int AS views,
+            count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'contact_click')::int AS contacts
+     FROM generate_series(${TODAY} - 59, ${TODAY}, interval '1 day') AS d(day)
+     LEFT JOIN Analytics n ON ${DAY} = d.day::date
+     GROUP BY d.day ORDER BY d.day`,
+  )
+  const arrangements = query(
+    `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name,
+            count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'view')::int AS views,
+            count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'contact_click')::int AS contacts
+     FROM Flower_Arrangement a
+     LEFT JOIN Analytics n ON n.Arrangement_ID = a.Arrangement_ID AND ${DAY} > ${TODAY} - 30
+     GROUP BY a.Arrangement_ID, a.Arrangement_Name ORDER BY views DESC, a.Arrangement_ID`,
+  )
+  const demand = TAGS.map((t) =>
+    query(
+      `SELECT t.${t.id} AS id, t.${t.name} AS name,
+              count(DISTINCT l.Arrangement_ID)::int AS listings,
+              count(n.Analytics_ID)::int AS views
+       FROM ${t.table} t
+       LEFT JOIN ${t.link} l ON l.${t.id} = t.${t.id}
+       LEFT JOIN Analytics n ON n.Arrangement_ID = l.Arrangement_ID AND n.Event_type = 'view' AND ${DAY} > ${TODAY} - 30
+       GROUP BY t.${t.id}, t.${t.name} ORDER BY views DESC, t.${t.id}`,
+    ),
+  )
+  const seasonal = query(
+    `SELECT o.Occasion_ID AS id, o.Occasion_Name AS name, to_char(m.month, 'Mon YYYY') AS month,
+            count(n.Analytics_ID)::int AS views
+     FROM Occasion o
+     CROSS JOIN generate_series(date_trunc('month', now() ${SHOP_TIME}) - interval '11 months',
+                                date_trunc('month', now() ${SHOP_TIME}), interval '1 month') AS m(month)
+     LEFT JOIN Product_Occasion l ON l.Occasion_ID = o.Occasion_ID
+     LEFT JOIN Analytics n ON n.Arrangement_ID = l.Arrangement_ID AND n.Event_type = 'view'
+       AND date_trunc('month', n.Time_stamp ${SHOP_TIME}) = m.month
+     GROUP BY o.Occasion_ID, o.Occasion_Name, m.month ORDER BY o.Occasion_ID, m.month`,
+  )
+
+  const [days, products, season, ...tags] = await Promise.all([daily, arrangements, seasonal, ...demand])
+  res.json({
+    daily: days.rows,
+    arrangements: products.rows,
+    demand: Object.fromEntries(TAGS.map((t, i) => [t.key, tags[i].rows])),
+    seasonal: season.rows,
+  })
+})

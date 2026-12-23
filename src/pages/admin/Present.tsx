@@ -35,7 +35,7 @@ export default function Present() {
             <div className="ph aspect-[4/5] max-h-[66vh] w-[min(100%,420px)] justify-self-center rounded-t-[999px] rounded-b-[28px]">No photo yet</div>
           )}
           <div>
-            <h1 className="mb-3 font-serif text-[length:clamp(2.2rem,5vw,4rem)] leading-[1.05] font-normal tracking-[-.01em]">{p.name}</h1>
+            <h1 data-preview className="mb-3 font-serif text-[length:clamp(2.2rem,5vw,4rem)] leading-[1.05] font-normal tracking-[-.01em]">{p.name}</h1>
             <p className="mb-[.5em] font-serif text-[2rem] text-[#f6c9dc] italic">{formatPrice(p.price)}</p>
             <p>{[p.flowers !== null && `${p.flowers} flowers`, p.categories.join(', ')].filter(Boolean).join('. ')}</p>
             <p className="text-white/60">{(index % count) + 1} of {count}</p>

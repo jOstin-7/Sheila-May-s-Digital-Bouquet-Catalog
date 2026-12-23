@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Insights from '../../components/Insights.tsx'
 import { useApi, type Dashboard as Data } from '../../lib/api.ts'
 
 function Stat({ value, label }: { value: number | string; label: string }) {
@@ -64,6 +65,7 @@ export default function Dashboard() {
           <tbody>{data?.mostViewed.map((p) => <tr key={p.id}><td>{p.name}</td><td>{p.views}</td></tr>)}</tbody>
         </table>
       )}
+      <Insights />
     </>
   )
 }
