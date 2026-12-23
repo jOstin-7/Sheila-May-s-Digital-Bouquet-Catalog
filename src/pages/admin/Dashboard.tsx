@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi, type Dashboard as Data } from '../../lib/api.ts'
 
@@ -10,11 +11,39 @@ function Stat({ value, label }: { value: number | string; label: string }) {
   )
 }
 
+/** "Good morning", "Good afternoon" or "Good evening", from the hour on this computer's clock. */
+function greeting(now: Date) {
+  const hour = now.getHours()
+  if (hour >= 5 && hour < 12) return 'Good morning!'
+  if (hour >= 12 && hour < 18) return 'Good afternoon!'
+  return 'Good evening!'
+}
+
+/** The greeting, today's date and the time, updated every second, in the computer's own time zone. */
+function Clock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <div>
+      <h1 style={{ fontSize: 'clamp(2.8rem, 5.5vw, 4.2rem)', margin: '0 0 0.15rem' }}>{greeting(now)}</h1>
+      <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-[.95rem] text-[#8a5470]">
+        <span>{now.toLocaleDateString(undefined, { weekday: 'long' })}</span>
+        <span>{now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+        <span>{now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</span>
+      </p>
+    </div>
+  )
+}
+
 export default function Dashboard() {
   const { data, error } = useApi<Data>('/admin/dashboard')
   return (
     <>
-      <h1>Dashboard</h1>
+      <Clock />
+      <h2 className="mt-12 mb-4">Dashboard</h2>
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
       <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
         <Stat value={data?.arrangements ?? '–'} label="Arrangements" />

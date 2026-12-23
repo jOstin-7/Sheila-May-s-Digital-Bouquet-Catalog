@@ -305,6 +305,36 @@ select:active {
   box-shadow: 0 4px 10px rgba(138, 22, 72, 0.25);
 }
 
+/* Staff sidebar: the same pill links, in the green of the "Shop by occasion" band. */
+.admin-side .nav-link:hover {
+  border-color: rgba(31, 95, 70, 0.4);
+  color: var(--color-leaf);
+  box-shadow: 0 4px 10px rgba(31, 95, 70, 0.18);
+}
+.admin-side .nav-link.active,
+.admin-side .nav-link.active:hover {
+  border-color: var(--color-leaf);
+  background-color: var(--color-leaf);
+  color: #fff;
+  box-shadow: none;
+}
+.admin-side .nav-link.active:hover {
+  box-shadow: 0 4px 10px rgba(31, 95, 70, 0.25);
+}
+
+/* The sidebar flowers are white, with a faint green edge so they still show on the green. */
+.admin-side .nav-link::before,
+.admin-side .nav-link.active::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23ffffff' stroke='%231f5f46' stroke-opacity='.3' stroke-width='.7'%3E%3Ccircle cx='12' cy='5.5' r='4.2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
+}
+/* No scroll bar on the sidebar (it can still scroll on a very short screen). */
+.admin-side {
+  scrollbar-width: none;
+}
+.admin-side::-webkit-scrollbar {
+  display: none;
+}
+
 /* Small flower on each header pill. It spins a little on hover. */
 .nav-link::before {
   content: "";
