@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useConfirm } from '../../components/ConfirmModal.tsx'
 import FlowerPictures from '../../components/FlowerPictures.tsx'
 import { api, errorMessage, type Option } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
@@ -8,6 +9,7 @@ const pillDanger = 'cursor-pointer rounded-full border border-[#b42318]/30 px-3 
 
 function List({ title, kind, items, singular }: { title: string; kind: string; items: Option[]; singular: string }) {
   const { reload } = useSite()
+  const [ask, confirmDialog] = useConfirm()
   const [editing, setEditing] = useState<{ id: number; name: string } | null>(null)
   const [newName, setNewName] = useState('')
   const [error, setError] = useState('')
@@ -26,15 +28,22 @@ function List({ title, kind, items, singular }: { title: string; kind: string; i
 
   async function add(e: FormEvent) {
     e.preventDefault()
+    const ok = await ask({ title: `Add this ${singular}?`, message: `"${newName.trim()}" will be added to the ${title.toLowerCase()} list.`, confirmLabel: 'Add' })
+    if (!ok) return
     if (await run(() => api.post(`/admin/options/${kind}`, { name: newName }))) setNewName('')
   }
   async function rename(e: FormEvent) {
     e.preventDefault()
+    if (!editing) return
+    const old = items.find((o) => o.id === editing.id)?.name ?? ''
+    const ok = await ask({ title: `Rename this ${singular}?`, message: `"${old}" will be renamed to "${editing.name.trim()}".`, confirmLabel: 'Rename' })
+    if (!ok) return
     if (editing && (await run(() => api.put(`/admin/options/${kind}/${editing.id}`, { name: editing.name })))) setEditing(null)
   }
-  function remove(o: Option) {
+  async function remove(o: Option) {
     const note = o.uses ? ` It will also be removed from ${o.uses} ${o.uses === 1 ? 'arrangement' : 'arrangements'}.` : ''
-    if (confirm(`Remove "${o.name}"?${note}`)) run(() => api.del(`/admin/options/${kind}/${o.id}`))
+    const ok = await ask({ title: `Remove this ${singular}?`, message: `"${o.name}" will be removed.${note}`, confirmLabel: 'Remove', danger: true })
+    if (ok) run(() => api.del(`/admin/options/${kind}/${o.id}`))
   }
 
   return (
@@ -64,6 +73,7 @@ function List({ title, kind, items, singular }: { title: string; kind: string; i
         <input type="text" required maxLength={60} className="max-w-[280px]" placeholder={`New ${singular} name`} aria-label={`New ${singular} name`} value={newName} onChange={(e) => setNewName(e.target.value)} />
         <button type="submit" className="btn btn-leaf">Add</button>
       </form>
+      {confirmDialog}
     </section>
   )
 }

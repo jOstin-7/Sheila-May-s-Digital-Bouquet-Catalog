@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, errorMessage, type Option } from '../lib/api.ts'
+import { useConfirm } from './ConfirmModal.tsx'
 
 type FlowerPicture = { id: number; flowerId: number; src: string }
 
 /** Staff upload and remove the photos of each flower type. Changes are saved right away. */
 export default function FlowerPictures({ flowers }: { flowers: Option[] }) {
+  const [ask, confirmDialog] = useConfirm()
   const [pictures, setPictures] = useState<FlowerPicture[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -29,14 +31,21 @@ export default function FlowerPictures({ flowers }: { flowers: Option[] }) {
       setBusy(false)
     }
   }
-  function add(flowerId: number, files: File[]) {
+  async function add(flowerId: number, name: string, files: File[]) {
     if (!files.length) return
+    const ok = await ask({
+      title: files.length === 1 ? 'Upload this photo?' : `Upload ${files.length} photos?`,
+      message: `They will be added to ${name} and saved right away.`,
+      confirmLabel: 'Upload',
+    })
+    if (!ok) return
     const data = new FormData()
     files.forEach((f) => data.append('photos', f))
     run(() => api.post(`/admin/flower-types/${flowerId}/pictures`, data))
   }
-  function remove(p: FlowerPicture, name: string) {
-    if (confirm(`Remove this photo of ${name}?`)) run(() => api.del(`/admin/flower-pictures/${p.id}`))
+  async function remove(p: FlowerPicture, name: string) {
+    const ok = await ask({ title: 'Remove photo?', message: `This photo of ${name} will be deleted for good.`, confirmLabel: 'Remove', danger: true })
+    if (ok) run(() => api.del(`/admin/flower-pictures/${p.id}`))
   }
 
   return (
@@ -64,7 +73,7 @@ export default function FlowerPictures({ flowers }: { flowers: Option[] }) {
                   multiple
                   disabled={busy}
                   onChange={(e) => {
-                    add(f.id, Array.from(e.target.files ?? []))
+                    add(f.id, f.name, Array.from(e.target.files ?? []))
                     e.target.value = '' // so the same file can be chosen again
                   }}
                 />
@@ -73,6 +82,7 @@ export default function FlowerPictures({ flowers }: { flowers: Option[] }) {
           </li>
         ))}
       </ul>
+      {confirmDialog}
     </section>
   )
 }

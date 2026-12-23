@@ -27,7 +27,7 @@ export default function Analytics() {
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
       {data && (
         <>
-          <Bars title="Product views" rows={data.views} />
+          <Bars title="Arrangement views" rows={data.views} />
           <Bars title="Card clicks" rows={data.cardClicks} />
           <Bars title="Contact button clicks" rows={data.contactClicks} />
           <section className="panel">

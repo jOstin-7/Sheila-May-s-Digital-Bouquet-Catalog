@@ -434,6 +434,28 @@ body:has(.admin-shell) {
 .admin-shell :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
   border-color: var(--color-magenta);
 }
+/* Half the padding on the boxes of the product form (the small "add a choice" boxes keep their own). */
+.admin-shell .compact-fields :is(input:not([type="checkbox"], [type="radio"]), select, textarea):not(.add-choice *) {
+  padding: 0.325rem 0.5rem;
+}
+/* Small label that sits half over the top edge of a panel, like the "Categories" label on the product form.
+   Its font comes from the shared staff-heading rule above, the same as those labels. */
+.admin-shell h2.panel-tag {
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  border: 1px solid rgba(179, 32, 95, 0.25);
+  border-radius: 999px;
+  background-color: #fff;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
 /* The "add a choice" box and button: just big enough for their text. */
 .admin-shell .add-choice :is(input, .btn) {
   padding: 0.1rem 0.5rem;

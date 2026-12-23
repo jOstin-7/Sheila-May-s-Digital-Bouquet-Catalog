@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { useConfirm } from '../../components/ConfirmModal.tsx'
 import { api, errorMessage, type Shop } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 function ShopForm({ initial }: { initial: Shop }) {
   const { reload } = useSite()
+  const [ask, confirmDialog] = useConfirm()
   const [form, setForm] = useState(initial)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -11,6 +13,8 @@ function ShopForm({ initial }: { initial: Shop }) {
 
   async function save(e: FormEvent) {
     e.preventDefault()
+    const ok = await ask({ title: 'Save changes?', message: 'The shop details will be updated on the website.', confirmLabel: 'Save changes' })
+    if (!ok) return
     setBusy(true)
     setMessage(null)
     try {
@@ -34,6 +38,7 @@ function ShopForm({ initial }: { initial: Shop }) {
         <button type="submit" className="btn btn-leaf" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
         {message && <span role="status" className={message.ok ? 'text-leaf' : 'text-[#b42318]'}>{message.text}</span>}
       </div>
+      {confirmDialog}
     </form>
   )
 }

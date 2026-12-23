@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture } from '../../lib/api.ts'
+import { useConfirm } from '../../components/ConfirmModal.tsx'
 import FlowerIcon from '../../components/FlowerIcon.tsx'
+import PanelTag from '../../components/PanelTag.tsx'
 import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
 
@@ -61,6 +63,7 @@ function PhotoModal({ photo, onClose, onRemove, onMakeMain }: { photo: Shown; on
 /** A group of checkboxes with a box for adding a new choice, which is ticked straight away. */
 function Checks({ title, singular, kind, items, selected, onChange, onAdded }: ChecksProps) {
   const { reload } = useSite()
+  const [ask, confirmDialog] = useConfirm()
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
@@ -76,6 +79,12 @@ function Checks({ title, singular, kind, items, selected, onChange, onAdded }: C
       setName('')
       return
     }
+    const ok = await ask({
+      title: `Add this ${singular}?`,
+      message: `"${wanted}" will be added to the ${title.toLowerCase()} list.`,
+      confirmLabel: 'Add',
+    })
+    if (!ok) return
     setAdding(true)
     try {
       const { id } = await api.post<{ id: number }>(`/admin/options/${kind}`, { name: wanted })
@@ -126,6 +135,7 @@ function Checks({ title, singular, kind, items, selected, onChange, onAdded }: C
         <button type="button" className="btn btn-ghost text-[.85rem]" disabled={adding || !name.trim()} onClick={add}>Add</button>
       </div>
       {error && <p role="alert" className="mt-2 mb-0 text-[#b42318]">{error}</p>}
+      {confirmDialog}
     </fieldset>
   )
 }
@@ -169,7 +179,7 @@ function PagePreview({ form, photos, options }: PreviewProps) {
 
   return (
     <div className="@container flex min-w-0 flex-col">
-      <h3>Product page</h3>
+      <h3>Arrangement page</h3>
       <div className="grid flex-1 grid-cols-1 content-start gap-8 rounded-xl border border-line bg-blush-light p-5 @xl:grid-cols-2">
         <div>
           {main ? <img src={main} alt="" className="aspect-square w-full rounded-xs object-cover" /> : <div className="ph aspect-square">No photo yet</div>}
@@ -210,6 +220,7 @@ function PagePreview({ form, photos, options }: PreviewProps) {
 function Editor({ initial }: { initial: AdminProduct }) {
   const navigate = useNavigate()
   const { options } = useSite()
+  const [ask, confirmDialog] = useConfirm()
   const [savedId, setSavedId] = useState<number | null>(initial.id || null)
   const [form, setForm] = useState(initial)
   const [files, setFiles] = useState<File[]>([])
@@ -240,16 +251,24 @@ function Editor({ initial }: { initial: AdminProduct }) {
   const open = shown.find((x) => x.key === viewing)
 
   // A saved photo is deleted at once; a newly chosen one is just taken off the list.
-  function removePhoto(x: Shown) {
+  async function removePhoto(x: Shown) {
+    const ok = await ask({
+      title: 'Remove photo?',
+      message: x.saved ? 'This photo will be deleted for good.' : 'This photo will be taken off the list. It has not been saved yet.',
+      confirmLabel: 'Remove',
+      danger: true,
+    })
+    if (!ok) return
     if (x.saved) {
-      if (!confirm('Remove this photo?')) return
       const { id } = x.saved
       photoAction(() => api.del(`/admin/pictures/${id}`))
     } else setFiles((all) => all.filter((f) => f !== x.file))
     setViewing(null)
   }
 
-  function makeMain(id: number) {
+  async function makeMain(id: number) {
+    const ok = await ask({ title: 'Make this the main photo?', message: 'It will be the first photo visitors see.', confirmLabel: 'Make main photo' })
+    if (!ok) return
     setViewing(null)
     photoAction(() => api.put(`/admin/pictures/${id}/primary`))
   }
@@ -264,6 +283,12 @@ function Editor({ initial }: { initial: AdminProduct }) {
 
   async function save(e: FormEvent) {
     e.preventDefault()
+    const ok = await ask({
+      title: savedId ? 'Save changes?' : 'Add this arrangement?',
+      message: savedId ? `Your changes to "${form.name}" will be saved.` : `"${form.name}" will be added to the catalog.`,
+      confirmLabel: savedId ? 'Save changes' : 'Add arrangement',
+    })
+    if (!ok) return
     setBusy(true)
     setError('')
     const body = {
@@ -297,7 +322,14 @@ function Editor({ initial }: { initial: AdminProduct }) {
   }
 
   async function remove() {
-    if (!savedId || !confirm(`Delete "${form.name}"? This also deletes its photos and view counts.`)) return
+    if (!savedId) return
+    const ok = await ask({
+      title: 'Delete arrangement?',
+      message: `"${form.name}" will be deleted for good, together with its photos and view counts.`,
+      confirmLabel: 'Delete',
+      danger: true,
+    })
+    if (!ok) return
     try {
       await api.del(`/admin/products/${savedId}`)
       navigate('/admin/products')
@@ -308,9 +340,10 @@ function Editor({ initial }: { initial: AdminProduct }) {
 
   return (
     <>
-      <h1>{initial.id ? 'Edit product' : 'Add product'}</h1>
+      <h1>{initial.id ? 'Edit arrangement' : 'Add arrangement'}</h1>
       <div>
-        <form onSubmit={save} className="panel grid gap-[18px] lg:grid-cols-2 [&_.field]:font-normal">
+        <form onSubmit={save} className="panel compact-fields relative grid gap-[18px] lg:grid-cols-2 [&_.field]:font-normal">
+          <PanelTag>Arrangement information</PanelTag>
           <div className="flex flex-col gap-[18px]">
           <label className="field"><FieldName>Name</FieldName><input type="text" required maxLength={150} value={form.name} onChange={(e) => set('name', e.target.value)} /></label>
           <label className="field flex-1 grid-rows-[auto_1fr]"><FieldName>Description</FieldName><textarea rows={8} className="h-full min-h-[190px]" maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
@@ -366,20 +399,21 @@ function Editor({ initial }: { initial: AdminProduct }) {
 
           {error && <p role="alert" className="m-0 text-[#b42318] lg:col-span-2">{error}</p>}
           <div className="my-4 flex flex-wrap items-center gap-3 lg:col-span-2">
-            <button type="submit" className="btn btn-leaf" disabled={busy}>{busy ? 'Saving…' : 'Save product'}</button>
+            <button type="submit" className="btn btn-leaf" disabled={busy}>{busy ? 'Saving…' : 'Save arrangement'}</button>
             <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('product-preview')?.scrollIntoView({ behavior: 'smooth' })}>Preview</button>
             <Link to="/admin/products" className="btn btn-ghost">Cancel</Link>
-            {savedId && <button type="button" className="btn btn-danger" onClick={remove}>Delete product</button>}
+            {savedId && <button type="button" className="btn btn-danger" onClick={remove}>Delete arrangement</button>}
           </div>
         </form>
-        <aside id="product-preview" aria-label="Preview" className="panel min-w-0 scroll-mt-4">
-          <h2>Preview</h2>
+        <aside id="product-preview" aria-label="Preview" className="panel relative min-w-0 scroll-mt-4">
+          <PanelTag>Preview</PanelTag>
           <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
             <CardPreview form={form} photos={photos} />
             <PagePreview form={form} photos={photos} options={options} />
           </div>
         </aside>
       </div>
+      {confirmDialog}
     </>
   )
 }
@@ -392,9 +426,9 @@ export default function ProductForm({ editing }: { editing: boolean }) {
   if (error || !data) {
     return (
       <>
-        <h1>Edit product</h1>
+        <h1>Edit arrangement</h1>
         <p role="alert" className="text-[#b42318]">{error}</p>
-        <Link to="/admin/products" className="btn btn-ghost">Back to products</Link>
+        <Link to="/admin/products" className="btn btn-ghost">Back to arrangements</Link>
       </>
     )
   }

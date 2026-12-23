@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { query, withTransaction } from './db.js'
 import { requireStaff } from './auth.js'
-import { CARD_COLUMNS, OPTION_TABLES } from './queries.js'
+import { CARD_COLUMNS, catalogFilters, OPTION_TABLES } from './queries.js'
 import { looksLikeImage, removeUploadedFile, upload } from './uploads.js'
 import { HttpError, intId, parseProductBody } from './util.js'
 import fs from 'node:fs'
@@ -12,9 +12,8 @@ adminRoutes.use(requireStaff)
 // ---------- Products ----------
 
 adminRoutes.get('/products', async (req, res) => {
-  const search = String(req.query.q ?? '').trim().slice(0, 100)
-  const params = search ? [`%${search.replace(/[\\%_]/g, '\\$&')}%`] : []
-  const where = search ? 'WHERE a.Arrangement_Name ILIKE $1' : ''
+  // The staff list can be narrowed by name, occasion, category and flower type.
+  const { where, params } = catalogFilters(req.query, { nameOnly: true })
   const { rows } = await query(`SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a ${where} ORDER BY a.Arrangement_ID DESC`, params)
   res.json(rows)
 })
@@ -34,7 +33,7 @@ adminRoutes.get('/products/:id', async (req, res) => {
      FROM Flower_Arrangement a WHERE a.Arrangement_ID = $1`,
     [id],
   )
-  if (!rows[0]) throw new HttpError(404, 'Product not found.')
+  if (!rows[0]) throw new HttpError(404, 'Arrangement not found.')
   res.json(rows[0])
 })
 
@@ -74,7 +73,7 @@ adminRoutes.put('/products/:id', async (req, res) => {
        WHERE Arrangement_ID = $1`,
       [id, p.name, p.description, p.price, p.flowers],
     )
-    if (!rowCount) throw new HttpError(404, 'Product not found.')
+    if (!rowCount) throw new HttpError(404, 'Arrangement not found.')
     await saveLinks(client, id, p)
   })
   res.json({ id })
@@ -84,7 +83,7 @@ adminRoutes.delete('/products/:id', async (req, res) => {
   const id = intId(req.params.id)
   const pics = await query('SELECT Image_source AS src FROM Arrangement_Picture WHERE Arrangement_ID = $1', [id])
   const { rowCount } = await query('DELETE FROM Flower_Arrangement WHERE Arrangement_ID = $1', [id])
-  if (!rowCount) throw new HttpError(404, 'Product not found.')
+  if (!rowCount) throw new HttpError(404, 'Arrangement not found.')
   pics.rows.forEach((r) => removeUploadedFile(r.src))
   res.status(204).end()
 })
@@ -102,7 +101,7 @@ adminRoutes.post('/products/:id/pictures', upload.array('photos', 10), async (re
     if (!files.every(looksLikeImage)) throw new HttpError(400, 'One of the files is not a real image.')
     const pictures = await withTransaction(async (client) => {
       const exists = await client.query('SELECT 1 FROM Flower_Arrangement WHERE Arrangement_ID = $1 FOR UPDATE', [id])
-      if (!exists.rowCount) throw new HttpError(404, 'Product not found.')
+      if (!exists.rowCount) throw new HttpError(404, 'Arrangement not found.')
       const has = await client.query('SELECT 1 FROM Arrangement_Picture WHERE Arrangement_ID = $1 AND Is_Primary', [id])
       let needsPrimary = !has.rowCount
       for (const f of files) {

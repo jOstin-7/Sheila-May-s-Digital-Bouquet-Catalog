@@ -1,3 +1,5 @@
+import { list } from './util.js'
+
 // SQL pieces shared by the public and staff routes.
 // Column names are folded to lowercase by PostgreSQL, so everything is aliased to the names the front end uses.
 
@@ -52,4 +54,39 @@ export const OPTION_TABLES = {
   occasions: { table: 'Occasion', id: 'Occasion_ID', name: 'Occasion_Name', label: 'occasion' },
   'flower-types': { table: 'Flower_type', id: 'Flower_ID', name: 'Flower_Name', label: 'flower type' },
   colors: { table: 'Color', id: 'Color_ID', name: 'Color_Name', label: 'color' },
+}
+
+/** Builds "WHERE ..." for the catalog filters. Within one filter any match counts; different filters must all match.
+ *  With nameOnly the search box looks at the name only (the staff list). */
+export function catalogFilters(q, { nameOnly = false } = {}) {
+  const where = []
+  const params = []
+  const add = (value) => params.push(value) && `$${params.length}`
+
+  const search = String(q.q ?? '').trim().slice(0, 100)
+  if (search) {
+    const p = add(`%${search.replace(/[\\%_]/g, '\\$&')}%`)
+    where.push(nameOnly ? `a.Arrangement_Name ILIKE ${p}` : `(a.Arrangement_Name ILIKE ${p} OR a.Description ILIKE ${p})`)
+  }
+  const exists = (param, link, joinTable, joinKey) => {
+    const ids = list(q[param])
+    if (!ids.length) return
+    const p = add(ids)
+    where.push(`EXISTS (SELECT 1 FROM ${link} l JOIN ${joinTable} t ON t.${joinKey} = l.${joinKey}
+      WHERE l.Arrangement_ID = a.Arrangement_ID AND t.${joinKey}::text = ANY(${p}::text[]))`)
+  }
+  exists('category', 'Product_Category', 'Category', 'Category_ID')
+  exists('occasion', 'Product_Occasion', 'Occasion', 'Occasion_ID')
+  exists('flower', 'Arrangement_flowers', 'Flower_type', 'Flower_ID')
+  exists('color', 'Arrangement_Color', 'Color', 'Color_ID')
+
+  const groups = FLOWER_COUNTS.filter((g) => list(q.count).includes(String(g.id)))
+  if (groups.length) {
+    const tests = groups.map((g) => `(a.Stem_Count >= ${g.min}${g.max == null ? '' : ` AND a.Stem_Count <= ${g.max}`})`)
+    where.push(`(${tests.join(' OR ')})`) // numbers come from FLOWER_COUNTS, never from the request
+  }
+  const ranges = PRICE_RANGES.filter((r) => list(q.price).includes(r.id))
+  if (ranges.length) where.push(`(${ranges.map((r) => `(${r.sql})`).join(' OR ')})`) // text comes from PRICE_RANGES, never from the request
+
+  return { where: where.length ? `WHERE ${where.join(' AND ')}` : '', params }
 }

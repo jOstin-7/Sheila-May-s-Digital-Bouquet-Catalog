@@ -52,7 +52,7 @@ export default function Dashboard() {
         <Stat value={data?.contactClicksThisWeek ?? '–'} label="Contact clicks this week" />
       </div>
       <div className="my-4 flex flex-wrap items-center gap-3">
-        <Link to="/admin/products/new" className="btn btn-leaf">Add product</Link>
+        <Link to="/admin/products/new" className="btn btn-leaf">Add arrangement</Link>
         <Link to="/admin/analytics" className="btn btn-ghost">See analytics</Link>
         <Link to="/admin/present" className="btn btn-ghost">Start presentation</Link>
       </div>

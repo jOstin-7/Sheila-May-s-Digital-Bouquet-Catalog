@@ -1,8 +1,8 @@
 import { Router } from 'express'
 import { query } from './db.js'
 import { currentUser } from './auth.js'
-import { CARD_COLUMNS, FLOWER_COUNTS, OPTION_QUERIES, PRICE_RANGES } from './queries.js'
-import { HttpError, intId, list, rateLimit } from './util.js'
+import { CARD_COLUMNS, catalogFilters, FLOWER_COUNTS, OPTION_QUERIES, PRICE_RANGES } from './queries.js'
+import { HttpError, intId, rateLimit } from './util.js'
 
 export const publicRoutes = Router()
 
@@ -27,40 +27,6 @@ publicRoutes.get('/options', async (_req, res) => {
 publicRoutes.get('/shop', (_req, res) => {
   res.json({ description: '', phone: '', messenger: '', address: '', hours: '' })
 })
-
-/** Builds "WHERE ..." for the catalog filters. Within one filter any match counts; different filters must all match. */
-function catalogFilters(q) {
-  const where = []
-  const params = []
-  const add = (value) => params.push(value) && `$${params.length}`
-
-  const search = String(q.q ?? '').trim().slice(0, 100)
-  if (search) {
-    const p = add(`%${search.replace(/[\\%_]/g, '\\$&')}%`)
-    where.push(`(a.Arrangement_Name ILIKE ${p} OR a.Description ILIKE ${p})`)
-  }
-  const exists = (param, link, joinTable, joinKey) => {
-    const ids = list(q[param])
-    if (!ids.length) return
-    const p = add(ids)
-    where.push(`EXISTS (SELECT 1 FROM ${link} l JOIN ${joinTable} t ON t.${joinKey} = l.${joinKey}
-      WHERE l.Arrangement_ID = a.Arrangement_ID AND t.${joinKey}::text = ANY(${p}::text[]))`)
-  }
-  exists('category', 'Product_Category', 'Category', 'Category_ID')
-  exists('occasion', 'Product_Occasion', 'Occasion', 'Occasion_ID')
-  exists('flower', 'Arrangement_flowers', 'Flower_type', 'Flower_ID')
-  exists('color', 'Arrangement_Color', 'Color', 'Color_ID')
-
-  const groups = FLOWER_COUNTS.filter((g) => list(q.count).includes(String(g.id)))
-  if (groups.length) {
-    const tests = groups.map((g) => `(a.Stem_Count >= ${g.min}${g.max == null ? '' : ` AND a.Stem_Count <= ${g.max}`})`)
-    where.push(`(${tests.join(' OR ')})`) // numbers come from FLOWER_COUNTS, never from the request
-  }
-  const ranges = PRICE_RANGES.filter((r) => list(q.price).includes(r.id))
-  if (ranges.length) where.push(`(${ranges.map((r) => `(${r.sql})`).join(' OR ')})`) // text comes from PRICE_RANGES, never from the request
-
-  return { where: where.length ? `WHERE ${where.join(' AND ')}` : '', params }
-}
 
 publicRoutes.get('/products', async (req, res) => {
   const { where, params } = catalogFilters(req.query)

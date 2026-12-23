@@ -5,7 +5,7 @@ import Leaf from './Leaf.tsx'
 const items = [
   ['/admin', 'Dashboard'],
   ['/admin/analytics', 'Analytics'],
-  ['/admin/products', 'Products'],
+  ['/admin/products', 'Arrangements'],
   ['/admin/options', 'Filter options'],
   ['/admin/shop-info', 'Shop info'],
   ['/admin/present', 'Presentation mode'],
