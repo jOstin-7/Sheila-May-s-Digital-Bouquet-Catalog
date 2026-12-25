@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { useApi } from '../lib/api.ts'
+import type { Period } from '../lib/periods.ts'
 
 type Counts = { views: number; contacts: number }
 type Day = Counts & { date: string }
-type Arrangement = Counts & { id: number; name: string }
 type Tag = { id: number; name: string; listings: number; views: number }
 type Data = {
   daily: Day[]
-  arrangements: Arrangement[]
+  range: string
+  listings: number
   demand: { categories: Tag[]; occasions: Tag[]; flowerTypes: Tag[] }
   seasonal: { id: number; name: string; month: string; views: number }[]
 }
@@ -26,44 +27,58 @@ function Panel({ title, note, children }: { title: string; note: string; childre
   )
 }
 
-function change(now: number, before: number) {
-  if (!before) return now ? 'none the week before' : 'no change'
+function change(now: number, before: number, noun: string) {
+  if (!before) return now ? `none the ${noun} before` : 'no change'
   const diff = Math.round(((now - before) / before) * 100)
-  return diff === 0 ? 'same as the week before' : `${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)}% vs the week before (${before})`
+  return diff === 0 ? `same as the ${noun} before` : `${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)}% vs the ${noun} before (${before})`
 }
 
-function DailyChart({ label, days, field, color }: { label: string; days: Day[]; field: keyof Counts; color: string }) {
-  const max = Math.max(1, ...days.map((d) => d[field]))
-  const week = total(days.slice(-7), field)
+/** One bar per day, or per month when a whole year is shown. */
+function bars(days: Day[], field: keyof Counts, period: Period) {
+  if (period.id !== 'year') return days.map((d) => ({ key: d.date, label: shortDate(d.date), value: d[field] }))
+  const months = new Map<string, number>()
+  days.forEach((d) => months.set(d.date.slice(0, 7), (months.get(d.date.slice(0, 7)) ?? 0) + d[field]))
+  return [...months].map(([key, value]) => ({ key, label: new Date(`${key}-01T00:00:00`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }), value }))
+}
+
+function DailyChart({ label, days, field, color, period }: { label: string; days: Day[]; field: keyof Counts; color: string; period: Period }) {
+  const list = bars(days.slice(-period.days), field, period)
+  const max = Math.max(1, ...list.map((b) => b.value))
+  const now = total(days.slice(-period.days), field)
+  const each = period.id === 'year' ? 'month' : 'day'
   return (
     <div className="mt-4">
       <p className="m-0 font-bold">
-        {label}: {week} in the last 7 days <span className="font-normal text-stone">· {change(week, total(days.slice(-14, -7), field))}</span>
+        {label}: {now} in the last {period.days} days <span className="font-normal text-stone">· {change(now, total(days.slice(0, -period.days), field), period.noun)}</span>
       </p>
-      <div className="mt-2 flex h-28 items-end gap-px border-b border-line" role="img" aria-label={`${label} per day, last 30 days`}>
-        {days.slice(-30).map((d) => (
-          <div key={d.date} title={`${shortDate(d.date)}: ${d[field]}`} className="flex h-full flex-1 items-end">
-            <div className={`w-full rounded-t-sm ${color}`} style={{ height: `${(d[field] / max) * 100}%` }} />
+      <div className="mt-2 flex h-28 items-end gap-px border-b border-line" role="img" aria-label={`${label} per ${each}, last ${period.days} days`}>
+        {list.map((b) => (
+          <div key={b.key} title={`${b.label}: ${b.value}`} className="flex h-full flex-1 items-end">
+            <div className={`w-full rounded-t-sm ${color}`} style={{ height: `${(b.value / max) * 100}%` }} />
           </div>
         ))}
       </div>
-      <div className="flex justify-between text-[.75rem] text-stone">
-        <span>{shortDate(days.slice(-30)[0].date)}</span>
-        <span>Busiest day: {Math.max(0, ...days.slice(-30).map((d) => d[field]))}</span>
-        <span>Today</span>
+      {/* A date under every bar. Thirty of them only fit when written upwards. */}
+      <div className="mt-1 flex gap-px text-stone" aria-hidden="true">
+        {list.map((b) => (
+          <span key={b.key} className={`min-w-0 flex-1 text-center leading-tight ${period.id === 'month' ? 'flex justify-center text-[.7rem]' : 'text-[.75rem]'}`}>
+            <span className={period.id === 'month' ? 'rotate-180 whitespace-nowrap [writing-mode:vertical-rl]' : ''}>{b.label}</span>
+          </span>
+        ))}
       </div>
+      <p className="mt-1 mb-0 text-[.75rem] text-stone">Busiest {each}: {Math.max(0, ...list.map((b) => b.value))}</p>
     </div>
   )
 }
 
-function Funnel({ days }: { days: Day[] }) {
-  const now = days.slice(-30)
-  const before = days.slice(0, -30)
+function Funnel({ days, period }: { days: Day[]; period: Period }) {
+  const now = days.slice(-period.days)
+  const before = days.slice(0, -period.days)
   const views = total(now, 'views')
   const contacts = total(now, 'contacts')
   const steps = [['Views', views], ['Contact clicks', contacts]] as const
   return (
-    <Panel title="Views to contact" note="Last 30 days">
+    <Panel title="Views to contact" note={`Last ${period.days} days`}>
       {steps.map(([name, value]) => (
         <div className="my-2 grid grid-cols-[110px_1fr_48px] items-center gap-3" key={name}>
           <span>{name}</span>
@@ -75,59 +90,18 @@ function Funnel({ days }: { days: Day[] }) {
       ))}
       <p className="mb-0">
         <b className="font-serif text-[2rem] font-normal text-magenta">{percent(contacts, views)}</b> contact rate
-        <span className="text-stone"> · previous 30 days: {percent(total(before, 'contacts'), total(before, 'views'))}</span>
+        <span className="text-stone"> · previous {period.days} days: {percent(total(before, 'contacts'), total(before, 'views'))}</span>
       </p>
       <p className="mb-0 text-[.85rem] text-stone">If this is low, check the photos, prices and ordering steps.</p>
     </Panel>
   )
 }
 
-function Performance({ rows }: { rows: Arrangement[] }) {
-  // "High" means at least the average of all arrangements, and more than zero.
-  const average = (key: keyof Counts) => total(rows, key) / (rows.length || 1)
-  const high = (r: Arrangement, key: keyof Counts) => r[key] > 0 && r[key] >= average(key)
-  const groups = [
-    { title: 'Feature it and make more', note: 'High views, high contacts', views: true, contacts: true },
-    { title: 'Promote it', note: 'Low views, high contacts', views: false, contacts: true },
-    { title: 'Check price and photo', note: 'High views, low contacts', views: true, contacts: false },
-    { title: 'Retire or rework', note: 'Low views, low contacts', views: false, contacts: false },
-  ]
-  const hasData = total(rows, 'views') + total(rows, 'contacts') > 0
-  return (
-    <Panel title="Arrangement performance" note="Last 30 days, compared with the average arrangement. A newly added one needs time before you judge it.">
-      {!hasData ? (
-        <p className="text-stone">No views or contact clicks yet.</p>
-      ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {groups.map((g) => {
-            const list = rows.filter((r) => high(r, 'views') === g.views && high(r, 'contacts') === g.contacts)
-            return (
-              <div key={g.title} className="rounded-xl border border-line p-4">
-                <h3 className="m-0">{g.title} ({list.length})</h3>
-                <p className="mb-2 text-[.8rem] text-stone">{g.note}</p>
-                <ul className="m-0 max-h-48 list-none overflow-y-auto p-0 text-[.9rem]">
-                  {list.map((r) => (
-                    <li key={r.id} className="flex justify-between gap-3 border-t border-line py-1">
-                      <span>{r.name}</span>
-                      <span className="whitespace-nowrap text-stone">{r.views} views · {r.contacts} contacts</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </Panel>
-  )
-}
-
-function Demand({ demand, arrangements }: { demand: Data['demand']; arrangements: Arrangement[] }) {
+function Demand({ demand, days, count, period }: { demand: Data['demand']; days: Day[]; count: number; period: Period }) {
   const [key, setKey] = useState<keyof Data['demand']>('occasions')
-  const views = total(arrangements, 'views')
-  const count = arrangements.length
+  const views = total(days.slice(-period.days), 'views')
   return (
-    <Panel title="Demand vs supply" note="Share of views in the last 30 days against share of listings. An arrangement can have several tags, so shares can add up to more than 100%.">
+    <Panel title="Demand vs supply" note={`Share of views in the last ${period.days} days against share of listings. An arrangement can have several tags, so shares can add up to more than 100%.`}>
       <label className="field max-w-[260px]">
         Compare by
         <select value={key} onChange={(e) => setKey(e.target.value as keyof Data['demand'])}>
@@ -161,20 +135,18 @@ function Demand({ demand, arrangements }: { demand: Data['demand']; arrangements
   )
 }
 
-function Seasonal({ rows }: { rows: Data['seasonal'] }) {
+function Seasonal({ rows, period }: { rows: Data['seasonal']; period: Period }) {
   const months = [...new Set(rows.map((r) => r.month))]
   const occasions = [...new Map(rows.map((r) => [r.id, r.name]))]
   const max = Math.max(1, ...rows.map((r) => r.views))
-  const monthsWithViews = new Set(rows.filter((r) => r.views > 0).map((r) => r.month)).size
   return (
-    <Panel title="Seasonal trends by occasion" note="Views per month, last 12 months. Darker means more views.">
-      {monthsWithViews < 3 && <p className="text-stone">This needs a few months of data before it shows a pattern.</p>}
+    <Panel title="Trends by occasion" note={`Views per ${{ week: 'day', month: '7 days, from the date shown', year: 'month' }[period.id]}, last ${period.days} days. Darker means more views.`}>
       <div className="overflow-x-auto">
         <table className="w-full border-separate border-spacing-0.5 text-center text-[.8rem]">
           <thead>
             <tr>
               <th className="text-left">Occasion</th>
-              {months.map((m) => <th key={m} title={m} className="font-bold">{m.slice(0, 3)}</th>)}
+              {months.map((m) => <th key={m} title={m} className="font-bold">{m}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -200,20 +172,20 @@ function Seasonal({ rows }: { rows: Data['seasonal'] }) {
   )
 }
 
-export default function Insights() {
-  const { data, error } = useApi<Data>('/admin/insights')
+export default function Insights({ period }: { period: Period }) {
+  const { data, error } = useApi<Data>(`/admin/insights?range=${period.id}`)
   if (error) return <p role="alert" className="text-[#b42318]">{error}</p>
-  if (!data) return <p className="text-stone">Loading insights…</p>
+  // Figures from another period are not shown while the chosen one loads.
+  if (!data || data.range !== period.id) return <p className="mt-6 text-stone">Loading insights…</p>
   return (
     <div className="mt-10">
-      <Panel title="Views and contact clicks" note="Per day, last 30 days">
-        <DailyChart label="Views" days={data.daily} field="views" color="bg-magenta" />
-        <DailyChart label="Contact clicks" days={data.daily} field="contacts" color="bg-leaf" />
+      <Panel title="Views and contact clicks" note={`Per ${period.id === 'year' ? 'month' : 'day'}, last ${period.days} days`}>
+        <DailyChart label="Views" days={data.daily} field="views" color="bg-magenta" period={period} />
+        <DailyChart label="Contact clicks" days={data.daily} field="contacts" color="bg-leaf" period={period} />
       </Panel>
-      <Funnel days={data.daily} />
-      <Performance rows={data.arrangements} />
-      <Demand demand={data.demand} arrangements={data.arrangements} />
-      <Seasonal rows={data.seasonal} />
+      <Funnel days={data.daily} period={period} />
+      <Demand demand={data.demand} days={data.daily} count={data.listings} period={period} />
+      <Seasonal rows={data.seasonal} period={period} />
     </div>
   )
 }

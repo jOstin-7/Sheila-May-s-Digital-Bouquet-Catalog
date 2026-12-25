@@ -13,12 +13,9 @@ export const PRICE_RANGES = [
   { id: 'over-2000', label: 'Over ₱2,000', sql: `${PRICE} > 2000` },
 ]
 
-// The "number of flowers" choices. Fixed here, so no table is needed.
-export const FLOWER_COUNTS = [
-  { id: 1, name: 'By threes', min: 3, max: 5 },
-  { id: 2, name: 'By sixes', min: 6, max: 11 },
-  { id: 3, name: 'By the dozen and more', min: 12, max: null },
-]
+// The "number of flowers" choices, which staff edit under Filter options.
+export const STEM_COUNT_QUERY = `SELECT Stem_Count_ID AS id, Stem_Count_Name AS name, Min_Stems AS min, Max_Stems AS max
+  FROM Stem_Count ORDER BY Min_Stems, Max_Stems NULLS LAST, Stem_Count_ID`
 
 /** Columns every arrangement card needs. Use with "FROM Flower_Arrangement a". */
 export const CARD_COLUMNS = `
@@ -80,10 +77,11 @@ export function catalogFilters(q, { nameOnly = false } = {}) {
   exists('flower', 'Arrangement_flowers', 'Flower_type', 'Flower_ID')
   exists('color', 'Arrangement_Color', 'Color', 'Color_ID')
 
-  const groups = FLOWER_COUNTS.filter((g) => list(q.count).includes(String(g.id)))
-  if (groups.length) {
-    const tests = groups.map((g) => `(a.Stem_Count >= ${g.min}${g.max == null ? '' : ` AND a.Stem_Count <= ${g.max}`})`)
-    where.push(`(${tests.join(' OR ')})`) // numbers come from FLOWER_COUNTS, never from the request
+  const counts = list(q.count)
+  if (counts.length) {
+    const p = add(counts)
+    where.push(`EXISTS (SELECT 1 FROM Stem_Count s WHERE s.Stem_Count_ID::text = ANY(${p}::text[])
+      AND a.Stem_Count >= s.Min_Stems AND (s.Max_Stems IS NULL OR a.Stem_Count <= s.Max_Stems))`)
   }
   const ranges = PRICE_RANGES.filter((r) => list(q.price).includes(r.id))
   if (ranges.length) where.push(`(${ranges.map((r) => `(${r.sql})`).join(' OR ')})`) // text comes from PRICE_RANGES, never from the request

@@ -59,12 +59,12 @@ CREATE TABLE IF NOT EXISTS Category (
   Category_Name VARCHAR(60) NOT NULL UNIQUE
 );
 
--- "Number of flowers" filter groups (By threes, By sixes, ...). Max_Stems NULL means "and up".
-CREATE TABLE IF NOT EXISTS Flower_Count_Group (
-  Group_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  Group_Name VARCHAR(60) NOT NULL UNIQUE,
-  Min_Stems  INTEGER NOT NULL CHECK (Min_Stems > 0),
-  Max_Stems  INTEGER CHECK (Max_Stems IS NULL OR Max_Stems >= Min_Stems)
+-- "Number of flowers" filter groups, edited under Filter options. Max_Stems NULL means "and up".
+CREATE TABLE IF NOT EXISTS Stem_Count (
+  Stem_Count_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  Stem_Count_Name VARCHAR(60) NOT NULL UNIQUE,
+  Min_Stems       INTEGER NOT NULL CHECK (Min_Stems > 0),
+  Max_Stems       INTEGER CHECK (Max_Stems IS NULL OR Max_Stems >= Min_Stems)
 );
 
 -- Shop details shown on the Contact and About pages and in the footer. Always exactly one row.

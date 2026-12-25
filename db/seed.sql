@@ -25,11 +25,14 @@ INSERT INTO Color (Color_Name) VALUES
   ('Red'), ('Pink'), ('White'), ('Yellow'), ('Purple')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO Flower_Count_Group (Group_Name, Min_Stems, Max_Stems) VALUES
+-- Only into an empty table, so groups the owner removed do not come back.
+INSERT INTO Stem_Count (Stem_Count_Name, Min_Stems, Max_Stems)
+SELECT * FROM (VALUES
   ('By threes', 3, 5),
   ('By sixes', 6, 11),
-  ('By the dozen and more', 12, NULL)
-ON CONFLICT DO NOTHING;
+  ('By the dozen and more', 12, NULL::integer)
+) AS start_groups
+WHERE NOT EXISTS (SELECT 1 FROM Stem_Count);
 
 -- Phone, hours and the shop story are left blank until the owner fills them in under Shop info.
 INSERT INTO Shop_Info (Shop_ID, Messenger, Address) VALUES

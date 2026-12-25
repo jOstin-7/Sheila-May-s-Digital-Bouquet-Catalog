@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import FlowerIcon from '../../components/FlowerIcon.tsx'
 import FlowerTypes from '../../components/FlowerTypes.tsx'
+import StemCounts from '../../components/StemCounts.tsx'
 import RenameForm from '../../components/RenameForm.tsx'
 import { iconBtn, removeBtn, useOptionActions } from '../../components/OptionActions.tsx'
 import { api, type Option } from '../../lib/api.ts'
@@ -71,15 +72,7 @@ export default function Options() {
           <List title="Occasions" kind="occasions" singular="occasion" items={options.occasions} />
           <List title="Colors" kind="colors" singular="color" items={options.colors} />
           <Box title="Flower counts">
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {options.flowerCounts.map((g) => (
-                <li key={g.id} className={`${row} justify-between pr-2.5`}>
-                  <span>{g.name}</span>
-                  <span className="shrink-0 font-bold text-leaf">{g.max == null ? `${g.min}+` : `${g.min}–${g.max}`}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-auto mb-0 pt-3 text-[.8rem] text-stone">These groups are fixed.</p>
+            <StemCounts groups={options.flowerCounts} />
           </Box>
         </div>
         <FlowerTypes flowers={options.flowerTypes} />

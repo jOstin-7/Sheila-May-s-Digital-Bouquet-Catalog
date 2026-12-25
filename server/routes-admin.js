@@ -197,6 +197,46 @@ adminRoutes.delete('/flower-pictures/:id', async (req, res) => {
   res.status(204).end()
 })
 
+// ---------- Flower count groups ----------
+
+function stemCount(body) {
+  const name = String(body?.name ?? '').trim()
+  if (!name || name.length > 60) throw new HttpError(400, 'Enter a group name of up to 60 characters.')
+  const whole = (n) => Number.isInteger(n) && n >= 1 && n <= 100000
+  const min = body.min
+  const max = body.max ?? null
+  if (!whole(min) || (max !== null && !whole(max))) throw new HttpError(400, 'Flower numbers must be whole numbers from 1 to 100000.')
+  if (max !== null && max < min) throw new HttpError(400, '"To" cannot be smaller than "From".')
+  return [name, min, max]
+}
+
+/** Runs an insert or update, turning a repeated name into a clear message. */
+async function saveStemCount(sql, params) {
+  try {
+    return await query(sql, params)
+  } catch (err) {
+    if (err.code === '23505') throw new HttpError(409, 'That flower count name already exists.')
+    throw err
+  }
+}
+
+adminRoutes.post('/stem-counts', async (req, res) => {
+  const { rows } = await saveStemCount('INSERT INTO Stem_Count (Stem_Count_Name, Min_Stems, Max_Stems) VALUES ($1, $2, $3) RETURNING Stem_Count_ID AS id', stemCount(req.body))
+  res.status(201).json(rows[0])
+})
+
+adminRoutes.put('/stem-counts/:id', async (req, res) => {
+  const { rowCount } = await saveStemCount('UPDATE Stem_Count SET Stem_Count_Name = $2, Min_Stems = $3, Max_Stems = $4 WHERE Stem_Count_ID = $1', [intId(req.params.id), ...stemCount(req.body)])
+  if (!rowCount) throw new HttpError(404, 'Not found.')
+  res.status(204).end()
+})
+
+adminRoutes.delete('/stem-counts/:id', async (req, res) => {
+  const { rowCount } = await query('DELETE FROM Stem_Count WHERE Stem_Count_ID = $1', [intId(req.params.id)])
+  if (!rowCount) throw new HttpError(404, 'Not found.')
+  res.status(204).end()
+})
+
 // ---------- Filter options (categories, occasions, flower types, colors) ----------
 
 function optionTable(kind) {
@@ -318,23 +358,46 @@ const TAGS = [
   { key: 'flowerTypes', table: 'Flower_type', id: 'Flower_ID', name: 'Flower_Name', link: 'Arrangement_flowers' },
 ]
 
-adminRoutes.get('/insights', async (_req, res) => {
-  // Last 60 days, so the last 30 can be compared with the 30 before. Today is included.
+// The dashboard's periods, in days. Today is included.
+const PERIODS = { week: 7, month: 30, year: 365 }
+const periodOf = (req) => (Object.hasOwn(PERIODS, req.query.range) ? req.query.range : 'week')
+
+// Top performers are at or above the average number of views, least performers below it, so none is in both.
+adminRoutes.get('/performance', async (req, res) => {
+  const range = periodOf(req)
+  const { rows } = await query(
+    `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name,
+       (SELECT p.Image_source FROM Arrangement_Picture p WHERE p.Arrangement_ID = a.Arrangement_ID
+         ORDER BY p.Is_Primary DESC, p.Picture_ID LIMIT 1) AS image,
+       count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'view')::int AS views,
+       count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'contact_click')::int AS contacts
+     FROM Flower_Arrangement a
+     LEFT JOIN Analytics n ON n.Arrangement_ID = a.Arrangement_ID AND ${DAY} > ${TODAY} - $1::int
+     GROUP BY a.Arrangement_ID, a.Arrangement_Name ORDER BY a.Arrangement_ID`,
+    [PERIODS[range]],
+  )
+  const views = rows.reduce((sum, r) => sum + r.views, 0)
+  const contacts = rows.reduce((sum, r) => sum + r.contacts, 0)
+  const average = views / (rows.length || 1)
+  const top = rows.filter((r) => r.views > 0 && r.views >= average)
+    .sort((a, b) => b.views - a.views || b.contacts - a.contacts).slice(0, 10)
+  const least = rows.filter((r) => r.views < average)
+    .sort((a, b) => a.views - b.views || a.contacts - b.contacts).slice(0, 10)
+  res.json({ range, views, contacts, arrangements: rows.length, top, least })
+})
+
+adminRoutes.get('/insights', async (req, res) => {
+  const range = periodOf(req)
+  const days = PERIODS[range] // a number from PERIODS, never from the request
+  const since = `${DAY} > ${TODAY} - ${days}`
+  // Twice the period, so it can be compared with the one before.
   const daily = query(
     `SELECT to_char(d.day, 'YYYY-MM-DD') AS date,
             count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'view')::int AS views,
             count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'contact_click')::int AS contacts
-     FROM generate_series(${TODAY} - 59, ${TODAY}, interval '1 day') AS d(day)
+     FROM generate_series(${TODAY} - ${days * 2 - 1}, ${TODAY}, interval '1 day') AS d(day)
      LEFT JOIN Analytics n ON ${DAY} = d.day::date
      GROUP BY d.day ORDER BY d.day`,
-  )
-  const arrangements = query(
-    `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name,
-            count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'view')::int AS views,
-            count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'contact_click')::int AS contacts
-     FROM Flower_Arrangement a
-     LEFT JOIN Analytics n ON n.Arrangement_ID = a.Arrangement_ID AND ${DAY} > ${TODAY} - 30
-     GROUP BY a.Arrangement_ID, a.Arrangement_Name ORDER BY views DESC, a.Arrangement_ID`,
   )
   const demand = TAGS.map((t) =>
     query(
@@ -343,26 +406,31 @@ adminRoutes.get('/insights', async (_req, res) => {
               count(n.Analytics_ID)::int AS views
        FROM ${t.table} t
        LEFT JOIN ${t.link} l ON l.${t.id} = t.${t.id}
-       LEFT JOIN Analytics n ON n.Arrangement_ID = l.Arrangement_ID AND n.Event_type = 'view' AND ${DAY} > ${TODAY} - 30
+       LEFT JOIN Analytics n ON n.Arrangement_ID = l.Arrangement_ID AND n.Event_type = 'view' AND ${since}
        GROUP BY t.${t.id}, t.${t.name} ORDER BY views DESC, t.${t.id}`,
     ),
   )
+  // Occasion trends: by day for a week, by 7 days for a month, by calendar month for a year.
+  const bucket = {
+    week: `to_char(d.day, 'Dy DD')`,
+    month: `to_char(GREATEST(${TODAY} - 29, ${TODAY} - ((${TODAY} - d.day::date) / 7) * 7 - 6), 'Mon DD')`,
+    year: `to_char(d.day, 'Mon YY')`,
+  }[range]
   const seasonal = query(
-    `SELECT o.Occasion_ID AS id, o.Occasion_Name AS name, to_char(m.month, 'Mon YYYY') AS month,
-            count(n.Analytics_ID)::int AS views
+    `SELECT o.Occasion_ID AS id, o.Occasion_Name AS name, ${bucket} AS month, count(n.Analytics_ID)::int AS views
      FROM Occasion o
-     CROSS JOIN generate_series(date_trunc('month', now() ${SHOP_TIME}) - interval '11 months',
-                                date_trunc('month', now() ${SHOP_TIME}), interval '1 month') AS m(month)
+     CROSS JOIN generate_series(${TODAY} - ${days - 1}, ${TODAY}, interval '1 day') AS d(day)
      LEFT JOIN Product_Occasion l ON l.Occasion_ID = o.Occasion_ID
-     LEFT JOIN Analytics n ON n.Arrangement_ID = l.Arrangement_ID AND n.Event_type = 'view'
-       AND date_trunc('month', n.Time_stamp ${SHOP_TIME}) = m.month
-     GROUP BY o.Occasion_ID, o.Occasion_Name, m.month ORDER BY o.Occasion_ID, m.month`,
+     LEFT JOIN Analytics n ON n.Arrangement_ID = l.Arrangement_ID AND n.Event_type = 'view' AND ${DAY} = d.day::date
+     GROUP BY o.Occasion_ID, o.Occasion_Name, 3 ORDER BY o.Occasion_ID, min(d.day)`,
   )
 
-  const [days, products, season, ...tags] = await Promise.all([daily, arrangements, seasonal, ...demand])
+  const [daySeries, season, ...tags] = await Promise.all([daily, seasonal, ...demand])
+  const listings = await query('SELECT count(*)::int AS total FROM Flower_Arrangement')
   res.json({
-    daily: days.rows,
-    arrangements: products.rows,
+    range,
+    daily: daySeries.rows,
+    listings: listings.rows[0].total,
     demand: Object.fromEntries(TAGS.map((t, i) => [t.key, tags[i].rows])),
     seasonal: season.rows,
   })

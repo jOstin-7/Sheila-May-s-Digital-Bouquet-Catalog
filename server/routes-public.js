@@ -1,24 +1,25 @@
 import { Router } from 'express'
 import { query } from './db.js'
 import { currentUser } from './auth.js'
-import { CARD_COLUMNS, catalogFilters, FLOWER_COUNTS, OPTION_QUERIES, PRICE_RANGES } from './queries.js'
+import { CARD_COLUMNS, catalogFilters, OPTION_QUERIES, PRICE_RANGES, STEM_COUNT_QUERY } from './queries.js'
 import { HttpError, intId, rateLimit } from './util.js'
 
 export const publicRoutes = Router()
 
 publicRoutes.get('/options', async (_req, res) => {
-  const [categories, occasions, flowerTypes, colors] = await Promise.all([
+  const [categories, occasions, flowerTypes, colors, stemCounts] = await Promise.all([
     query(OPTION_QUERIES.categories),
     query(OPTION_QUERIES.occasions),
     query(OPTION_QUERIES.flowerTypes),
     query(OPTION_QUERIES.colors),
+    query(STEM_COUNT_QUERY),
   ])
   res.json({
     categories: categories.rows,
     occasions: occasions.rows,
     flowerTypes: flowerTypes.rows,
     colors: colors.rows,
-    flowerCounts: FLOWER_COUNTS,
+    flowerCounts: stemCounts.rows,
     priceRanges: PRICE_RANGES.map(({ id, label }) => ({ id, label })),
   })
 })
