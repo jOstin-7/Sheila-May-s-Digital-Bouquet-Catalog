@@ -64,16 +64,16 @@ const facebookIcon = (
 )
 
 // Five cards across on wide screens, fewer as the screen narrows (same steps as the catalog).
-const cardGrid = 'grid grid-cols-1 gap-8 min-[480px]:grid-cols-2 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
+const cardGrid = 'grid grid-cols-2 gap-3 sm:gap-8 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
 
 // Stands in for an arrangement that has not been added yet. Same shape as a product card.
 function PlaceholderCard() {
   return (
-    <div className="block rounded-xl border border-dashed border-line bg-white p-3">
+    <div className="block min-w-0 rounded-xl border border-dashed border-line bg-white p-2 sm:p-3">
       <div className="ph">Photo</div>
-      <h3 className="mt-2.5 mb-0.5">Premium arrangement</h3>
-      <p className="m-0 font-bold text-magenta">₱ to be set</p>
-      <p className="mb-1.5 text-[.9rem] text-stone">Flower count to be set</p>
+      <h3 className="mt-2 mb-0.5 line-clamp-2 text-[.9rem] leading-snug sm:mt-2.5 sm:text-[1.05rem]">Premium arrangement</h3>
+      <p className="m-0 text-[.9rem] font-bold text-magenta sm:text-base">₱ to be set</p>
+      <p className="mb-1.5 text-[.8rem] text-stone sm:text-[.9rem]">Flower count to be set</p>
       <span className="inline-block rounded-xs bg-leaf-tint px-2 py-0.5 text-[.8rem] text-leaf">Coming soon</span>
     </div>
   )

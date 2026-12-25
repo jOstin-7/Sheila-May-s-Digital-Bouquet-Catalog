@@ -21,8 +21,8 @@ function Photo({ row, className }: { row: Row; className: string }) {
 
 function Total({ value, label }: { value: number | string; label: string }) {
   return (
-    <div className="rounded-xl border border-leaf/20 bg-white px-4 py-3">
-      <b className="block font-serif text-[2rem] leading-none font-normal text-[#143f2f]">{value}</b>
+    <div className="rounded-xl border border-leaf/20 bg-white px-4 py-2">
+      <b className="block font-serif text-[1.6rem] leading-none font-normal text-[#143f2f]">{value}</b>
       <span className="mt-1 block text-[.75rem] font-bold tracking-[.1em] text-stone uppercase">{label}</span>
     </div>
   )
@@ -64,9 +64,9 @@ export default function TopArrangements({ period }: { period: Period }) {
   const current = data?.range === period.id ? data : null
 
   return (
-    <section className="panel green-panel relative mt-8" aria-label="Arrangement performance">
+    <section className="panel green-panel relative mt-5 !p-4" aria-label="Arrangement performance">
       <PanelTag green>Arrangement performance</PanelTag>
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-3 grid grid-cols-3 gap-3">
         <Total value={current?.views ?? '–'} label="Views" />
         <Total value={current?.contacts ?? '–'} label="Contact clicks" />
         <Total value={current?.arrangements ?? '–'} label="Arrangements" />
@@ -75,7 +75,7 @@ export default function TopArrangements({ period }: { period: Period }) {
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
       {!current && !error && <p role="status" className="text-stone">Loading…</p>}
       {current && (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
           <Ranking
             title="Top performing"
             note="Up to 10 with at least the average views, most viewed first."

@@ -74,7 +74,7 @@ function Arrangement({ p }: { p: Detail }) {
       {p.related.length > 0 && (
         <>
           <h2 className="mt-12">You may also like</h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-7">
+          <div className="grid grid-cols-2 gap-3 sm:gap-7 min-[760px]:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
             {p.related.map((x) => <ProductCard key={x.id} product={x} />)}
           </div>
         </>

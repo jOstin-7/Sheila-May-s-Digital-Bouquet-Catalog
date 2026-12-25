@@ -345,6 +345,69 @@ adminRoutes.get('/analytics', async (_req, res) => {
   })
 })
 
+// The Analytics page: one call returns everything it draws for the chosen period.
+adminRoutes.get('/analytics/overview', async (req, res) => {
+  const range = periodOf(req)
+  const days = PERIODS[range] // a number from PERIODS, never from the request
+  const since = `${DAY} > ${TODAY} - ${days}`
+  const hourOf = `extract(hour from (n.Time_stamp ${SHOP_TIME}))::int`
+  const [daily, weekday, hour, arrangements, months, ...tags] = await Promise.all([
+    // Twice the period, so the page can compare with the one before.
+    query(
+      `SELECT to_char(d.day, 'YYYY-MM-DD') AS date,
+              count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'view')::int AS views,
+              count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'contact_click')::int AS contacts
+       FROM generate_series(${TODAY} - ${days * 2 - 1}, ${TODAY}, interval '1 day') AS d(day)
+       LEFT JOIN Analytics n ON ${DAY} = d.day::date
+       GROUP BY d.day ORDER BY d.day`,
+    ),
+    query(
+      `SELECT w.dow::int AS key, count(n.Analytics_ID)::int AS views
+       FROM generate_series(1, 7) AS w(dow)
+       LEFT JOIN Analytics n ON n.Event_type = 'view' AND ${since} AND extract(isodow from ${DAY}) = w.dow
+       GROUP BY w.dow ORDER BY w.dow`,
+    ),
+    query(
+      `SELECT h.hr::int AS key, count(n.Analytics_ID)::int AS views
+       FROM generate_series(0, 23) AS h(hr)
+       LEFT JOIN Analytics n ON n.Event_type = 'view' AND ${since} AND ${hourOf} = h.hr
+       GROUP BY h.hr ORDER BY h.hr`,
+    ),
+    query(
+      `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name,
+              count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'view')::int AS views,
+              count(n.Analytics_ID) FILTER (WHERE n.Event_type = 'contact_click')::int AS contacts
+       FROM Flower_Arrangement a
+       LEFT JOIN Analytics n ON n.Arrangement_ID = a.Arrangement_ID AND ${since}
+       GROUP BY a.Arrangement_ID, a.Arrangement_Name ORDER BY views DESC, a.Arrangement_ID`,
+    ),
+    query(
+      `SELECT to_char(m.month, 'Mon YYYY') AS label, count(n.Analytics_ID)::int AS views
+       FROM generate_series(date_trunc('month', ${TODAY}) - interval '11 months', date_trunc('month', ${TODAY}), interval '1 month') AS m(month)
+       LEFT JOIN Analytics n ON n.Event_type = 'view' AND date_trunc('month', ${DAY}) = m.month
+       GROUP BY m.month ORDER BY m.month`,
+    ),
+    ...TAGS.map((t) =>
+      query(
+        `SELECT t.${t.id} AS id, t.${t.name} AS name, count(n.Analytics_ID)::int AS views
+         FROM ${t.table} t
+         LEFT JOIN ${t.link} l ON l.${t.id} = t.${t.id}
+         LEFT JOIN Analytics n ON n.Arrangement_ID = l.Arrangement_ID AND n.Event_type = 'view' AND ${since}
+         GROUP BY t.${t.id}, t.${t.name} ORDER BY views DESC, t.${t.id}`,
+      ),
+    ),
+  ])
+  res.json({
+    range,
+    daily: daily.rows,
+    weekday: weekday.rows,
+    hour: hour.rows,
+    arrangements: arrangements.rows,
+    byMonth: months.rows,
+    tags: Object.fromEntries(TAGS.map((t, i) => [t.key, tags[i].rows])),
+  })
+})
+
 // ---------- Dashboard insights ----------
 
 // Days and months are counted in the shop's time zone, whatever the database server is set to.
@@ -413,7 +476,11 @@ adminRoutes.get('/insights', async (req, res) => {
   // Occasion trends: by day for a week, by 7 days for a month, by calendar month for a year.
   const bucket = {
     week: `to_char(d.day, 'Dy DD')`,
-    month: `to_char(GREATEST(${TODAY} - 29, ${TODAY} - ((${TODAY} - d.day::date) / 7) * 7 - 6), 'Mon DD')`,
+    // Weeks end today and count back, so the oldest one may be shorter. Each is labelled with its dates, e.g. "Dec 3–9".
+    month: `to_char(GREATEST(${TODAY} - 29, ${TODAY} - ((${TODAY} - d.day::date) / 7) * 7 - 6), 'Mon FMDD') || '–'
+      || CASE WHEN to_char(${TODAY} - ((${TODAY} - d.day::date) / 7) * 7, 'Mon') = to_char(GREATEST(${TODAY} - 29, ${TODAY} - ((${TODAY} - d.day::date) / 7) * 7 - 6), 'Mon')
+              THEN to_char(${TODAY} - ((${TODAY} - d.day::date) / 7) * 7, 'FMDD')
+              ELSE to_char(${TODAY} - ((${TODAY} - d.day::date) / 7) * 7, 'Mon FMDD') END`,
     year: `to_char(d.day, 'Mon YY')`,
   }[range]
   const seasonal = query(

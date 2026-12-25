@@ -21,7 +21,7 @@ function Clock() {
   }, [])
   return (
     <div>
-      <h1 style={{ fontSize: 'clamp(2.8rem, 5.5vw, 4.2rem)', margin: '0 0 0.15rem' }}>{greeting(now)}</h1>
+      <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)', margin: '0 0 0.1rem' }}>{greeting(now)}</h1>
       <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-[.95rem] text-[#8a5470]">
         <span>{now.toLocaleDateString(undefined, { weekday: 'long' })}</span>
         <span>{now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
@@ -36,13 +36,13 @@ export default function Dashboard() {
   return (
     <>
       <Clock />
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-3">
         <Link to="/admin/products/new" className="btn btn-leaf">Add arrangement</Link>
         <Link to="/admin/analytics" className="btn btn-ghost">See analytics</Link>
         <Link to="/admin/present" className="btn btn-ghost">Start presentation</Link>
       </div>
       {/* One filter for everything below it */}
-      <div className="mt-8 flex flex-wrap items-center gap-3">
+      <div className="mt-5 flex flex-wrap items-center gap-3">
         <span className="font-bold text-[#143f2f]">Show figures for</span>
         <div role="group" aria-label="Period" className="flex gap-1 rounded-full border border-leaf/30 bg-white p-1">
           {PERIODS.map((p) => (

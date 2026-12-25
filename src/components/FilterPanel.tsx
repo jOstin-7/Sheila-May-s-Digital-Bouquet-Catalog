@@ -63,6 +63,9 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
   const [params, setParams] = useSearchParams()
   const urlQuery = params.get('q') ?? ''
   const [text, setText] = useState(urlQuery)
+  // On phones and tablets the filters sit behind a burger button. From 860px up they are always shown.
+  const [menuOpen, setMenuOpen] = useState(false)
+  const active = [...params.keys()].length
 
   // Wait for a pause in typing before searching.
   useEffect(() => {
@@ -79,7 +82,30 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
   const names = (list: { id: number; name: string }[]) => list.map((o) => ({ id: String(o.id), label: o.name }))
 
   return (
-    <form aria-label="Filters" className="rounded-xl border border-line bg-white p-4" onSubmit={(e) => e.preventDefault()}>
+    <div className="min-w-0">
+      <button
+        type="button"
+        className="flex w-full cursor-pointer items-center gap-3 rounded-full border border-magenta/35 bg-white px-4 py-2.5 font-bold text-ink transition-[background-color,color] duration-200 hover:bg-blush hover:text-magenta lg:hidden"
+        aria-expanded={menuOpen}
+        aria-controls="filters-form"
+        onClick={() => setMenuOpen((o) => !o)}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="flex-none text-magenta">
+          {menuOpen ? (
+            <path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          ) : (
+            <path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          )}
+        </svg>
+        <span className="mr-auto">Filters</span>
+        {active > 0 && <span className="grid min-w-6 place-items-center rounded-full bg-magenta px-1.5 text-[.8rem] text-white">{active}</span>}
+      </button>
+    <form
+      id="filters-form"
+      aria-label="Filters"
+      className={`mt-2 rounded-xl border border-line bg-white p-4 lg:mt-0 lg:block ${menuOpen ? 'block' : 'hidden'}`}
+      onSubmit={(e) => e.preventDefault()}
+    >
       <label className="field mb-3">
         Search
         <input type="search" placeholder="Search arrangements" value={text} onChange={(e) => setText(e.target.value)} />
@@ -106,5 +132,6 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
         Clear filters
       </button>
     </form>
+    </div>
   )
 }

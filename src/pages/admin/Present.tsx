@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
 import { useApi, type Product } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
@@ -13,9 +13,22 @@ export default function Present() {
   const count = products?.length ?? 0
   const p = count ? products![index % count] : undefined
   const step = (by: number) => setIndex((i) => (count ? (i + by + count) % count : 0))
+  const navigate = useNavigate()
+
+  // Arrow keys move through the arrangements and Escape leaves, so nobody has to reach for the mouse while presenting.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLSelectElement) return
+      if (e.key === 'ArrowRight') setIndex((i) => (count ? (i + 1) % count : 0))
+      else if (e.key === 'ArrowLeft') setIndex((i) => (count ? (i - 1 + count) % count : 0))
+      else if (e.key === 'Escape') navigate('/admin')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [count, navigate])
 
   return (
-    <div className="relative isolate grid min-h-svh grid-rows-[auto_1fr_auto] gap-4 overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#2a6b50,#14402f_70%)] p-6 text-white [&>:not(.pointer-events-none)]:relative [&>:not(.pointer-events-none)]:z-10">
+    <div className="relative isolate grid min-h-svh grid-rows-[auto_1fr_auto] gap-4 overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#2a6b50,#14402f_70%)] p-4 text-white sm:p-6 [&>:not(.pointer-events-none)]:relative [&>:not(.pointer-events-none)]:z-10">
       <FloatingPetals />
       <header className="flex items-end justify-between gap-4">
         <Link to="/admin" className="btn btn-ghost btn-light rounded-full">Exit presentation</Link>
@@ -28,15 +41,15 @@ export default function Present() {
       </header>
       {error && <p role="alert">{error}</p>}
       {p ? (
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+        <div className="grid min-h-0 grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14">
           {p.image ? (
-            <img src={p.image} alt={p.name} className="aspect-[4/5] max-h-[66vh] w-auto max-w-full justify-self-center rounded-t-[999px] rounded-b-[28px] border border-white/40 object-cover shadow-[0_28px_50px_-12px_rgba(0,0,0,.5)] outline outline-1 outline-offset-4 outline-white/25" />
+            <img src={p.image} alt={p.name} className="aspect-[4/5] h-[56svh] w-auto max-w-full justify-self-center rounded-t-[999px] rounded-b-[28px] border border-white/40 object-cover shadow-[0_28px_50px_-12px_rgba(0,0,0,.5)] outline outline-1 outline-offset-4 outline-white/25 lg:h-[calc(100svh-12rem)]" />
           ) : (
-            <div className="ph aspect-[4/5] max-h-[66vh] w-[min(100%,420px)] justify-self-center rounded-t-[999px] rounded-b-[28px]">No photo yet</div>
+            <div className="ph aspect-[4/5] h-[56svh] w-auto max-w-full justify-self-center rounded-t-[999px] rounded-b-[28px] lg:h-[calc(100svh-12rem)]">No photo yet</div>
           )}
           <div>
-            <h1 data-preview className="mb-3 font-serif text-[length:clamp(2.2rem,5vw,4rem)] leading-[1.05] font-normal tracking-[-.01em]">{p.name}</h1>
-            <p className="mb-[.5em] font-serif text-[2rem] text-[#f6c9dc] italic">{formatPrice(p.price)}</p>
+            <h1 data-preview className="mb-3 font-serif text-[length:clamp(2.2rem,4.6vw,4.6rem)] leading-[1.05] font-normal tracking-[-.01em]">{p.name}</h1>
+            <p className="mb-[.5em] font-serif text-[clamp(1.8rem,2.6vw,2.6rem)] text-[#f6c9dc] italic">{formatPrice(p.price)}</p>
             <p>{[p.flowers !== null && `${p.flowers} flowers`, p.categories.join(', ')].filter(Boolean).join('. ')}</p>
             <p className="text-white/60">{(index % count) + 1} of {count}</p>
           </div>
