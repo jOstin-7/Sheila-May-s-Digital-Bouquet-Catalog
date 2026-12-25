@@ -70,6 +70,15 @@
   padding-inline: clamp(16px, 2.5vw, 40px);
 }
 
+/* Header and hero: full width, pushed to the left edge. The left margin is small and fixed, so the
+   logo and the hero text line up; the right margin stays the same as wrap-wide. */
+@utility wrap-left {
+  margin-inline: 0;
+  max-width: none;
+  padding-inline-start: 16px;
+  padding-inline-end: clamp(16px, 2.5vw, 40px);
+}
+
 @layer base {
   body {
     @apply bg-blush-light text-ink;

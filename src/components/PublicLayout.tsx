@@ -16,7 +16,7 @@ export default function PublicLayout() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-[#ecbdd3] bg-header">
-        <div className="wrap-wide flex h-[72px] items-center gap-6">
+        <div className="wrap-left flex h-[72px] items-center gap-6">
           <Link to="/" className="mr-auto flex items-center gap-3">
             <img src="/logo.png" alt="Sheila May's Blossoms Flower & Gift Shop" className="block h-[60px] w-auto" width="800" height="491" />
             <span className="hidden leading-none sm:block" aria-hidden="true">
