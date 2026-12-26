@@ -8,7 +8,7 @@ import { HttpError, intId } from './util.js'
 export const archiveRoutes = Router()
 
 // Table names and SQL come from this list only, never from the request.
-const TYPES = {
+export const TYPES = {
   arrangement: { label: 'Arrangement', table: 'Flower_Arrangement', id: 'Arrangement_ID', name: 't.Arrangement_Name',
     image: '(SELECT p.Image_source FROM Arrangement_Picture p WHERE p.Arrangement_ID = t.Arrangement_ID AND p.Archived_At IS NULL ORDER BY p.Is_Primary DESC, p.Picture_ID LIMIT 1)',
     files: 'SELECT Image_source AS src FROM Arrangement_Picture WHERE Arrangement_ID = $1' },

@@ -54,9 +54,9 @@ export function currentUser(req) {
 export async function requireStaff(req, _res, next) {
   const user = currentUser(req)
   if (!user) return next(new HttpError(401, 'Please log in.'))
-  const { rows } = await query('SELECT Role AS role FROM Users_table WHERE User_ID = $1 AND Archived_At IS NULL', [user.id])
+  const { rows } = await query('SELECT Role AS role, Email AS email FROM Users_table WHERE User_ID = $1 AND Archived_At IS NULL', [user.id])
   if (!rows[0]) return next(new HttpError(401, 'Please log in.'))
-  req.user = { id: user.id, role: rows[0].role }
+  req.user = { id: user.id, role: rows[0].role, email: rows[0].email }
   next()
 }
 

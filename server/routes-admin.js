@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { query, withTransaction } from './db.js'
 import { requireStaff } from './auth.js'
+import { activityRoutes, recordActivity } from './activity.js'
 import { archiveRoutes } from './routes-archive.js'
 import { accountRoutes } from './routes-accounts.js'
 import { CARD_COLUMNS, catalogFilters, OPTION_TABLES } from './queries.js'
@@ -9,6 +10,8 @@ import { HttpError, intId, parseProductBody } from './util.js'
 
 export const adminRoutes = Router()
 adminRoutes.use(requireStaff)
+adminRoutes.use(recordActivity)
+adminRoutes.use('/activity', activityRoutes)
 adminRoutes.use('/accounts', accountRoutes)
 adminRoutes.use('/archive', archiveRoutes)
 
