@@ -46,13 +46,13 @@ export default function Faq() {
           <p className="mx-auto my-0 text-center text-stone">Quick answers before you call or message us.</p>
         </div>
         {/* Two rows of five on wide screens; fewer across on smaller ones. On the wide layout each card sits in a fixed-height
-            slot and an open answer grows down into the space between the rows (10.1rem, just taller than the longest answer at 1100px wide),
-            so opening a question never pushes the bottom row down. */}
-        <div className="grid grid-cols-1 items-start gap-3 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-5 min-[1100px]:gap-y-[10.1rem]">
+            slot and an open answer grows down into the 105px space between the rows, so opening a question never pushes the
+            bottom row down. An answer taller than that gap floats over the top of the cards below it (the open slot is raised). */}
+        <div className="grid grid-cols-1 items-start gap-3 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-5 min-[1100px]:gap-y-[105px]">
           {faqs.map((f, i) => {
             const isOpen = open.includes(f.q)
             return (
-              <div key={f.q} className="min-[1100px]:h-[6.5rem]">
+              <div key={f.q} className={`min-[1100px]:h-[6.5rem] ${isOpen ? 'relative z-10' : ''}`}>
               <div className={`rounded-t-3xl rounded-b-xl border bg-white transition-[border-color,box-shadow] duration-300 hover:border-magenta hover:shadow-[0_12px_24px_rgba(138,22,72,.14)] ${isOpen ? 'border-magenta' : 'border-magenta/30'}`}>
                 <button type="button" onClick={() => toggle(f.q)} aria-expanded={isOpen} aria-controls={`faq-answer-${i}`} className="w-full flex cursor-pointer flex-col items-center justify-between gap-2 rounded-t-3xl rounded-b-xl px-3 py-3 text-center font-serif text-[.98rem] min-[560px]:min-h-24 leading-snug text-ink hover:text-magenta">
                   <span className="my-auto">{f.q}</span>
