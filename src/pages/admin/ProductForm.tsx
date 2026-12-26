@@ -345,12 +345,12 @@ function Editor({ initial }: { initial: AdminProduct }) {
   ]
   const open = shown.find((x) => x.key === viewing)
 
-  // A saved photo is deleted at once; a newly chosen one is just taken off the list.
+  // A saved photo is archived at once; a newly chosen one is just taken off the list.
   async function removePhoto(x: Shown) {
     const ok = await ask({
-      title: 'Remove photo?',
-      message: x.saved ? 'This photo will be deleted for good.' : 'This photo will be taken off the list. It has not been saved yet.',
-      confirmLabel: 'Remove',
+      title: x.saved ? 'Archive photo?' : 'Remove photo?',
+      message: x.saved ? 'This photo will be moved to the Archive.' : 'This photo will be taken off the list. It has not been saved yet.',
+      confirmLabel: x.saved ? 'Archive' : 'Remove',
       danger: true,
     })
     if (!ok) return
@@ -419,9 +419,9 @@ function Editor({ initial }: { initial: AdminProduct }) {
   async function remove() {
     if (!savedId) return
     const ok = await ask({
-      title: 'Delete arrangement?',
-      message: `"${form.name}" will be deleted for good, together with its photos and view counts.`,
-      confirmLabel: 'Delete',
+      title: 'Archive arrangement?',
+      message: `"${form.name}" will be hidden from the catalog and moved to the Archive.`,
+      confirmLabel: 'Archive',
       danger: true,
     })
     if (!ok) return
@@ -499,7 +499,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
             <button type="submit" className="btn btn-leaf" disabled={busy}>{busy ? 'Saving…' : 'Save arrangement'}</button>
             <button type="button" className="btn btn-ghost" onClick={() => document.getElementById('product-preview')?.scrollIntoView({ behavior: 'smooth' })}>Preview</button>
             <Link to="/admin/products" className="btn btn-ghost">Cancel</Link>
-            {savedId && <button type="button" className="btn btn-danger" onClick={remove}>Delete arrangement</button>}
+            {savedId && <button type="button" className="btn btn-danger" onClick={remove}>Archive arrangement</button>}
           </div>
         </form>
         <aside id="product-preview" aria-label="Preview" className="panel relative min-w-0 scroll-mt-4">

@@ -31,15 +31,22 @@ export default function Products() {
   const navigate = useNavigate()
   const [ask, confirmDialog] = useConfirm()
   const [name, setName] = useState('')
+  const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Picked>(none)
   const [actionError, setActionError] = useState('')
   const { data, error, reload } = useApi<Row[]>('/admin/products')
 
   // Within one column any ticked choice counts. Different columns must all match.
   const search = name.trim().toLowerCase()
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const matches = (p: Row) => {
+    const text = [p.name, ...p.categories, ...p.occasions, ...p.flowerTypes, ...p.colors].join(' ').toLowerCase()
+    return words.every((w) => text.includes(w))
+  }
   const any = (chosen: string[], has: (c: string) => boolean) => !chosen.length || chosen.some(has)
   const shown = data?.filter(
     (p) =>
+      matches(p) &&
       p.name.toLowerCase().includes(search) &&
       any(picked.categories, (c) => p.categories.includes(c)) &&
       any(picked.occasions, (c) => p.occasions.includes(c)) &&
@@ -61,18 +68,19 @@ export default function Products() {
   const toggle = (key: keyof Picked, value: string) =>
     setPicked((all) => ({ ...all, [key]: all[key].includes(value) ? all[key].filter((v) => v !== value) : [...all[key], value] }))
   const chips = columns.flatMap((c) => c.choices.filter((x) => picked[c.key].includes(x.value)).map((x) => ({ key: c.key, ...x })))
-  const filtered = search !== '' || chips.length > 0
+  const filtered = words.length > 0 || search !== '' || chips.length > 0
 
   function clearFilters() {
     setName('')
+    setQuery('')
     setPicked(none)
   }
 
   async function remove(p: Product) {
     const ok = await ask({
-      title: 'Delete arrangement?',
-      message: `"${p.name}" will be deleted for good, together with its photos and view counts.`,
-      confirmLabel: 'Delete',
+      title: 'Archive arrangement?',
+      message: `"${p.name}" will be hidden from the catalog and moved to the Archive.`,
+      confirmLabel: 'Archive',
       danger: true,
     })
     if (!ok) return
@@ -96,6 +104,14 @@ export default function Products() {
         <PanelTag green>All arrangements</PanelTag>
         {error && <p role="alert" className="text-[#b42318]">{error}</p>}
         {actionError && <p role="alert" className="text-[#b42318]">{actionError}</p>}
+        <input
+          type="search"
+          className="mb-3 max-w-[340px]"
+          placeholder="Search arrangements"
+          aria-label="Search arrangements by name, category, occasion, flower or color"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {shown && data && (
             <p className="m-0 mr-2 text-[.9rem] text-stone" aria-live="polite">
@@ -141,7 +157,7 @@ export default function Products() {
                   className="cursor-pointer select-none"
                   title="Double-click to open"
                   onDoubleClick={(e) => {
-                    // Double clicks on Edit or Delete keep their own meaning.
+                    // Double clicks on Edit or Archive keep their own meaning.
                     if (!(e.target as HTMLElement).closest('a, button')) navigate(`/admin/products/${p.id}/edit`)
                   }}
                 >
@@ -161,7 +177,7 @@ export default function Products() {
                   <td className="w-[1%] text-right">
                     <div className="flex flex-col items-stretch gap-1 text-center">
                     <Link to={`/admin/products/${p.id}/edit`} className={pillBtn}>Edit</Link>
-                    <button type="button" className={pillDanger} onClick={() => remove(p)}>Delete</button>
+                    <button type="button" className={pillDanger} onClick={() => remove(p)}>Archive</button>
                     </div>
                   </td>
                 </tr>
@@ -170,7 +186,7 @@ export default function Products() {
           </table>
         </div>
         {shown && shown.length === 0 && (
-          <p className="mb-0 text-stone">{filtered ? 'No arrangements match these filters. Try removing one.' : 'No arrangements yet. Use "Add arrangement" to add the first one.'}</p>
+          <p className="mb-0 text-stone">{filtered ? 'No arrangements match these filters. Try changing your search or removing a filter.' : 'No arrangements yet. Use "Add arrangement" to add the first one.'}</p>
         )}
       </section>
       {confirmDialog}

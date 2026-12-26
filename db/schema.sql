@@ -110,3 +110,20 @@ CREATE INDEX IF NOT EXISTS idx_ac_color       ON Arrangement_Color (Color_ID);
 CREATE INDEX IF NOT EXISTS idx_pc_category    ON Product_Category (Category_ID);
 CREATE INDEX IF NOT EXISTS idx_arr_stems      ON Flower_Arrangement (Stem_Count);
 CREATE INDEX IF NOT EXISTS idx_arr_price      ON Flower_Arrangement (Price_Num);
+
+-- ---------- Archive ----------
+-- "Deleting" in the staff pages sets Archived_At. Only the owner can restore or delete for good.
+ALTER TABLE Users_table         ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Flower_Arrangement  ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Arrangement_Picture ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Flower_Picture      ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Stem_Count          ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Occasion            ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Flower_type         ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Color               ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Category            ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+
+-- An archived photo can never be the main photo.
+ALTER TABLE Arrangement_Picture DROP CONSTRAINT IF EXISTS chk_pic_archived_not_primary;
+ALTER TABLE Arrangement_Picture ADD CONSTRAINT chk_pic_archived_not_primary
+  CHECK (NOT (Is_Primary AND Archived_At IS NOT NULL));

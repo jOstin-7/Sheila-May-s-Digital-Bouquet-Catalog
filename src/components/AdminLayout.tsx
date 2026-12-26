@@ -8,6 +8,7 @@ const items = [
   ['/admin/analytics', 'Analytics'],
   ['/admin/products', 'Arrangements'],
   ['/admin/options', 'Filter options'],
+  ['/admin/archive', 'Archive'],
 ]
 const present = ['/admin/present', 'Presentation mode']
 

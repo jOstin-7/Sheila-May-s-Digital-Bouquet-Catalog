@@ -47,7 +47,7 @@ export default function StemCounts({ groups }: { groups: FlowerCountGroup[] }) {
     if (ok && (await run(() => api.put(`/admin/stem-counts/${edited.id}`, body(edited))))) setEdited(null)
   }
   async function remove(g: FlowerCountGroup) {
-    const ok = await ask({ title: 'Remove this flower count?', message: `"${g.name}" will be removed from the filters. Arrangements are not changed.`, confirmLabel: 'Remove', danger: true })
+    const ok = await ask({ title: 'Archive this flower count?', message: `"${g.name}" will be moved to the Archive. Arrangements are not changed.`, confirmLabel: 'Archive', danger: true })
     if (ok) run(() => api.del(`/admin/stem-counts/${g.id}`))
   }
 
@@ -65,7 +65,7 @@ export default function StemCounts({ groups }: { groups: FlowerCountGroup[] }) {
                   {g.name} <strong className="whitespace-nowrap text-leaf">{range(g)}</strong>
                 </span>
                 <button type="button" className={iconBtn} aria-label={`Edit ${g.name}`} title="Edit" onClick={() => setEdited({ id: g.id, name: g.name, min: String(g.min), max: g.max == null ? '' : String(g.max) })}>✎</button>
-                <button type="button" className={removeBtn} aria-label={`Remove ${g.name}`} title="Remove" onClick={() => remove(g)}>×</button>
+                <button type="button" className={removeBtn} aria-label={`Archive ${g.name}`} title="Archive" onClick={() => remove(g)}>×</button>
               </>
             )}
           </li>

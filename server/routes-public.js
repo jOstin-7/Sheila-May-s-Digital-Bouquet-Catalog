@@ -47,25 +47,27 @@ publicRoutes.get('/products/:id', async (req, res) => {
             a.Stem_Count AS flowers,
        COALESCE((SELECT json_agg(json_build_object('id', p.Picture_ID, 'src', p.Image_source, 'isPrimary', p.Is_Primary)
                  ORDER BY p.Is_Primary DESC, p.Picture_ID)
-                 FROM Arrangement_Picture p WHERE p.Arrangement_ID = a.Arrangement_ID), '[]') AS pictures,
+                 FROM Arrangement_Picture p WHERE p.Arrangement_ID = a.Arrangement_ID AND p.Archived_At IS NULL), '[]') AS pictures,
        ARRAY(SELECT c.Category_Name FROM Product_Category x JOIN Category c ON c.Category_ID = x.Category_ID
-             WHERE x.Arrangement_ID = a.Arrangement_ID ORDER BY c.Category_ID) AS categories,
+             WHERE x.Arrangement_ID = a.Arrangement_ID AND c.Archived_At IS NULL ORDER BY c.Category_ID) AS categories,
        ARRAY(SELECT o.Occasion_Name FROM Product_Occasion x JOIN Occasion o ON o.Occasion_ID = x.Occasion_ID
-             WHERE x.Arrangement_ID = a.Arrangement_ID ORDER BY o.Occasion_ID) AS occasions,
+             WHERE x.Arrangement_ID = a.Arrangement_ID AND o.Archived_At IS NULL ORDER BY o.Occasion_ID) AS occasions,
        ARRAY(SELECT f.Flower_Name FROM Arrangement_flowers x JOIN Flower_type f ON f.Flower_ID = x.Flower_ID
-             WHERE x.Arrangement_ID = a.Arrangement_ID ORDER BY f.Flower_ID) AS "flowerTypes",
+             WHERE x.Arrangement_ID = a.Arrangement_ID AND f.Archived_At IS NULL ORDER BY f.Flower_ID) AS "flowerTypes",
        ARRAY(SELECT k.Color_Name FROM Arrangement_Color x JOIN Color k ON k.Color_ID = x.Color_ID
-             WHERE x.Arrangement_ID = a.Arrangement_ID ORDER BY k.Color_ID) AS colors
-     FROM Flower_Arrangement a WHERE a.Arrangement_ID = $1`,
+             WHERE x.Arrangement_ID = a.Arrangement_ID AND k.Archived_At IS NULL ORDER BY k.Color_ID) AS colors
+     FROM Flower_Arrangement a WHERE a.Arrangement_ID = $1 AND a.Archived_At IS NULL`,
     [id],
   )
   if (!rows[0]) throw new HttpError(404, 'Arrangement not found.')
   // "You may also like": most shared categories and occasions first, then the newest.
   const related = await query(
-    `SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a WHERE a.Arrangement_ID <> $1
+    `SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a WHERE a.Arrangement_ID <> $1 AND a.Archived_At IS NULL
      ORDER BY (SELECT count(*) FROM Product_Category x WHERE x.Arrangement_ID = a.Arrangement_ID
+                 AND x.Category_ID IN (SELECT Category_ID FROM Category WHERE Archived_At IS NULL)
                  AND x.Category_ID IN (SELECT Category_ID FROM Product_Category WHERE Arrangement_ID = $1))
             + (SELECT count(*) FROM Product_Occasion x WHERE x.Arrangement_ID = a.Arrangement_ID
+                 AND x.Occasion_ID IN (SELECT Occasion_ID FROM Occasion WHERE Archived_At IS NULL)
                  AND x.Occasion_ID IN (SELECT Occasion_ID FROM Product_Occasion WHERE Arrangement_ID = $1)) DESC,
               a.Arrangement_ID DESC
      LIMIT 4`,
@@ -86,7 +88,7 @@ publicRoutes.post(
     const id = intId(req.body?.arrangementId, 'arrangement')
     if (COUNT_STAFF || !currentUser(req)) {
       const { rowCount } = await query(
-        `INSERT INTO Analytics (Arrangement_ID, Event_type) SELECT Arrangement_ID, $2 FROM Flower_Arrangement WHERE Arrangement_ID = $1`,
+        `INSERT INTO Analytics (Arrangement_ID, Event_type) SELECT Arrangement_ID, $2 FROM Flower_Arrangement WHERE Arrangement_ID = $1 AND Archived_At IS NULL`,
         [id, type],
       )
       if (!rowCount) throw new HttpError(404, 'Arrangement not found.')

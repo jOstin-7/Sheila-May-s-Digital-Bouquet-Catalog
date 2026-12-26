@@ -62,9 +62,9 @@ export default function Accounts() {
 
   async function remove(a: Account) {
     const ok = await ask({
-      title: 'Delete this account?',
-      message: `${a.email} will be deleted for good and will no longer be able to log in.`,
-      confirmLabel: 'Delete account',
+      title: 'Archive this account?',
+      message: `${a.email} will be moved to the Archive and will no longer be able to log in.`,
+      confirmLabel: 'Archive account',
       danger: true,
     })
     if (!ok) return
@@ -72,7 +72,7 @@ export default function Accounts() {
     setNotice('')
     try {
       await api.del(`/admin/accounts/${a.id}`)
-      setNotice('Account deleted.')
+      setNotice('Account archived.')
       reload()
     } catch (err) {
       setListError(errorMessage(err))
@@ -139,7 +139,7 @@ export default function Accounts() {
                   <td><RoleBadge role={a.role} /></td>
                   <td className="text-right whitespace-nowrap">
                     <button type="button" className={`${pillBtn} mr-2`} onClick={() => open({ id: a.id, email: a.email, role: a.role, password: '', confirm: '', isYou: a.isYou })}>Edit</button>
-                    {!a.isYou && <button type="button" className={pillDanger} onClick={() => remove(a)}>Delete</button>}
+                    {!a.isYou && <button type="button" className={pillDanger} onClick={() => remove(a)}>Archive</button>}
                   </td>
                 </tr>
               ))}

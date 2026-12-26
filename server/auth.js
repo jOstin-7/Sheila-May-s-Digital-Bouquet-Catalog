@@ -54,7 +54,7 @@ export function currentUser(req) {
 export async function requireStaff(req, _res, next) {
   const user = currentUser(req)
   if (!user) return next(new HttpError(401, 'Please log in.'))
-  const { rows } = await query('SELECT Role AS role FROM Users_table WHERE User_ID = $1', [user.id])
+  const { rows } = await query('SELECT Role AS role FROM Users_table WHERE User_ID = $1 AND Archived_At IS NULL', [user.id])
   if (!rows[0]) return next(new HttpError(401, 'Please log in.'))
   req.user = { id: user.id, role: rows[0].role }
   next()
@@ -62,6 +62,6 @@ export async function requireStaff(req, _res, next) {
 
 /** The owner only. Use after requireStaff. */
 export function requireOwner(req, _res, next) {
-  if (req.user?.role !== 'owner') return next(new HttpError(403, 'Only the owner can manage accounts.'))
+  if (req.user?.role !== 'owner') return next(new HttpError(403, 'Only the owner can do that.'))
   next()
 }

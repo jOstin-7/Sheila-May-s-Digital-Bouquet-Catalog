@@ -18,6 +18,7 @@ import Products from './pages/admin/Products.tsx'
 import ProductForm from './pages/admin/ProductForm.tsx'
 import Options from './pages/admin/Options.tsx'
 import Present from './pages/admin/Present.tsx'
+import Archive from './pages/admin/Archive.tsx'
 import Accounts from './pages/admin/Accounts.tsx'
 import OwnerOnly from './components/OwnerOnly.tsx'
 
@@ -45,6 +46,7 @@ export default function App() {
         <Route path="products/new" element={<ProductForm editing={false} />} />
         <Route path="products/:id/edit" element={<ProductForm editing />} />
         <Route path="options" element={<Options />} />
+        <Route path="archive" element={<Archive />} />
         <Route path="accounts" element={<OwnerOnly><Accounts /></OwnerOnly>} />
       </Route>
     </Routes>

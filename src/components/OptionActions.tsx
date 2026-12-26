@@ -30,8 +30,8 @@ export function useOptionActions(kind: string, singular: string) {
     if (ok && (await run(() => api.put(`/admin/options/${kind}/${editing.id}`, { name: editing.name })))) setEditing(null)
   }
   async function remove(o: Option) {
-    const note = o.uses ? ` It will also be removed from ${o.uses} ${o.uses === 1 ? 'arrangement' : 'arrangements'}.` : ''
-    const ok = await ask({ title: `Remove this ${singular}?`, message: `"${o.name}" will be removed.${note}`, confirmLabel: 'Remove', danger: true })
+    const note = o.uses ? ` It will be hidden on ${o.uses} ${o.uses === 1 ? 'arrangement' : 'arrangements'}.` : ''
+    const ok = await ask({ title: `Archive this ${singular}?`, message: `"${o.name}" will be moved to the Archive.${note}`, confirmLabel: 'Archive', danger: true })
     if (ok) run(() => api.del(`/admin/options/${kind}/${o.id}`))
   }
   return { ask, confirmDialog, editing, setEditing, error, setError, run, rename, remove, reload }

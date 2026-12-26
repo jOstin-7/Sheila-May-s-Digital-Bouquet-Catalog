@@ -81,7 +81,7 @@ export default function FlowerTypes({ flowers }: { flowers: Option[] }) {
   }
 
   async function removePhoto(p: FlowerPicture, flower: string) {
-    const ok = await ask({ title: 'Remove photo?', message: `This photo of ${flower} will be deleted for good.`, confirmLabel: 'Remove', danger: true })
+    const ok = await ask({ title: 'Archive photo?', message: `This photo of ${flower} will be moved to the Archive.`, confirmLabel: 'Archive', danger: true })
     if (ok) change(() => api.del(`/admin/flower-pictures/${p.id}`))
   }
 
@@ -131,7 +131,7 @@ export default function FlowerTypes({ flowers }: { flowers: Option[] }) {
                   {own?.map((p) => (
                     <div key={p.id} className="relative aspect-square min-w-0">
                       <img src={p.src} alt={f.name} className="size-full rounded-lg object-cover" />
-                      <button type="button" disabled={busy} aria-label={`Remove photo of ${f.name}`} title="Remove photo" className={`${removeBtn} absolute top-1 right-1`} onClick={() => removePhoto(p, f.name)}>×</button>
+                      <button type="button" disabled={busy} aria-label={`Archive photo of ${f.name}`} title="Archive photo" className={`${removeBtn} absolute top-1 right-1`} onClick={() => removePhoto(p, f.name)}>×</button>
                     </div>
                   ))}
                 </div>

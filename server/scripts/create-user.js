@@ -12,7 +12,7 @@ try {
   if (!['owner', 'florist'].includes(role)) throw new Error('The role must be owner or florist.')
   await pool.query(
     `INSERT INTO Users_table (Email, Password_Hash, Role) VALUES ($1, $2, $3)
-     ON CONFLICT (Email) DO UPDATE SET Password_Hash = EXCLUDED.Password_Hash, Role = EXCLUDED.Role`,
+     ON CONFLICT (Email) DO UPDATE SET Password_Hash = EXCLUDED.Password_Hash, Role = EXCLUDED.Role, Archived_At = NULL`,
     [email, await hashPassword(password), role],
   )
   console.log(`Saved ${role} account for ${email}`)

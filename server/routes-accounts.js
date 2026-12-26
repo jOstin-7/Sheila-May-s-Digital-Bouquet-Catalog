@@ -23,14 +23,14 @@ function parseAccount(body, { passwordRequired }) {
 }
 
 const taken = (err) => {
-  if (err.code === '23505') throw new HttpError(409, 'An account with that email already exists.')
+  if (err.code === '23505') throw new HttpError(409, 'An account with that email already exists. It may be in the Archive.')
   throw err
 }
 
 accountRoutes.get('/', async (req, res) => {
   const { rows } = await query(
     `SELECT User_ID AS id, Email AS email, Role AS role, (User_ID = $1) AS "isYou"
-     FROM Users_table ORDER BY (Role = 'owner') DESC, Email`,
+     FROM Users_table WHERE Archived_At IS NULL ORDER BY (Role = 'owner') DESC, Email`,
     [req.user.id],
   )
   res.json(rows)
@@ -53,7 +53,7 @@ accountRoutes.put('/:id', async (req, res) => {
   if (id === req.user.id && a.role !== req.user.role) throw new HttpError(400, 'You cannot change your own role.')
   const hash = a.password ? await hashPassword(a.password) : null
   const { rowCount } = await query(
-    `UPDATE Users_table SET Email = $2, Role = $3, Password_Hash = COALESCE($4, Password_Hash) WHERE User_ID = $1`,
+    `UPDATE Users_table SET Email = $2, Role = $3, Password_Hash = COALESCE($4, Password_Hash) WHERE User_ID = $1 AND Archived_At IS NULL`,
     [id, a.email, a.role, hash],
   ).catch(taken)
   if (!rowCount) throw new HttpError(404, 'Account not found.')
@@ -62,8 +62,8 @@ accountRoutes.put('/:id', async (req, res) => {
 
 accountRoutes.delete('/:id', async (req, res) => {
   const id = intId(req.params.id)
-  if (id === req.user.id) throw new HttpError(400, 'You cannot delete your own account.')
-  const { rowCount } = await query('DELETE FROM Users_table WHERE User_ID = $1', [id])
+  if (id === req.user.id) throw new HttpError(400, 'You cannot archive your own account.')
+  const { rowCount } = await query('UPDATE Users_table SET Archived_At = now() WHERE User_ID = $1 AND Archived_At IS NULL', [id])
   if (!rowCount) throw new HttpError(404, 'Account not found.')
   res.status(204).end()
 })
