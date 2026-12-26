@@ -21,7 +21,7 @@ authRoutes.post(
     const email = String(req.body?.email ?? '').trim().toLowerCase()
     const password = String(req.body?.password ?? '')
     const { rows } = await query(
-      'SELECT User_ID AS id, Email AS email, Password_Hash AS hash, Role AS role FROM Users_table WHERE Email = $1',
+      'SELECT User_ID AS id, Email AS email, Password_Hash AS hash, Role AS role FROM Users_table WHERE Email = $1 AND Archived_At IS NULL',
       [email],
     )
     const user = rows[0]
@@ -40,7 +40,7 @@ authRoutes.post('/logout', (_req, res) => {
 authRoutes.get('/me', async (req, res) => {
   const session = currentUser(req)
   if (!session) throw new HttpError(401, 'Not logged in.')
-  const { rows } = await query('SELECT User_ID AS id, Email AS email, Role AS role FROM Users_table WHERE User_ID = $1', [session.id])
+  const { rows } = await query('SELECT User_ID AS id, Email AS email, Role AS role FROM Users_table WHERE User_ID = $1 AND Archived_At IS NULL', [session.id])
   if (!rows[0]) {
     endSession(res)
     throw new HttpError(401, 'Not logged in.')

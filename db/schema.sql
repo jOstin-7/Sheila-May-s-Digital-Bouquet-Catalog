@@ -44,6 +44,12 @@ CREATE TABLE IF NOT EXISTS Flower_type (
   Flower_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   Flower_Name VARCHAR(60) NOT NULL UNIQUE
 );
+-- Photos of each flower type, shown in "Choose your kind of flower" on the home page.
+CREATE TABLE IF NOT EXISTS Flower_Picture (
+  Picture_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  Flower_ID    INTEGER      NOT NULL REFERENCES Flower_type(Flower_ID) ON DELETE CASCADE,
+  Image_source VARCHAR(500) NOT NULL
+);
 CREATE TABLE IF NOT EXISTS Color (
   Color_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   Color_Name VARCHAR(40) NOT NULL UNIQUE
@@ -53,12 +59,12 @@ CREATE TABLE IF NOT EXISTS Category (
   Category_Name VARCHAR(60) NOT NULL UNIQUE
 );
 
--- "Number of flowers" filter groups (By threes, By sixes, ...). Max_Stems NULL means "and up".
-CREATE TABLE IF NOT EXISTS Flower_Count_Group (
-  Group_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  Group_Name VARCHAR(60) NOT NULL UNIQUE,
-  Min_Stems  INTEGER NOT NULL CHECK (Min_Stems > 0),
-  Max_Stems  INTEGER CHECK (Max_Stems IS NULL OR Max_Stems >= Min_Stems)
+-- "Number of flowers" filter groups, edited under Filter options. Max_Stems NULL means "and up".
+CREATE TABLE IF NOT EXISTS Stem_Count (
+  Stem_Count_ID   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  Stem_Count_Name VARCHAR(60) NOT NULL UNIQUE,
+  Min_Stems       INTEGER NOT NULL CHECK (Min_Stems > 0),
+  Max_Stems       INTEGER CHECK (Max_Stems IS NULL OR Max_Stems >= Min_Stems)
 );
 
 -- Shop details shown on the Contact and About pages and in the footer. Always exactly one row.
@@ -104,3 +110,20 @@ CREATE INDEX IF NOT EXISTS idx_ac_color       ON Arrangement_Color (Color_ID);
 CREATE INDEX IF NOT EXISTS idx_pc_category    ON Product_Category (Category_ID);
 CREATE INDEX IF NOT EXISTS idx_arr_stems      ON Flower_Arrangement (Stem_Count);
 CREATE INDEX IF NOT EXISTS idx_arr_price      ON Flower_Arrangement (Price_Num);
+
+-- ---------- Archive ----------
+-- "Deleting" in the staff pages sets Archived_At. Only the owner can restore or delete for good.
+ALTER TABLE Users_table         ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Flower_Arrangement  ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Arrangement_Picture ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Flower_Picture      ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Stem_Count          ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Occasion            ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Flower_type         ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Color               ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+ALTER TABLE Category            ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
+
+-- An archived photo can never be the main photo.
+ALTER TABLE Arrangement_Picture DROP CONSTRAINT IF EXISTS chk_pic_archived_not_primary;
+ALTER TABLE Arrangement_Picture ADD CONSTRAINT chk_pic_archived_not_primary
+  CHECK (NOT (Is_Primary AND Archived_At IS NOT NULL));

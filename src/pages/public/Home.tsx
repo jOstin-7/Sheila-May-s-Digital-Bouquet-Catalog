@@ -1,17 +1,59 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Faq from '../../components/Faq.tsx'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
+import HeroSlideshow from '../../components/HeroSlideshow.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
-import { useApi, type Product } from '../../lib/api.ts'
-import { linkUrl } from '../../lib/format.ts'
+import { useApi, type Option, type Product } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 // Shared by every card in the flower picker, including "Browse all", so they match:
 // a tall arched card with a thin outer line, and a photo slot above the name.
 const flowerCard =
   'flex h-full flex-col items-center gap-3 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
-const flowerSlot = 'grid aspect-[4/5] w-full place-items-center rounded-t-[999px] rounded-b-2xl'
+const flowerShape = 'aspect-[4/5] w-full rounded-t-[999px] rounded-b-2xl'
+const flowerSlot = `grid place-items-center ${flowerShape}`
 const flowerName = 'flex min-h-[2.6rem] items-center'
+
+const FLOWERS_SHOWN = 9
+
+/**
+ * Turns a flower_picture value into an address the browser can load. Web links are kept as they are.
+ * A bare file name is looked up in the uploads folder, and a path inside public/ is served from the site root.
+ */
+function photoUrl(source: string) {
+  const s = source.trim().replace(/\\/g, '/')
+  if (!s) return null
+  if (/^(https?:|data:image\/)/i.test(s)) return s
+  const inside = s.match(/(?:^|\/)(uploads\/.+)$/)?.[1] ?? s.match(/(?:^|\/)public\/(.+)$/)?.[1]
+  if (inside) return `/${inside}`
+  if (s.startsWith('/')) return s
+  return s.includes('/') ? `/${s.replace(/^\.\//, '')}` : `/uploads/${s}`
+}
+
+/** Picks up to 9 flowers at random from those an arrangement uses, each with one of its photos at random. */
+function pickFlowers(list: Option[]) {
+  const pool = list.filter((f) => f.uses > 0)
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, FLOWERS_SHOWN).map((f) => ({
+    id: f.id,
+    name: f.name,
+    image: f.images?.length ? photoUrl(f.images[Math.floor(Math.random() * f.images.length)] ?? '') : null,
+  }))
+}
+
+/** The flower's photo, or the "Photo" placeholder when there is none (or it fails to load). */
+function FlowerPhoto({ src }: { src: string | null }) {
+  const [broken, setBroken] = useState(false)
+  if (!src || broken) {
+    return <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
+  }
+  return <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className={`block object-cover ${flowerShape}`} />
+}
 
 // Icons for the pickup and delivery band. The text is built inside Home, from the shop details.
 const iconProps = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -22,16 +64,16 @@ const facebookIcon = (
 )
 
 // Five cards across on wide screens, fewer as the screen narrows (same steps as the catalog).
-const cardGrid = 'grid grid-cols-1 gap-8 min-[480px]:grid-cols-2 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
+const cardGrid = 'grid grid-cols-2 gap-3 sm:gap-8 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
 
 // Stands in for an arrangement that has not been added yet. Same shape as a product card.
 function PlaceholderCard() {
   return (
-    <div className="block rounded-xl border border-dashed border-line bg-white p-3">
+    <div className="block min-w-0 rounded-xl border border-dashed border-line bg-white p-2 sm:p-3">
       <div className="ph">Photo</div>
-      <h3 className="mt-2.5 mb-0.5">Premium arrangement</h3>
-      <p className="m-0 font-bold text-magenta">₱ to be set</p>
-      <p className="mb-1.5 text-[.9rem] text-stone">Flower count to be set</p>
+      <h3 className="mt-2 mb-0.5 line-clamp-2 text-[.9rem] leading-snug sm:mt-2.5 sm:text-[1.05rem]">Premium arrangement</h3>
+      <p className="m-0 text-[.9rem] font-bold text-magenta sm:text-base">₱ to be set</p>
+      <p className="mb-1.5 text-[.8rem] text-stone sm:text-[.9rem]">Flower count to be set</p>
       <span className="inline-block rounded-xs bg-leaf-tint px-2 py-0.5 text-[.8rem] text-leaf">Coming soon</span>
     </div>
   )
@@ -53,39 +95,30 @@ export default function Home() {
     },
     { title: 'Delivery', note: 'Delivery areas, fees and cut-off times to be confirmed.', icon: deliveryIcon },
   ]
-  // Social media pages for the bottom band. The Facebook page comes from the shop details (staff edit it under Shop info).
-  const socials = shop.messenger ? [{ name: 'Facebook page', href: linkUrl(shop.messenger), icon: facebookIcon }] : []
-  // Only flowers that at least one arrangement actually uses.
-  const flowers = options.flowerTypes.filter((f) => f.uses > 0)
+  // Social media pages for the bottom band.
+  const socials = [{ name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon }]
+  // Up to 9 flowers that an arrangement uses, in a new random order on every visit, so every
+  // flower gets its turn. With the "Browse all" card that makes 10 cards.
+  const flowers = useMemo(() => pickFlowers(options.flowerTypes), [options.flowerTypes])
   return (
     <>
       <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">
+        <HeroSlideshow />
         <FloatingPetals />
-        <div className="wrap-wide relative z-10 grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-14">
-          <div>
-            <p className="mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Flower &amp; gift shop · Los Baños</p>
-            <h1 className="mb-[.45em] font-serif text-[length:clamp(2.4rem,5.6vw,4.4rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
+        <div className="wrap-left relative z-10 w-full">
+          <div className="lg:max-w-[50%]">
+            <p className="mb-[1.3em] text-[length:clamp(.75rem,.75vw,.94rem)] font-bold tracking-[.14em] text-leaf uppercase">Flower &amp; gift shop · Los Baños</p>
+            <h1 className="mb-[.45em] font-serif text-[length:clamp(2.1rem,4.65vw,5.25rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
               Flowers made fresh for <em className="whitespace-nowrap text-magenta italic">every occasion</em>
             </h1>
-            <p className="mb-[1.8em] max-w-[46ch] text-[1.15rem] text-stone">
+            <p className="mb-[1.8em] max-w-[46ch] text-[length:clamp(1.05rem,1.2vw,1.45rem)] text-stone">
               Ready-made bouquets and gift arrangements, put together by hand and waiting for you
               to pick one out. Call or message us to order.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/catalog" className="btn btn-leaf rounded-full px-[1.7em] py-[.8em]">Browse the catalog</Link>
-              <Link to="/contact" className="btn btn-ghost btn-leaf rounded-full px-[1.7em] py-[.8em]">How to order</Link>
+            <div className="flex flex-wrap gap-3 lg:gap-4">
+              <Link to="/catalog" className="btn btn-leaf rounded-full px-[1.7em] py-[.8em] text-[length:clamp(.95rem,.9vw,1.1rem)]">Browse the catalog</Link>
+              <Link to="/contact" className="btn btn-ghost btn-leaf rounded-full px-[1.7em] py-[.8em] text-[length:clamp(.95rem,.9vw,1.1rem)]">How to order</Link>
             </div>
-          </div>
-          <div
-            className="relative w-[min(80%,320px)] justify-self-center before:absolute before:inset-[14px_-12px_-14px_12px] before:rounded-[999px_999px_28px_28px] before:border-2 before:border-leaf lg:w-[min(100%,400px)] lg:before:inset-[18px_-18px_-18px_18px]"
-            aria-hidden="true"
-          >
-            <div className="relative grid aspect-[4/5] place-items-center rounded-[999px_999px_28px_28px] bg-[linear-gradient(165deg,#F6C9DC,#E4F1EA)] text-[.95rem] text-stone shadow-[0_28px_50px_-12px_rgba(138,22,72,.35),0_10px_20px_rgba(35,32,31,.12)]">
-              Bouquet photo
-            </div>
-            <span className="absolute -left-3 bottom-9 grid size-[84px] place-items-center rounded-full bg-leaf text-center text-[.78rem] leading-[1.15] font-bold tracking-[.06em] text-white uppercase shadow-[0_6px_16px_rgba(31,95,70,.25)] lg:-left-[22px] lg:size-24">
-              Fresh<br />every<br />morning
-            </span>
           </div>
         </div>
       </section>
@@ -171,8 +204,7 @@ export default function Home() {
             {flowers.map((f) => (
               <li key={f.id}>
                 <Link to={`/catalog?flower=${f.id}`} className={flowerCard}>
-                  {/* TODO: replace this placeholder with a photo of the flower */}
-                  <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
+                  <FlowerPhoto src={f.image} />
                   <span className={flowerName}>{f.name}</span>
                 </Link>
               </li>
@@ -187,16 +219,22 @@ export default function Home() {
           </ul>
         </div>
       </section>
-      {socials.length > 0 && (
-        <section className="relative overflow-hidden bg-blush py-9 text-center" aria-labelledby="social-title">
+      <Faq />
+      {/* -mb-10 cancels the footer's top margin on this page only, so the band meets the footer */}
+      <section className="relative isolate -mb-10 overflow-hidden bg-blush py-12 text-center" aria-labelledby="social-title">
+        {/* The same drifting petals as the hero */}
+        <FloatingPetals />
           {/* Soft pink leaves in the corners, to tie in with the other bands */}
           <Leaf className="-left-4 -top-1 size-16 rotate-[20deg] text-magenta/15" />
           <Leaf className="-left-1 -bottom-2 size-10 -rotate-[35deg] text-magenta/10" />
           <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
           <Leaf className="-right-1 -bottom-2 size-10 rotate-[150deg] text-magenta/10" />
-          <div className="wrap-wide relative flex flex-col items-center gap-3">
-            <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.1] font-normal text-ink">Find us on social media</h2>
-            <p className="m-0 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
+          <div className="wrap-wide relative z-10 flex flex-col items-center gap-3">
+            <img src="/logo.png" alt="" className="block h-auto w-[min(70%,260px)]" width="800" height="491" loading="lazy" />
+            <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.15] font-normal text-ink">Sheila May's Blossoms Flower &amp; Gift Shop</h2>
+            {/* TODO: confirm the founding year with the shop */}
+            <p className="m-0 max-w-[60ch] text-balance font-serif text-[1.15rem] text-magenta italic">Bringing joy through beautiful handcrafted flowers since 1996.</p>
+            <p className="m-0 mt-2 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
             {/* TODO: add more pages here (Instagram, TikTok, and so on) as the shop sets them up */}
             <ul className="flex flex-wrap justify-center gap-3">
               {socials.map((l) => (
@@ -211,7 +249,6 @@ export default function Home() {
             </ul>
           </div>
         </section>
-      )}
     </>
   )
 }

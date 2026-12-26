@@ -32,7 +32,13 @@ export type AdminProduct = {
   colorIds: number[]
   pictures: Picture[]
 }
-export type Option = { id: number; name: string; uses: number }
+export type Option = {
+  id: number
+  name: string
+  uses: number
+  /** Photo addresses, only on flower types. Empty when no photo has been uploaded. */
+  images?: string[]
+}
 export type FlowerCountGroup = { id: number; name: string; min: number; max: number | null }
 export type Options = {
   categories: Option[]
@@ -44,6 +50,7 @@ export type Options = {
 }
 export type Shop = { description: string; phone: string; messenger: string; address: string; hours: string }
 export type StaffUser = { id: number; email: string; role: 'owner' | 'florist' }
+export type Account = StaffUser & { isYou: boolean }
 export type Dashboard = {
   arrangements: number
   viewsThisWeek: number
@@ -53,6 +60,7 @@ export type Dashboard = {
 export type CountRow = { id: number; name: string; count: number }
 export type AnalyticsData = {
   views: CountRow[]
+  cardClicks: CountRow[]
   contactClicks: CountRow[]
   byMonth: { label: string; views: number }[]
   needsPromotion: CountRow[]
@@ -125,12 +133,27 @@ export function useApi<T>(path: string | null) {
   return { ...state, reload: () => setVersion((v) => v + 1) }
 }
 
-/** Counts a page view or click. Fire and forget: a failure here must never get in the visitor's way. */
+// When each event was last sent, so a double-click is counted once.
+const recentEvents = new Map<string, number>()
+
+/**
+ * Counts a page view or click. Fire and forget: a failure here must never get in the visitor's way.
+ * While developing, a request the server refuses is reported in the browser console instead of vanishing.
+ */
 export function trackEvent(arrangementId: number, type: 'view' | 'card_click' | 'contact_click') {
+  const key = `${type}:${arrangementId}`
+  const now = Date.now()
+  if (now - (recentEvents.get(key) ?? 0) < 1500) return
+  recentEvents.set(key, now)
   fetch('/api/analytics', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ arrangementId, type }),
     keepalive: true,
-  }).catch(() => {})
+  })
+    .then((res) => {
+      if (!res.ok && import.meta.env.DEV) console.warn(`Analytics: "${type}" for arrangement ${arrangementId} was not saved (HTTP ${res.status}).`)
+    })
+    .catch(() => {})
 }
