@@ -1,3 +1,4 @@
+import { postPhotos } from '../lib/photos.ts'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, errorMessage, type Option } from '../lib/api.ts'
 import FlowerIcon from './FlowerIcon.tsx'
@@ -9,9 +10,7 @@ type FlowerPicture = { id: number; flowerId: number; src: string }
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
 
 function uploadPhotos(flowerId: number, files: File[]) {
-  const data = new FormData()
-  files.forEach((f) => data.append('photos', f))
-  return api.post(`/admin/flower-types/${flowerId}/pictures`, data)
+  return postPhotos(`/admin/flower-types/${flowerId}/pictures`, files)
 }
 
 /** Flower types and their photos in one place: a new flower is added with its pictures in one step. */
