@@ -4,9 +4,8 @@ import { requireStaff } from './auth.js'
 import { archiveRoutes } from './routes-archive.js'
 import { accountRoutes } from './routes-accounts.js'
 import { CARD_COLUMNS, catalogFilters, OPTION_TABLES } from './queries.js'
-import { looksLikeImage, upload } from './uploads.js'
+import { looksLikeImage, removeUploadedFile, savePhoto, upload } from './uploads.js'
 import { HttpError, intId, parseProductBody } from './util.js'
-import fs from 'node:fs'
 
 export const adminRoutes = Router()
 adminRoutes.use(requireStaff)
@@ -110,20 +109,22 @@ const PICTURE_COLUMNS = 'Picture_ID AS id, Image_source AS src, Is_Primary AS "i
 
 adminRoutes.post('/products/:id/pictures', upload.array('photos', 10), async (req, res) => {
   const files = req.files ?? []
-  const discard = () => files.forEach((f) => fs.rm(f.path, { force: true }, () => {}))
+  const saved = []
+  const discard = () => Promise.all([...saved, ...files.map((f) => f.filename && `/uploads/${f.filename}`)].map(removeUploadedFile))
   try {
     const id = intId(req.params.id)
     if (!files.length) throw new HttpError(400, 'Choose at least one photo.')
     if (!files.every(looksLikeImage)) throw new HttpError(400, 'One of the files is not a real image.')
+    for (const f of files) saved.push(await savePhoto(f))
     const pictures = await withTransaction(async (client) => {
       const exists = await client.query('SELECT 1 FROM Flower_Arrangement WHERE Arrangement_ID = $1 AND Archived_At IS NULL FOR UPDATE', [id])
       if (!exists.rowCount) throw new HttpError(404, 'Arrangement not found.')
       const has = await client.query('SELECT 1 FROM Arrangement_Picture WHERE Arrangement_ID = $1 AND Is_Primary', [id])
       let needsPrimary = !has.rowCount
-      for (const f of files) {
+      for (const src of saved) {
         await client.query('INSERT INTO Arrangement_Picture (Arrangement_ID, Image_source, Is_Primary) VALUES ($1, $2, $3)', [
           id,
-          `/uploads/${f.filename}`,
+          src,
           needsPrimary,
         ])
         needsPrimary = false
@@ -132,7 +133,7 @@ adminRoutes.post('/products/:id/pictures', upload.array('photos', 10), async (re
     })
     res.status(201).json(pictures)
   } catch (err) {
-    discard()
+    await discard()
     throw err
   }
 })
@@ -178,21 +179,23 @@ adminRoutes.get('/flower-pictures', async (_req, res) => {
 
 adminRoutes.post('/flower-types/:id/pictures', upload.array('photos', 10), async (req, res) => {
   const files = req.files ?? []
-  const discard = () => files.forEach((f) => fs.rm(f.path, { force: true }, () => {}))
+  const saved = []
+  const discard = () => Promise.all([...saved, ...files.map((f) => f.filename && `/uploads/${f.filename}`)].map(removeUploadedFile))
   try {
     const id = intId(req.params.id)
     if (!files.length) throw new HttpError(400, 'Choose at least one photo.')
     if (!files.every(looksLikeImage)) throw new HttpError(400, 'One of the files is not a real image.')
+    for (const f of files) saved.push(await savePhoto(f))
     await withTransaction(async (client) => {
       const exists = await client.query('SELECT 1 FROM Flower_type WHERE Flower_ID = $1 AND Archived_At IS NULL FOR UPDATE', [id])
       if (!exists.rowCount) throw new HttpError(404, 'Flower type not found.')
-      for (const f of files) {
-        await client.query('INSERT INTO Flower_Picture (Flower_ID, Image_source) VALUES ($1, $2)', [id, `/uploads/${f.filename}`])
+      for (const src of saved) {
+        await client.query('INSERT INTO Flower_Picture (Flower_ID, Image_source) VALUES ($1, $2)', [id, src])
       }
     })
     res.status(201).end()
   } catch (err) {
-    discard()
+    await discard()
     throw err
   }
 })

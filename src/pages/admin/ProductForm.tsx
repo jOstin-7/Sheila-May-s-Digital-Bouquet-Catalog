@@ -1,3 +1,4 @@
+import { postPhotos } from '../../lib/photos.ts'
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture } from '../../lib/api.ts'
@@ -370,9 +371,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
 
   async function uploadFiles(id: number) {
     if (!files.length) return
-    const data = new FormData()
-    files.forEach((f) => data.append('photos', f))
-    setPictures(await api.post<Picture[]>(`/admin/products/${id}/pictures`, data))
+    setPictures(await postPhotos<Picture[]>(`/admin/products/${id}/pictures`, files))
     setFiles([])
   }
 
