@@ -21,10 +21,10 @@ A React + TypeScript front end (Vite, Tailwind) with a Node + Express API and a 
 4. Create the first staff account (the password must be at least 10 characters):
 
    ```sh
-   npm run user:create -- owner@example.com "a long password" owner
+   npm run user:create -- admin@example.com "a long password" admin
    ```
 
-   Run the same command again to reset a password. Roles are `owner` or `florist`.
+   Run the same command again to reset a password. Roles are `admin` or `staff`.
 
 ## Running it while developing
 

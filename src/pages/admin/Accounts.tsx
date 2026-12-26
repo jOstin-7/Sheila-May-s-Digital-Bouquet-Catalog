@@ -6,17 +6,17 @@ import { api, errorMessage, useApi, type Account } from '../../lib/api.ts'
 type Role = Account['role']
 type Draft = { id: number | null; email: string; role: Role; password: string; confirm: string; isYou: boolean }
 
-const blank: Draft = { id: null, email: '', role: 'florist', password: '', confirm: '', isYou: false }
+const blank: Draft = { id: null, email: '', role: 'staff', password: '', confirm: '', isYou: false }
 
 const pillBtn = 'cursor-pointer rounded-full border border-magenta/35 px-3.5 py-1 text-[.85rem] font-bold text-magenta hover:bg-blush'
 const pillDanger = 'cursor-pointer rounded-full border border-[#b42318]/30 px-3.5 py-1 text-[.85rem] font-bold text-[#b42318] hover:bg-[#fdecea]'
 
 function RoleBadge({ role }: { role: Role }) {
-  const style = role === 'owner' ? 'border-leaf/30 bg-leaf-tint text-leaf' : 'border-magenta/30 bg-blush text-magenta'
+  const style = role === 'admin' ? 'border-leaf/30 bg-leaf-tint text-leaf' : 'border-magenta/30 bg-blush text-magenta'
   return <span className={`inline-block rounded-full border px-3 py-0.5 text-[.8rem] font-bold capitalize ${style}`}>{role}</span>
 }
 
-/** The owner's page for creating, editing and deleting staff accounts. */
+/** The admin's page for creating, editing and deleting staff accounts. */
 export default function Accounts() {
   const { data, error, reload } = useApi<Account[]>('/admin/accounts')
   const [ask, confirmDialog] = useConfirm()
@@ -86,7 +86,7 @@ export default function Accounts() {
         <button type="button" className="btn btn-leaf" onClick={() => open(blank)}>Add account</button>
       </div>
       <p className="max-w-[640px] text-stone">
-        Only the owner can see this page. Owners can also manage accounts. Florists can manage arrangements, filter options and shop info.
+        Only admins can see this page. Admins can also manage accounts. Staff can manage arrangements, filter options and shop info.
       </p>
       {notice && <p role="status" className="font-bold text-leaf">{notice}</p>}
 
@@ -100,8 +100,8 @@ export default function Accounts() {
           <label className="field">
             <span className="font-bold">Role</span>
             <select value={draft.role} disabled={draft.isYou} onChange={(e) => set('role', e.target.value as Role)}>
-              <option value="florist">Florist</option>
-              <option value="owner">Owner</option>
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
             </select>
             {draft.isYou && <span className="text-[.85rem] text-stone">You cannot change your own role.</span>}
           </label>

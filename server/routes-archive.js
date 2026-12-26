@@ -1,10 +1,10 @@
 import { Router } from 'express'
-import { requireOwner } from './auth.js'
+import { requireAdmin } from './auth.js'
 import { query, withTransaction } from './db.js'
 import { removeUploadedFile } from './uploads.js'
 import { HttpError, intId } from './util.js'
 
-// Archived records. All staff can look; only the owner can restore or delete for good.
+// Archived records. All staff can look; only an admin can restore or delete for good.
 export const archiveRoutes = Router()
 
 // Table names and SQL come from this list only, never from the request.
@@ -24,11 +24,11 @@ const TYPES = {
     files: 'SELECT Image_source AS src FROM Flower_Picture WHERE Flower_ID = $1' },
   color: { label: 'Color', table: 'Color', id: 'Color_ID', name: 't.Color_Name' },
   'flower-count': { label: 'Flower count', table: 'Stem_Count', id: 'Stem_Count_ID', name: 't.Stem_Count_Name' },
-  account: { label: 'Account', table: 'Users_table', id: 'User_ID', name: 't.Email', ownerOnly: true },
+  account: { label: 'Account', table: 'Users_table', id: 'User_ID', name: 't.Email', adminOnly: true },
 }
 
 archiveRoutes.get('/', async (req, res) => {
-  const visible = Object.entries(TYPES).filter(([, t]) => !t.ownerOnly || req.user.role === 'owner')
+  const visible = Object.entries(TYPES).filter(([, t]) => !t.adminOnly || req.user.role === 'admin')
   const sql = visible
     .map(([type, t]) => `SELECT '${type}' AS type, '${t.label}' AS label, t.${t.id} AS id, ${t.name} AS name,
       ${t.image ?? 'NULL'}::text AS image, t.Archived_At AS "archivedAt" FROM ${t.table} t WHERE t.Archived_At IS NOT NULL`)
@@ -42,7 +42,7 @@ function target(params) {
   return [TYPES[params.type], intId(params.id)]
 }
 
-archiveRoutes.post('/:type/:id/restore', requireOwner, async (req, res) => {
+archiveRoutes.post('/:type/:id/restore', requireAdmin, async (req, res) => {
   const [t, id] = target(req.params)
   await withTransaction(async (client) => {
     const { rowCount } = await client.query(`UPDATE ${t.table} SET Archived_At = NULL WHERE ${t.id} = $1 AND Archived_At IS NOT NULL`, [id])
@@ -59,7 +59,7 @@ archiveRoutes.post('/:type/:id/restore', requireOwner, async (req, res) => {
   res.status(204).end()
 })
 
-archiveRoutes.delete('/:type/:id', requireOwner, async (req, res) => {
+archiveRoutes.delete('/:type/:id', requireAdmin, async (req, res) => {
   const [t, id] = target(req.params)
   // Note the photo files first, because the database removes their rows along with the record.
   const files = t.files ? (await query(t.files, [id])).rows : []

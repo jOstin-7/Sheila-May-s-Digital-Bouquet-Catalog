@@ -32,7 +32,7 @@ export default function Privacy() {
             <li>which arrangement was viewed or clicked, what kind of action it was (a view, a click on a card, or a click on the contact button), and when. These are simple counts. They are not linked to your name, your device, your IP address or any account.</li>
           </ul>
           <p><strong>Technical information.</strong> The servers that run the website may keep standard technical logs, such as the IP address, browser type and pages requested. We and our hosting provider use them to keep the website working and secure. Your IP address may also be held briefly in the server's memory so that we can slow down automated or excessive requests.</p>
-          <p><strong>If you are a member of staff</strong>, we keep your work email address, your role (owner or florist) and your password. The password is stored only in scrambled (hashed) form, never as plain text.</p>
+          <p><strong>If you are a member of staff</strong>, we keep your work email address, your role (admin or staff) and your password. The password is stored only in scrambled (hashed) form, never as plain text.</p>
           <p><strong>If you contact the shop</strong> by phone or Messenger to order, you decide what to tell us, such as your name, contact details, delivery address, date needed and card message. We use it only to handle your request. Messenger chats take place on Facebook's platform and are also covered by Meta's privacy policy.</p>
         </>
       ),
@@ -93,7 +93,7 @@ export default function Privacy() {
       content: (
         <ul>
           <li>Product view and click counts are kept for as long as they help the shop understand its sales.</li>
-          <li>A staff account is kept until that person leaves the shop or the owner removes it.</li>
+          <li>A staff account is kept until that person leaves the shop or an admin removes it.</li>
           <li>Details you give when you order are kept only as long as needed to handle your request.</li>
         </ul>
       ),

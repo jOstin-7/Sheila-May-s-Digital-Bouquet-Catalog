@@ -60,8 +60,8 @@ export async function requireStaff(req, _res, next) {
   next()
 }
 
-/** The owner only. Use after requireStaff. */
-export function requireOwner(req, _res, next) {
-  if (req.user?.role !== 'owner') return next(new HttpError(403, 'Only the owner can do that.'))
+/** Admins only. Use after requireStaff. */
+export function requireAdmin(req, _res, next) {
+  if (req.user?.role !== 'admin') return next(new HttpError(403, 'Only an admin can do that.'))
   next()
 }

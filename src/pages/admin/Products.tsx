@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import ColumnFilter from '../../components/ColumnFilter.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
+import Thumb from '../../components/Thumb.tsx'
 import { api, errorMessage, useApi, type Option, type Product } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
@@ -161,12 +162,8 @@ export default function Products() {
                     if (!(e.target as HTMLElement).closest('a, button')) navigate(`/admin/products/${p.id}/edit`)
                   }}
                 >
-                  <td className="w-[1%]">
-                    {p.image ? (
-                      <img src={p.image} alt="" loading="lazy" className="size-12 rounded-lg object-cover" />
-                    ) : (
-                      <div aria-hidden="true" className="size-12 rounded-lg bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)]" />
-                    )}
+                  <td className="w-[1%] min-w-[4.5rem]">
+                    <Thumb src={p.image} />
                   </td>
                   <td className="font-bold">{p.name}</td>
                   {[p.categories, p.occasions, p.flowerTypes, p.colors].map((list, i) => (

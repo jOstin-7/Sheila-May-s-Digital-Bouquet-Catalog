@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import FlowerIcon from '../../components/FlowerIcon.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import { useSite } from '../../lib/site-context.ts'
 
@@ -33,8 +34,20 @@ export default function About() {
               This catalog puts the shop's designs in one place, so you can browse them by occasion, price, flower type and color before you call or send a message.
             </p>
           </div>
-          {/* PLACEHOLDER: replace with a real photo of the shop */}
-          <div className="ph aspect-[4/3] rounded-[999px_999px_28px_28px] px-6 text-center">Photo of the shop on Lopez Avenue</div>
+          {/* PLACEHOLDER: replace with a real photo of the shop. Keep the 4:3 box; the flowers and leaves sit on its edges. */}
+          <div className="relative mx-auto w-full max-w-[560px] p-5">
+            <div className="ph aspect-[4/3] rounded-3xl border-4 border-white px-6 text-center shadow-[0_10px_30px_rgb(20_63_47/0.15)]">Photo of the shop on Lopez Avenue</div>
+            <Leaf className="-left-1 top-6 size-20 -rotate-[25deg] text-leaf/80" />
+            <Leaf className="-right-1 bottom-8 size-20 rotate-[155deg] text-leaf/80" />
+            <Leaf className="left-16 -bottom-1 size-14 rotate-[100deg] text-leaf/60" />
+            <Leaf className="right-14 -top-1 size-14 -rotate-[80deg] text-leaf/60" />
+            <FlowerIcon color="#ef8fb6" className="pointer-events-none absolute -left-3 -top-3 size-16 rotate-12" />
+            <FlowerIcon color="#f6c9dc" className="pointer-events-none absolute -right-3 -top-2 size-11 -rotate-12" />
+            <FlowerIcon color="#ef8fb6" className="pointer-events-none absolute -right-4 -bottom-4 size-16 -rotate-6" />
+            <FlowerIcon color="#fff" className="pointer-events-none absolute -bottom-2 -left-2 size-12 rotate-45" />
+            <FlowerIcon color="#f6c9dc" className="pointer-events-none absolute -right-2 top-1/2 size-9" />
+            <FlowerIcon color="#fff" className="pointer-events-none absolute -left-2 top-1/2 size-8 rotate-12" />
+          </div>
         </div>
       </section>
       <section className="py-14" aria-labelledby="work-title">

@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS Users_table (
   User_ID       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   Email         VARCHAR(150) NOT NULL UNIQUE CHECK (Email = lower(Email)),
   Password_Hash VARCHAR(255) NOT NULL,              -- bcrypt hash, never plain text
-  Role          VARCHAR(10)  NOT NULL DEFAULT 'florist' CHECK (Role IN ('owner', 'florist'))
+  Role          VARCHAR(10)  NOT NULL DEFAULT 'staff' CHECK (Role IN ('admin', 'staff'))
 );
 
 CREATE TABLE IF NOT EXISTS Flower_Arrangement (
@@ -112,7 +112,7 @@ CREATE INDEX IF NOT EXISTS idx_arr_stems      ON Flower_Arrangement (Stem_Count)
 CREATE INDEX IF NOT EXISTS idx_arr_price      ON Flower_Arrangement (Price_Num);
 
 -- ---------- Archive ----------
--- "Deleting" in the staff pages sets Archived_At. Only the owner can restore or delete for good.
+-- "Deleting" in the staff pages sets Archived_At. Only an admin can restore or delete for good.
 ALTER TABLE Users_table         ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
 ALTER TABLE Flower_Arrangement  ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
 ALTER TABLE Arrangement_Picture ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;

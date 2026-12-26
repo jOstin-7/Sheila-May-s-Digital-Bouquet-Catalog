@@ -15,8 +15,8 @@ const present = ['/admin/present', 'Presentation mode']
 export default function AdminLayout() {
   const navigate = useNavigate()
   const staff = useStaff()
-  // Only the owner sees (and can open) the Accounts page.
-  const links = staff?.role === 'owner' ? [...items, ['/admin/accounts', 'Accounts'], present] : [...items, present]
+  // Only an admin sees (and can open) the Accounts page.
+  const links = staff?.role === 'admin' ? [...items, ['/admin/accounts', 'Accounts'], present] : [...items, present]
   async function logout() {
     await api.post('/auth/logout').catch(() => {})
     navigate('/admin/login')

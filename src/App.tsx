@@ -12,7 +12,7 @@ import Contact from './pages/public/Contact.tsx'
 import Terms from './pages/public/Terms.tsx'
 import Privacy from './pages/public/Privacy.tsx'
 import NotFound from './pages/public/NotFound.tsx'
-import OwnerOnly from './components/OwnerOnly.tsx'
+import AdminOnly from './components/AdminOnly.tsx'
 import { PageLoader } from './components/Skeleton.tsx'
 
 // Staff pages are only needed by the few people who sign in, so visitors never download them.
@@ -52,7 +52,7 @@ export default function App() {
         <Route path="products/:id/edit" element={<ProductForm editing />} />
         <Route path="options" element={<Options />} />
         <Route path="archive" element={<Archive />} />
-        <Route path="accounts" element={<OwnerOnly><Accounts /></OwnerOnly>} />
+        <Route path="accounts" element={<AdminOnly><Accounts /></AdminOnly>} />
       </Route>
     </Routes>
     </Suspense>

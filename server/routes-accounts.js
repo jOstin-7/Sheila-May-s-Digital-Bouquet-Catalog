@@ -1,11 +1,11 @@
 import { Router } from 'express'
-import { hashPassword, requireOwner } from './auth.js'
+import { hashPassword, requireAdmin } from './auth.js'
 import { query } from './db.js'
 import { HttpError, intId } from './util.js'
 
-// Staff accounts. Only the owner can reach these routes.
+// Staff accounts. Only an admin can reach these routes.
 export const accountRoutes = Router()
-accountRoutes.use(requireOwner)
+accountRoutes.use(requireAdmin)
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -14,7 +14,7 @@ function parseAccount(body, { passwordRequired }) {
   const role = String(body?.role ?? '')
   const password = String(body?.password ?? '')
   if (!EMAIL.test(email) || email.length > 150) throw new HttpError(400, 'Give a valid email address.')
-  if (!['owner', 'florist'].includes(role)) throw new HttpError(400, 'The role must be owner or florist.')
+  if (!['admin', 'staff'].includes(role)) throw new HttpError(400, 'The role must be admin or staff.')
   if (passwordRequired || password) {
     if (password.length < 10) throw new HttpError(400, 'The password must be at least 10 characters.')
     if (password.length > 72) throw new HttpError(400, 'The password can be at most 72 characters.')
@@ -30,7 +30,7 @@ const taken = (err) => {
 accountRoutes.get('/', async (req, res) => {
   const { rows } = await query(
     `SELECT User_ID AS id, Email AS email, Role AS role, (User_ID = $1) AS "isYou"
-     FROM Users_table WHERE Archived_At IS NULL ORDER BY (Role = 'owner') DESC, Email`,
+     FROM Users_table WHERE Archived_At IS NULL ORDER BY (Role = 'admin') DESC, Email`,
     [req.user.id],
   )
   res.json(rows)
@@ -49,7 +49,7 @@ accountRoutes.post('/', async (req, res) => {
 accountRoutes.put('/:id', async (req, res) => {
   const id = intId(req.params.id)
   const a = parseAccount(req.body, { passwordRequired: false })
-  // Owners cannot change their own role, so there is always at least one owner.
+  // Admins cannot change their own role, so there is always at least one admin.
   if (id === req.user.id && a.role !== req.user.role) throw new HttpError(400, 'You cannot change your own role.')
   const hash = a.password ? await hashPassword(a.password) : null
   const { rowCount } = await query(
