@@ -5,6 +5,7 @@ import FloatingPetals from '../../components/FloatingPetals.tsx'
 import HeroSlideshow from '../../components/HeroSlideshow.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
+import { ProductGridSkeleton } from '../../components/Skeleton.tsx'
 import { useApi, type Option, type Product } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 
@@ -64,12 +65,17 @@ const facebookIcon = (
 )
 
 // Five cards across on wide screens, fewer as the screen narrows (same steps as the catalog).
-const cardGrid = 'grid grid-cols-2 gap-3 sm:gap-8 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
+// Cards are 5% smaller on phones only. While there are two columns (under 1000px), a lone last card sits in the middle instead of the left.
+const cardGrid =
+  'grid grid-cols-2 gap-3 sm:gap-8 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5 ' +
+  'max-[999px]:[&>:last-child:nth-child(odd)]:col-span-2 max-[999px]:[&>:last-child:nth-child(odd)]:justify-self-center ' +
+  'max-[999px]:[&>:last-child:nth-child(odd)]:w-[calc((100%-.75rem)*.475)] ' +
+  'sm:max-[999px]:[&>:last-child:nth-child(odd)]:w-[calc((100%-2rem)*.5)]'
 
 // Stands in for an arrangement that has not been added yet. Same shape as a product card.
 function PlaceholderCard() {
   return (
-    <div className="block min-w-0 rounded-xl border border-dashed border-line bg-white p-2 sm:p-3">
+    <div className="mx-auto block w-[95%] min-w-0 sm:w-full rounded-xl border border-dashed border-line bg-white p-2 sm:p-3">
       <div className="ph">Photo</div>
       <h3 className="mt-2 mb-0.5 line-clamp-2 text-[.9rem] leading-snug sm:mt-2.5 sm:text-[1.05rem]">Premium arrangement</h3>
       <p className="m-0 text-[.9rem] font-bold text-magenta sm:text-base">₱ to be set</p>
@@ -144,7 +150,7 @@ export default function Home() {
           </ul>
         </div>
       </section>
-      {picks && picks.length > 0 && (
+      {(!picks || picks.length > 0) && (
         <section className="py-14">
           <div className="wrap-wide">
             <div className="mb-6">
@@ -152,7 +158,7 @@ export default function Home() {
               <p className="m-0 text-stone">Fresh arrangements chosen for today.</p>
             </div>
             <div className={cardGrid}>
-              {picks.map((p) => <ProductCard key={p.id} product={p} />)}
+              {picks ? picks.map((p) => <ProductCard key={p.id} product={p} />) : <ProductGridSkeleton count={5} className="contents" />}
             </div>
           </div>
         </section>

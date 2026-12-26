@@ -1,5 +1,6 @@
 import { postPhotos } from '../../lib/photos.ts'
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { RowsSkeleton } from '../../components/Skeleton.tsx'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture } from '../../lib/api.ts'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
@@ -518,7 +519,7 @@ export default function ProductForm({ editing }: { editing: boolean }) {
   const { id } = useParams()
   const { data, error, loading } = useApi<AdminProduct>(editing ? `/admin/products/${id}` : null)
   if (!editing) return <Editor initial={blank} />
-  if (loading) return <p className="text-stone">Loading…</p>
+  if (loading) return <RowsSkeleton rows={8} />
   if (error || !data) {
     return (
       <>

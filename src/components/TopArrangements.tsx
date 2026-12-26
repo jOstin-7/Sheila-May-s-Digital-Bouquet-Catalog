@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { RowsSkeleton } from './Skeleton.tsx'
 import type { Period } from '../lib/periods.ts'
 import { Link } from 'react-router-dom'
 import { useApi } from '../lib/api.ts'
@@ -73,7 +74,7 @@ export default function TopArrangements({ period }: { period: Period }) {
       </div>
 
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
-      {!current && !error && <p role="status" className="text-stone">Loading…</p>}
+      {!current && !error && <RowsSkeleton rows={5} />}
       {current && (
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
           <Ranking

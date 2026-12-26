@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { RowsSkeleton } from '../../components/Skeleton.tsx'
 import { Link } from 'react-router-dom'
 import { useApi } from '../../lib/api.ts'
 import { PERIODS, type Period } from '../../lib/periods.ts'
@@ -375,7 +376,7 @@ export default function Analytics() {
         </div>
       </div>
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
-      {!current && !error && <p role="status" className="mt-6 text-stone">Loading…</p>}
+      {!current && !error && <div className="mt-6"><RowsSkeleton rows={6} /></div>}
       {body}
     </>
   )

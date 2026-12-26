@@ -1,8 +1,11 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import FilterPanel from '../../components/FilterPanel.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
+import { ProductGridSkeleton } from '../../components/Skeleton.tsx'
 import { useApi, type Product } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
+
+const gridClass = 'grid grid-cols-2 gap-3 sm:gap-5 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
 
 export default function Catalog() {
   const [params] = useSearchParams()
@@ -32,7 +35,7 @@ export default function Catalog() {
         <FilterPanel occasion={occasion} />
         <div aria-live="polite">
           {error && <p className="text-[#b42318]">{error}</p>}
-          {!error && loading && !products && <p className="text-stone">Loading arrangements…</p>}
+          {!error && loading && !products && <ProductGridSkeleton count={8} className={gridClass} />}
           {products && (
             <>
               <p className="text-[.9rem] text-stone">
@@ -41,7 +44,7 @@ export default function Catalog() {
               {products.length === 0 ? (
                 <p>{filters ? 'No arrangements match these filters. Try removing one.' : 'New arrangements are coming soon. Please check back.'}</p>
               ) : (
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5">
+                <div className={gridClass}>
                   {products.map((p) => <ProductCard key={p.id} product={p} />)}
                 </div>
               )}

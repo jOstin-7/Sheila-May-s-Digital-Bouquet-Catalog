@@ -75,7 +75,7 @@
 @utility wrap-left {
   margin-inline: 0;
   max-width: none;
-  padding-inline-start: 16px;
+  padding-inline-start: 2.5%;
   padding-inline-end: clamp(16px, 2.5vw, 40px);
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ProductCard from '../../components/ProductCard.tsx'
+import { ProductDetailSkeleton } from '../../components/Skeleton.tsx'
 import { trackEvent, useApi, type ProductDetail as Detail } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
 
@@ -86,7 +87,7 @@ function Arrangement({ p }: { p: Detail }) {
 export default function ProductDetail() {
   const { id } = useParams()
   const { data, error, loading } = useApi<Detail>(`/products/${id}`)
-  if (loading) return <div className="wrap py-10 text-stone">Loading…</div>
+  if (loading) return <ProductDetailSkeleton />
   if (error || !data) {
     return (
       <div className="wrap py-10">
