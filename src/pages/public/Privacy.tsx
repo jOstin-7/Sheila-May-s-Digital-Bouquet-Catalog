@@ -43,7 +43,7 @@ export default function Privacy() {
       content: (
         <>
           <p>This website does not use advertising or tracking cookies, and customers browsing the catalog are not given any cookie.</p>
-          <p>When staff log in, the website sets one session cookie (<code>sm_session</code>) that keeps them logged in for up to 8 hours. It is not readable by scripts on the page, and it is removed when they log out.</p>
+          <p>When staff log in, the website sets one session cookie (<code>sm_session</code>) that keeps them logged in for up to 8 hours, or for 30 days if they choose “Remember me”. It is not readable by scripts on the page, and it is removed when they log out.</p>
         </>
       ),
     },

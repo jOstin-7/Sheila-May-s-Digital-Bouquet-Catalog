@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ReportButton from '../../components/ReportButton.tsx'
 import Insights from '../../components/Insights.tsx'
 import { PERIODS, type Period } from '../../lib/periods.ts'
 import TopArrangements from '../../components/TopArrangements.tsx'
@@ -51,6 +52,7 @@ export default function Dashboard() {
             </button>
           ))}
         </div>
+        <ReportButton period={period} />
       </div>
       <TopArrangements period={period} />
       <Insights period={period} />

@@ -17,6 +17,7 @@ import { PageLoader } from './components/Skeleton.tsx'
 
 // Staff pages are only needed by the few people who sign in, so visitors never download them.
 const Login = lazy(() => import('./pages/admin/Login.tsx'))
+const ForgotPassword = lazy(() => import('./pages/admin/ForgotPassword.tsx'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.tsx'))
 const Analytics = lazy(() => import('./pages/admin/Analytics.tsx'))
 const Products = lazy(() => import('./pages/admin/Products.tsx'))
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="admin/login" element={<Login />} />
+      <Route path="admin/forgot" element={<ForgotPassword />} />
       <Route path="admin/present" element={<RequireAuth><Present /></RequireAuth>} />
       <Route path="admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
         <Route index element={<Dashboard />} />

@@ -12,12 +12,12 @@ import { useSite } from '../../lib/site-context.ts'
 // Shared by every card in the flower picker, including "Browse all", so they match:
 // a tall arched card with a thin outer line, and a photo slot above the name.
 const flowerCard =
-  'flex h-full flex-col items-center gap-3 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
+  'flex h-full flex-col items-center gap-3 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] md:max-[1099px]:px-1 md:max-[1099px]:text-[.75rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
 const flowerShape = 'aspect-[4/5] w-full rounded-t-[999px] rounded-b-2xl'
 const flowerSlot = `grid place-items-center ${flowerShape}`
-const flowerName = 'flex min-h-[2.6rem] items-center'
+const flowerName = 'flex min-h-[2.6rem] max-w-full items-center break-words [overflow-wrap:anywhere]'
 
-const FLOWERS_SHOWN = 9
+const FLOWERS_SHOWN = 7
 
 /**
  * Turns a flower_picture value into an address the browser can load. Web links are kept as they are.
@@ -33,13 +33,19 @@ function photoUrl(source: string) {
   return s.includes('/') ? `/${s.replace(/^\.\//, '')}` : `/uploads/${s}`
 }
 
-/** Picks up to 9 flowers at random from those an arrangement uses, each with one of its photos at random. */
+/**
+ * Picks 7 flowers at random, each with one of its photos at random. Flowers that an arrangement
+ * uses come first; the others only fill any places left over.
+ */
 function pickFlowers(list: Option[]) {
-  const pool = list.filter((f) => f.uses > 0)
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  const shuffle = (items: Option[]) => {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[items[i], items[j]] = [items[j], items[i]]
+    }
+    return items
   }
+  const pool = [...shuffle(list.filter((f) => f.uses > 0)), ...shuffle(list.filter((f) => f.uses === 0))]
   return pool.slice(0, FLOWERS_SHOWN).map((f) => ({
     id: f.id,
     name: f.name,
@@ -103,8 +109,7 @@ export default function Home() {
   ]
   // Social media pages for the bottom band.
   const socials = [{ name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon }]
-  // Up to 9 flowers that an arrangement uses, in a new random order on every visit, so every
-  // flower gets its turn. With the "Browse all" card that makes 10 cards.
+  // A new random set on every visit, so every flower gets its turn. With "Browse all" that makes 8 cards.
   const flowers = useMemo(() => pickFlowers(options.flowerTypes), [options.flowerTypes])
   return (
     <>
@@ -206,9 +211,9 @@ export default function Home() {
             <h2 id="flower-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Choose your kind of flower</h2>
             <p className="m-0 text-stone">Pick a flower to see every arrangement made with it.</p>
           </div>
-          <ul className="-mx-2 grid auto-cols-[minmax(130px,190px)] grid-flow-col justify-center-safe gap-6 overflow-x-auto px-2 pt-2 pb-5">
+          <ul className="grid grid-cols-8 gap-3 pt-2 pb-5 max-[759px]:grid-cols-4 max-[519px]:grid-cols-2 min-[1100px]:gap-4">
             {flowers.map((f) => (
-              <li key={f.id}>
+              <li key={f.id} className="min-w-0">
                 <Link to={`/catalog?flower=${f.id}`} className={flowerCard}>
                   <FlowerPhoto src={f.image} />
                   <span className={flowerName}>{f.name}</span>

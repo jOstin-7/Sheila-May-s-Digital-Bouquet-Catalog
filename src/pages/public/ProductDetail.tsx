@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ProductCard from '../../components/ProductCard.tsx'
+import ZoomImage from '../../components/ZoomImage.tsx'
 import { ProductDetailSkeleton } from '../../components/Skeleton.tsx'
 import { trackEvent, useApi, type ProductDetail as Detail } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
@@ -37,7 +38,7 @@ function Arrangement({ p }: { p: Detail }) {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <div>
           {main ? (
-            <img src={main.src} alt={p.name} className="aspect-square w-full rounded-xs object-cover" />
+            <ZoomImage key={main.id} src={main.src} alt={p.name} className="aspect-square w-full rounded-xs" />
           ) : (
             <div className="ph aspect-square">No photo yet</div>
           )}

@@ -48,6 +48,7 @@ Set `NODE_ENV=production` when the site is served over HTTPS (it makes the login
 ## Notes
 
 - **Database:** `db/schema.sql` (tables) and `db/seed.sql` (filter options and shop details). Both are safe to run again. No arrangements are seeded; add yours in the staff area.
+- **Forgot password** emails a one-time link to a staff account. Set `SMTP_USER` and `SMTP_PASS` (on the host too), and `APP_URL` if the site is not on Vercel or your local Vite server.
 - **Photos** are saved in `uploads/` (change with `UPLOAD_DIR`). Back this folder up with the database.
 - **Price** is stored as text so it can hold a number like `1450` or the word `Sold`. `Price_Num` is a numeric copy used by the price filter, and it is empty for sold items.
 - **Analytics** records page views, card clicks and "How to order" clicks. Views and clicks by logged-in staff are not counted, so test in a private window or set `ANALYTICS_COUNT_STAFF=true` in `.env`. The Analytics page in the staff area shows views, card clicks and "How to order" clicks per arrangement.

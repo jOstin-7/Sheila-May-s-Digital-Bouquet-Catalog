@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import ReportButton from '../../components/ReportButton.tsx'
 import { RowsSkeleton } from '../../components/Skeleton.tsx'
 import { Link } from 'react-router-dom'
 import { useApi } from '../../lib/api.ts'
@@ -373,6 +374,7 @@ export default function Analytics() {
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-bold text-[#143f2f]">Show</span>
           <PeriodPicker period={period} onChange={setPeriod} />
+          <ReportButton period={period} />
         </div>
       </div>
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}

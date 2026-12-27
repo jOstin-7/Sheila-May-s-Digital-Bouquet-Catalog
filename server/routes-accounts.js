@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { hashPassword, requireAdmin } from './auth.js'
+import { hashPassword, requireAdmin, startSession } from './auth.js'
 import { query } from './db.js'
 import { HttpError, intId } from './util.js'
 
@@ -57,6 +57,8 @@ accountRoutes.put('/:id', async (req, res) => {
     [id, a.email, a.role, hash],
   ).catch(taken)
   if (!rowCount) throw new HttpError(404, 'Account not found.')
+  // Changing your own password keeps this device signed in; every other one is signed out.
+  if (hash && id === req.user.id) startSession(res, { id, role: a.role, hash }, req.user.remember)
   res.status(204).end()
 })
 
