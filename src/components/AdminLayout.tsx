@@ -15,8 +15,8 @@ const present = ['/admin/present', 'Presentation mode']
 export default function AdminLayout() {
   const navigate = useNavigate()
   const staff = useStaff()
-  // Only an admin sees (and can open) the Accounts and Activity log pages.
-  const links = staff?.role === 'admin' ? [...items, ['/admin/accounts', 'Accounts'], ['/admin/activity', 'Activity log'], present] : [...items, present]
+  // Only an admin sees (and can open) the Seasonal section, Accounts and Activity log pages.
+  const links = staff?.role === 'admin' ? [...items, ['/admin/seasonal', 'Seasonal section'], ['/admin/accounts', 'Accounts'], ['/admin/activity', 'Activity log'], present] : [...items, present]
   async function logout() {
     await api.post('/auth/logout').catch(() => {})
     navigate('/admin/login')

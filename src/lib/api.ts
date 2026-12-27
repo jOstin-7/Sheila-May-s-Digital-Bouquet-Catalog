@@ -66,6 +66,19 @@ export type AnalyticsData = {
   needsPromotion: CountRow[]
 }
 
+export type SeasonalRow = {
+  id: number
+  name: string
+  message: string
+  theme: import('./seasonal-themes.ts').ThemeKey
+  occasionId: number
+  occasion: string
+  startsOn: string
+  endsOn: string
+  status: 'Scheduled' | 'Running' | 'Ended'
+}
+export type SeasonalSection = Omit<SeasonalRow, 'status'> & { products: Product[] }
+
 // ---------- Requests ----------
 
 export class ApiError extends Error {

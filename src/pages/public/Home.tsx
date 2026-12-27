@@ -4,6 +4,7 @@ import Faq from '../../components/Faq.tsx'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
 import HeroSlideshow from '../../components/HeroSlideshow.tsx'
 import Leaf from '../../components/Leaf.tsx'
+import SeasonalSection from '../../components/SeasonalSection.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import { ProductGridSkeleton } from '../../components/Skeleton.tsx'
 import { useApi, type Option, type Product } from '../../lib/api.ts'
@@ -156,6 +157,7 @@ export default function Home() {
           </ul>
         </div>
       </section>
+      <SeasonalSection />
       {(!picks || picks.length > 0) && (
         <section className="py-14">
           <div className="wrap-wide">

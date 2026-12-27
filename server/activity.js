@@ -53,6 +53,7 @@ function describe(method, path) {
   if (a === 'flower-types' && c === 'pictures') return { action: 'Added photos to flower type', type: 'flower-type', id }
   if (a === 'flower-pictures') return simple('flower-photo')
   if (a === 'stem-counts') return simple('flower-count')
+  if (a === 'seasonal') return simple('seasonal')
   if (a === 'options' && Object.hasOwn(OPTION_TYPES, b)) {
     const type = OPTION_TYPES[b]
     return { action: `${plain} ${word(type)}`, type, id: /^\d+$/.test(c ?? '') ? Number(c) : null }

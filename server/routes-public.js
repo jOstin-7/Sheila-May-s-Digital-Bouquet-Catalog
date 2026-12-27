@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { query } from './db.js'
 import { currentUser } from './auth.js'
 import { CARD_COLUMNS, catalogFilters, OPTION_QUERIES, PRICE_RANGES, STEM_COUNT_QUERY } from './queries.js'
+import { currentSeason } from './routes-seasonal.js'
 import { HttpError, intId, rateLimit } from './util.js'
 
 export const publicRoutes = Router()
@@ -43,6 +44,8 @@ publicRoutes.get('/options', async (_req, res) => {
 publicRoutes.get('/shop', (_req, res) => {
   res.json({ description: '', phone: '', messenger: '', address: '', hours: '' })
 })
+
+publicRoutes.get('/seasonal', currentSeason)
 
 publicRoutes.get('/products', async (req, res) => {
   const { where, params } = catalogFilters(req.query)

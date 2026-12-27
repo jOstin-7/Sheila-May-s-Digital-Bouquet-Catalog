@@ -24,6 +24,7 @@ export const TYPES = {
     files: 'SELECT Image_source AS src FROM Flower_Picture WHERE Flower_ID = $1' },
   color: { label: 'Color', table: 'Color', id: 'Color_ID', name: 't.Color_Name' },
   'flower-count': { label: 'Flower count', table: 'Stem_Count', id: 'Stem_Count_ID', name: 't.Stem_Count_Name' },
+  seasonal: { label: 'Seasonal section', table: 'Seasonal_Section', id: 'Section_ID', name: 't.Title' },
   account: { label: 'Account', table: 'Users_table', id: 'User_ID', name: 't.Email', adminOnly: true },
 }
 
