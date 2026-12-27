@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import AuthCard from '../../components/AuthCard.tsx'
+import PasswordInput from '../../components/PasswordInput.tsx'
 import { api, errorMessage } from '../../lib/api.ts'
 
 const input = 'rounded-xl px-4 py-3'
@@ -53,8 +54,8 @@ export default function ForgotPassword() {
       )}
       {step === 'password' && (
         <>
-          <label className="field">New password (10 characters or more)<input type="password" autoComplete="new-password" required minLength={10} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} className={input} /></label>
-          <label className="field">Type the new password again<input type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} className={input} /></label>
+          <label className="field">New password (10 characters or more)<PasswordInput autoComplete="new-password" required minLength={10} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} className={input} /></label>
+          <label className="field">Type the new password again<PasswordInput autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} className={input} /></label>
         </>
       )}
 

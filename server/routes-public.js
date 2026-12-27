@@ -6,6 +6,21 @@ import { HttpError, intId, rateLimit } from './util.js'
 
 export const publicRoutes = Router()
 
+// Today's picks: a weighted random order that favours arrangements with few views. An arrangement's
+// weight is 1 / sqrt(1 + views in the last 30 days), so one with no views is about 4 times as likely
+// to come up as one with 15, and every arrangement still has a chance. Today's own visits are not
+// counted, so the picks stay the same all day. "-ln(random) / weight", smallest first, is the usual
+// way to draw by weight; the random number comes from the id and the date.
+const TODAY_START = `(date_trunc('day', now() AT TIME ZONE 'Asia/Manila') AT TIME ZONE 'Asia/Manila')`
+const TODAYS_PICKS = `ORDER BY
+  -ln((('x' || substr(md5(a.Arrangement_ID::text || ':' || ${TODAY_START}::text), 1, 8))::bit(32)::bigint + 1) / 4294967298.0)
+  * sqrt(1 + (SELECT count(*) FROM Analytics n WHERE n.Arrangement_ID = a.Arrangement_ID AND n.Event_type = 'view'
+              AND n.Time_stamp >= ${TODAY_START} - interval '30 days' AND n.Time_stamp < ${TODAY_START}))`
+
+// Popular: the most viewed in the last 30 days. Arrangements nobody has viewed are never "popular".
+const RECENT_VIEWS = `(SELECT count(*) FROM Analytics n WHERE n.Arrangement_ID = a.Arrangement_ID AND n.Event_type = 'view'
+  AND n.Time_stamp >= now() - interval '30 days')`
+
 publicRoutes.get('/options', async (_req, res) => {
   const [categories, occasions, flowerTypes, colors, stemCounts] = await Promise.all([
     query(OPTION_QUERIES.categories),
@@ -32,11 +47,12 @@ publicRoutes.get('/shop', (_req, res) => {
 publicRoutes.get('/products', async (req, res) => {
   const { where, params } = catalogFilters(req.query)
   // ?pick=today gives a different, steady set each day for the home page.
-  const order = req.query.pick === 'today'
-    ? "ORDER BY md5(a.Arrangement_ID::text || current_date::text)"
-    : 'ORDER BY a.Arrangement_ID DESC'
+  const popular = req.query.sort === 'popular'
+  let order = req.query.pick === 'today' ? TODAYS_PICKS : 'ORDER BY a.Arrangement_ID DESC'
+  if (popular) order = `ORDER BY ${RECENT_VIEWS} DESC, a.Arrangement_ID DESC`
+  const filter = popular ? `${where ? `${where} AND` : 'WHERE'} ${RECENT_VIEWS} > 0` : where
   const limit = Math.min(Math.max(Number(req.query.limit) || 500, 1), 500)
-  const { rows } = await query(`SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a ${where} ${order} LIMIT ${limit}`, params)
+  const { rows } = await query(`SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a ${filter} ${order} LIMIT ${limit}`, params)
   res.json(rows)
 })
 

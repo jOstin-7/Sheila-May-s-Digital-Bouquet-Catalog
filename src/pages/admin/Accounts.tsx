@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
+import PasswordInput from '../../components/PasswordInput.tsx'
 import { api, errorMessage, useApi, type Account } from '../../lib/api.ts'
 
 type Role = Account['role']
@@ -107,12 +108,12 @@ export default function Accounts() {
           </label>
           <label className="field">
             <span className="font-bold">{draft.id === null ? 'Password' : 'New password'}</span>
-            <input type="password" autoComplete="new-password" maxLength={72} placeholder={draft.id === null ? '' : 'Leave blank to keep the current one'} value={draft.password} onChange={(e) => set('password', e.target.value)} />
+            <PasswordInput autoComplete="new-password" maxLength={72} placeholder={draft.id === null ? '' : 'Leave blank to keep the current one'} value={draft.password} onChange={(e) => set('password', e.target.value)} />
             <span className="text-[.85rem] text-stone">At least 10 characters.</span>
           </label>
           <label className="field">
             <span className="font-bold">Confirm password</span>
-            <input type="password" autoComplete="new-password" maxLength={72} value={draft.confirm} onChange={(e) => set('confirm', e.target.value)} />
+            <PasswordInput autoComplete="new-password" maxLength={72} value={draft.confirm} onChange={(e) => set('confirm', e.target.value)} />
           </label>
           {formError && <p role="alert" className="m-0 text-[#b42318] md:col-span-2">{formError}</p>}
           <div className="flex flex-wrap items-center gap-3 md:col-span-2">

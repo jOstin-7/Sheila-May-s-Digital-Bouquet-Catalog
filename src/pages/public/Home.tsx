@@ -95,6 +95,7 @@ export default function Home() {
   const { options, shop } = useSite()
   const { occasions } = options
   const { data: picks } = useApi<Product[]>('/products?pick=today&limit=5')
+  const { data: popular } = useApi<Product[]>('/products?sort=popular&limit=5')
   // Premium for now means priced above P1,000. Priciest first, padded to five cards with placeholders.
   const { data: pricey } = useApi<Product[]>('/products?price=1000-2000&price=over-2000')
   const premium = [...(pricey ?? [])].sort((a, b) => Number(b.price) - Number(a.price)).slice(0, 5)
@@ -164,6 +165,20 @@ export default function Home() {
             </div>
             <div className={cardGrid}>
               {picks ? picks.map((p) => <ProductCard key={p.id} product={p} />) : <ProductGridSkeleton count={5} className="contents" />}
+            </div>
+          </div>
+        </section>
+      )}
+      {/* Left out until something has been viewed. */}
+      {(!popular || popular.length > 0) && (
+        <section className="pb-14" aria-labelledby="popular-title">
+          <div className="wrap-wide">
+            <div className="mb-6">
+              <h2 id="popular-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Popular arrangements</h2>
+              <p className="m-0 text-stone">The ones visitors have been looking at most lately.</p>
+            </div>
+            <div className={cardGrid}>
+              {popular ? popular.map((p) => <ProductCard key={p.id} product={p} />) : <ProductGridSkeleton count={5} className="contents" />}
             </div>
           </div>
         </section>

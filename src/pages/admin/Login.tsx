@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthCard from '../../components/AuthCard.tsx'
+import PasswordInput from '../../components/PasswordInput.tsx'
 import { api, errorMessage } from '../../lib/api.ts'
 
 export default function Login() {
@@ -41,7 +42,7 @@ export default function Login() {
           <p className="mx-auto mb-0 text-[.95rem] text-stone">Sign in to manage the catalog.</p>
         </div>
         <label className="field">Email<input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className="rounded-xl px-4 py-3" /></label>
-        <label className="field">Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="rounded-xl px-4 py-3" /></label>
+        <label className="field">Password<PasswordInput autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="rounded-xl px-4 py-3" /></label>
         <label className="flex cursor-pointer items-center gap-2 text-[.95rem]">
           <input type="checkbox" className="size-4 accent-leaf" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           Remember me for 30 days
