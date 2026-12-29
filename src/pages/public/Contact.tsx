@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import Leaf from '../../components/Leaf.tsx'
 import { InstagramIcon } from '../../components/SocialIcons.tsx'
 import { linkUrl } from '../../lib/format.ts'
-import { DELIVERY_HOURS, DELIVERY_NOTE, PAYMENT_METHODS, SHOP_INSTAGRAM_NAME, shopContact, telUrl } from '../../lib/shop-defaults.ts'
+import { DELIVERY_HOURS, DELIVERY_NOTE, PAYMENT_METHODS, SHOP_INSTAGRAM_NAME, SHOP_MAP_EMBED, SHOP_MAP_LINK, shopContact, telUrl } from '../../lib/shop-defaults.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 // Same type styles as the home page: serif headings over sans-serif text.
@@ -73,8 +73,17 @@ export default function Contact() {
               ))}
             </dl>
           </div>
-          {/* PLACEHOLDER: replace with an embedded map of the address */}
-          <div className="ph aspect-auto min-h-[280px] rounded-2xl px-6 text-center">Map to {address}</div>
+          <div className="flex flex-col gap-3">
+            <iframe
+              title={`Map showing the shop at ${address}`}
+              src={SHOP_MAP_EMBED}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="min-h-[320px] w-full flex-1 rounded-2xl border border-leaf/30 bg-white"
+            />
+            <a href={SHOP_MAP_LINK} target="_blank" rel="noopener noreferrer" className="btn btn-leaf self-start rounded-full px-[1.7em] py-[.8em]">Open in Google Maps</a>
+          </div>
         </div>
       </section>
     </>

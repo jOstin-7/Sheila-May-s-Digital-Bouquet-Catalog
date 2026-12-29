@@ -42,8 +42,9 @@ export default function Privacy() {
       title: 'Cookies',
       content: (
         <>
-          <p>This website does not use advertising or tracking cookies, and customers browsing the catalog are not given any cookie.</p>
+          <p>This website does not use advertising or tracking cookies, and this website itself gives customers browsing the catalog no cookie.</p>
           <p>When staff log in, the website sets one session cookie (<code>sm_session</code>) that keeps them logged in for up to 8 hours, or for 30 days if they choose “Remember me”. It is not readable by scripts on the page, and it is removed when they log out.</p>
+          <p>The Contact page shows a map from Google Maps. When it loads, Google receives information such as your IP address and may set its own cookies, under Google’s privacy policy.</p>
         </>
       ),
     },
