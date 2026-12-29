@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Temporary placeholder photos (public/hero). Swap in the shop's own photos later.
 const slides = [
@@ -10,14 +10,17 @@ const slides = [
   { src: '/hero/hero-6.jpg', alt: "Sheila May's Blossoms shop sign", position: 'center' },
 ]
 const SECONDS_PER_PHOTO = 5.5
+const SWIPE_DISTANCE = 40 // pixels a finger or mouse has to travel sideways to count as a swipe
 
 /**
  * Photo panel for the right side of the hero. On wide screens it takes 45% of the hero and sits flush
  * against the right edge, with a gradient that melts its left side into the hero background. On
- * smaller screens it becomes a strip under the text. The photos cross-fade one after another.
+ * smaller screens it becomes a strip under the text. The photos cross-fade one after another, and a
+ * swipe (or a mouse drag) left or right moves to the next or previous photo.
  */
 export default function HeroSlideshow() {
   const [index, setIndex] = useState(0)
+  const start = useRef<{ x: number; y: number } | null>(null)
 
   // Restarting the timer whenever the photo changes also gives a clicked dot a full turn.
   useEffect(() => {
@@ -25,11 +28,29 @@ export default function HeroSlideshow() {
     return () => window.clearInterval(id)
   }, [index])
 
+  const go = (step: number) => setIndex((i) => (i + step + slides.length) % slides.length)
+
   return (
     <div
       role="group"
       aria-label="Photos of our flowers"
-      className="relative order-last mt-10 -mb-14 h-72 w-full lg:absolute lg:inset-y-0 lg:right-0 lg:order-none lg:mt-0 lg:mb-0 lg:h-auto lg:w-[45%]"
+      onPointerDown={(e) => {
+        // The dots are buttons, so a press on one is a click, not the start of a swipe.
+        start.current = (e.target as Element).closest('button') ? null : { x: e.clientX, y: e.clientY }
+      }}
+      onPointerUp={(e) => {
+        const from = start.current
+        start.current = null
+        if (!from) return
+        const dx = e.clientX - from.x
+        const dy = e.clientY - from.y
+        // Mostly sideways only, so scrolling the page up and down never changes the photo.
+        if (Math.abs(dx) >= SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1)
+      }}
+      onPointerCancel={() => {
+        start.current = null
+      }}
+      className="relative touch-pan-y select-none order-last mt-10 -mb-14 h-72 w-full lg:absolute lg:inset-y-0 lg:right-0 lg:order-none lg:mt-0 lg:mb-0 lg:h-auto lg:w-[45%]"
     >
       <div className="absolute inset-0 overflow-hidden">
         {slides.map((s, i) => (
@@ -40,6 +61,7 @@ export default function HeroSlideshow() {
             aria-hidden={i !== index}
             loading={i === 0 ? 'eager' : 'lazy'}
             decoding="async"
+            draggable={false}
             style={{ objectPosition: s.position }}
             className={`absolute inset-0 size-full object-cover transition-opacity duration-[1400ms] ease-in-out motion-reduce:duration-0 ${i === index ? 'opacity-100' : 'opacity-0'}`}
           />
@@ -52,7 +74,7 @@ export default function HeroSlideshow() {
       </div>
       <span
         aria-hidden="true"
-        className="absolute bottom-4 left-4 z-10 grid size-[84px] place-items-center rounded-full bg-leaf text-center text-[.78rem] leading-[1.15] font-bold tracking-[.06em] text-white uppercase shadow-[0_6px_16px_rgba(31,95,70,.25)] lg:bottom-12 lg:left-0 lg:size-24 lg:-translate-x-1/2"
+        className="absolute bottom-4 left-4 z-10 grid size-[84px] place-items-center rounded-full bg-leaf text-center text-[.78rem] leading-[1.15] font-bold tracking-[.06em] text-white uppercase shadow-[0_6px_16px_rgba(76,127,107,.25)] lg:bottom-12 lg:left-0 lg:size-24 lg:-translate-x-1/2"
       >
         Fresh<br />every<br />morning
       </span>

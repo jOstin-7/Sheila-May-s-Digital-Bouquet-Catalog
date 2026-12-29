@@ -5,6 +5,7 @@ import { jwtSecret } from './auth.js'
 import { UPLOAD_DIR } from './uploads.js'
 import { adminRoutes } from './routes-admin.js'
 import { authRoutes } from './routes-auth.js'
+import { passwordRoutes } from './routes-password.js'
 import { publicRoutes } from './routes-public.js'
 import { HttpError } from './util.js'
 
@@ -20,6 +21,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }))
 
   app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', immutable: true, index: false, fallthrough: false }))
+  app.use('/api/auth', passwordRoutes)
   app.use('/api/auth', authRoutes)
   app.use('/api/admin', adminRoutes)
   app.use('/api', publicRoutes)

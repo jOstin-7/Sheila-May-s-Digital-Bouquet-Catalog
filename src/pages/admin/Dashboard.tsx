@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ReportButton from '../../components/ReportButton.tsx'
 import Insights from '../../components/Insights.tsx'
 import { PERIODS, type Period } from '../../lib/periods.ts'
 import TopArrangements from '../../components/TopArrangements.tsx'
@@ -43,14 +44,15 @@ export default function Dashboard() {
       </div>
       {/* One filter for everything below it */}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <span className="font-bold text-[#143f2f]">Show figures for</span>
+        <span className="font-bold text-leaf-dark">Show figures for</span>
         <div role="group" aria-label="Period" className="flex gap-1 rounded-full border border-leaf/30 bg-white p-1">
           {PERIODS.map((p) => (
-            <button key={p.id} type="button" aria-pressed={period.id === p.id} onClick={() => setPeriod(p)} className={`cursor-pointer rounded-full px-4 py-1.5 text-[.9rem] font-bold ${period.id === p.id ? 'bg-[#143f2f] text-white' : 'text-leaf hover:bg-leaf-tint'}`}>
+            <button key={p.id} type="button" aria-pressed={period.id === p.id} onClick={() => setPeriod(p)} className={`cursor-pointer rounded-full px-4 py-1.5 text-[.9rem] font-bold ${period.id === p.id ? 'bg-leaf-dark text-white' : 'text-leaf-dark hover:bg-leaf-tint'}`}>
               {p.label}
             </button>
           ))}
         </div>
+        <ReportButton period={period} />
       </div>
       <TopArrangements period={period} />
       <Insights period={period} />

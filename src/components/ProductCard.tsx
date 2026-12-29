@@ -9,7 +9,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
       onClick={() => trackEvent(p.id, 'card_click')}
       // A middle-click opens the arrangement in a new tab without firing onClick.
       onAuxClick={(e) => e.button === 1 && trackEvent(p.id, 'card_click')}
-      className="block min-w-0 rounded-xl border border-line bg-white p-2 transition-shadow sm:p-3 duration-200 hover:shadow-[0_8px_20px_rgba(138,22,72,.12)]"
+      className="mx-auto block w-[95%] min-w-0 sm:w-full rounded-xl border border-line bg-white p-2 transition-shadow sm:p-3 duration-200 hover:shadow-[0_8px_20px_rgba(138,22,72,.12)]"
     >
       {p.image ? (
         <img src={p.image} alt={p.name} loading="lazy" className="aspect-[4/5] w-full rounded-xs object-cover" />

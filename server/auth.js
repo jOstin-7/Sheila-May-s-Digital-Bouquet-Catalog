@@ -1,10 +1,12 @@
+import { createHmac } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { query } from './db.js'
 import { HttpError } from './util.js'
 
 const COOKIE = 'sm_session'
-const MAX_AGE_MS = 8 * 60 * 60 * 1000 // staff stay logged in for 8 hours
+const SHORT_SECONDS = 8 * 60 * 60 // without "Remember me": at most 8 hours, and gone when the browser closes
+const REMEMBER_SECONDS = 30 * 24 * 60 * 60 // with "Remember me": 30 days
 
 export function jwtSecret() {
   const secret = process.env.JWT_SECRET
@@ -25,13 +27,22 @@ function readCookie(req, name) {
   return null
 }
 
-export function startSession(res, user) {
-  const token = jwt.sign({ role: user.role }, jwtSecret(), { subject: String(user.id), expiresIn: '8h' })
+// Changes whenever the password does, so changing a password signs out every earlier session.
+export const passwordStamp = (hash) => createHmac('sha256', jwtSecret()).update(hash).digest('base64url').slice(0, 22)
+
+/** `user` needs id, role and hash (the stored password hash). */
+export function startSession(res, user, remember = false) {
+  const seconds = remember ? REMEMBER_SECONDS : SHORT_SECONDS
+  const token = jwt.sign({ role: user.role, pw: passwordStamp(user.hash), remember }, jwtSecret(), {
+    subject: String(user.id),
+    expiresIn: seconds,
+  })
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
-    maxAge: MAX_AGE_MS,
+    // Without maxAge the browser drops the cookie when it closes.
+    ...(remember && { maxAge: seconds * 1000 }),
     path: '/',
   })
 }
@@ -44,24 +55,38 @@ export function currentUser(req) {
   if (!token) return null
   try {
     const payload = jwt.verify(token, jwtSecret())
-    return { id: Number(payload.sub), role: payload.role }
+    return { id: Number(payload.sub), role: payload.role, pw: payload.pw, remember: payload.remember === true }
   } catch {
     return null
   }
 }
 
-/** Staff only. The account is looked up on every request, so a deleted or changed account takes effect at once. */
+/**
+ * The account behind the cookie, or null. It is looked up on every request, so an archived account,
+ * a changed role or a changed password takes effect at once.
+ */
+export async function sessionUser(req) {
+  const session = currentUser(req)
+  if (!session) return null
+  const { rows } = await query(
+    'SELECT Role AS role, Email AS email, Password_Hash AS hash FROM Users_table WHERE User_ID = $1 AND Archived_At IS NULL',
+    [session.id],
+  )
+  const user = rows[0]
+  if (!user || session.pw !== passwordStamp(user.hash)) return null
+  return { id: session.id, role: user.role, email: user.email, remember: session.remember }
+}
+
+/** Staff only. */
 export async function requireStaff(req, _res, next) {
-  const user = currentUser(req)
+  const user = await sessionUser(req)
   if (!user) return next(new HttpError(401, 'Please log in.'))
-  const { rows } = await query('SELECT Role AS role FROM Users_table WHERE User_ID = $1 AND Archived_At IS NULL', [user.id])
-  if (!rows[0]) return next(new HttpError(401, 'Please log in.'))
-  req.user = { id: user.id, role: rows[0].role }
+  req.user = user
   next()
 }
 
-/** The owner only. Use after requireStaff. */
-export function requireOwner(req, _res, next) {
-  if (req.user?.role !== 'owner') return next(new HttpError(403, 'Only the owner can do that.'))
+/** Admins only. Use after requireStaff. */
+export function requireAdmin(req, _res, next) {
+  if (req.user?.role !== 'admin') return next(new HttpError(403, 'Only an admin can do that.'))
   next()
 }

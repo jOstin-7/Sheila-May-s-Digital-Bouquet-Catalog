@@ -1,7 +1,8 @@
 import bcrypt from 'bcryptjs'
 import { Router } from 'express'
 import { query } from './db.js'
-import { checkPassword, currentUser, endSession, startSession } from './auth.js'
+import { checkPassword, currentUser, endSession, sessionUser, startSession } from './auth.js'
+import { logActivity } from './activity.js'
 import { HttpError, rateLimit } from './util.js'
 
 export const authRoutes = Router()
@@ -26,24 +27,31 @@ authRoutes.post(
     )
     const user = rows[0]
     const ok = await checkPassword(password, user?.hash ?? DUMMY_HASH)
-    if (!user || !ok) throw new HttpError(401, 'Wrong email or password.')
-    startSession(res, user)
+    if (!user || !ok) {
+      await logActivity({ userId: user?.id, email, action: 'Failed login', details: 'Wrong email or password' })
+      throw new HttpError(401, 'Wrong email or password.')
+    }
+    startSession(res, user, req.body?.remember === true)
+    await logActivity({ userId: user.id, email: user.email, action: 'Logged in' })
     res.json({ id: user.id, email: user.email, role: user.role })
   },
 )
 
-authRoutes.post('/logout', (_req, res) => {
+authRoutes.post('/logout', async (req, res) => {
+  const session = currentUser(req)
+  if (session) {
+    const { rows } = await query('SELECT Email AS email FROM Users_table WHERE User_ID = $1', [session.id])
+    if (rows[0]) await logActivity({ userId: session.id, email: rows[0].email, action: 'Logged out' })
+  }
   endSession(res)
   res.status(204).end()
 })
 
 authRoutes.get('/me', async (req, res) => {
-  const session = currentUser(req)
-  if (!session) throw new HttpError(401, 'Not logged in.')
-  const { rows } = await query('SELECT User_ID AS id, Email AS email, Role AS role FROM Users_table WHERE User_ID = $1 AND Archived_At IS NULL', [session.id])
-  if (!rows[0]) {
+  const user = await sessionUser(req)
+  if (!user) {
     endSession(res)
     throw new HttpError(401, 'Not logged in.')
   }
-  res.json(rows[0])
+  res.json({ id: user.id, email: user.email, role: user.role })
 })

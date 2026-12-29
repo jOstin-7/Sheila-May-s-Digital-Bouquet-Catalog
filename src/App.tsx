@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import BodyBlooms from './components/BodyBlooms.tsx'
 import RequireAuth from './components/RequireAuth.tsx'
@@ -11,21 +12,28 @@ import Contact from './pages/public/Contact.tsx'
 import Terms from './pages/public/Terms.tsx'
 import Privacy from './pages/public/Privacy.tsx'
 import NotFound from './pages/public/NotFound.tsx'
-import Login from './pages/admin/Login.tsx'
-import Dashboard from './pages/admin/Dashboard.tsx'
-import Analytics from './pages/admin/Analytics.tsx'
-import Products from './pages/admin/Products.tsx'
-import ProductForm from './pages/admin/ProductForm.tsx'
-import Options from './pages/admin/Options.tsx'
-import Present from './pages/admin/Present.tsx'
-import Archive from './pages/admin/Archive.tsx'
-import Accounts from './pages/admin/Accounts.tsx'
-import OwnerOnly from './components/OwnerOnly.tsx'
+import AdminOnly from './components/AdminOnly.tsx'
+import { PageLoader } from './components/Skeleton.tsx'
+
+// Staff pages are only needed by the few people who sign in, so visitors never download them.
+const Login = lazy(() => import('./pages/admin/Login.tsx'))
+const ForgotPassword = lazy(() => import('./pages/admin/ForgotPassword.tsx'))
+const Dashboard = lazy(() => import('./pages/admin/Dashboard.tsx'))
+const Analytics = lazy(() => import('./pages/admin/Analytics.tsx'))
+const Products = lazy(() => import('./pages/admin/Products.tsx'))
+const ProductForm = lazy(() => import('./pages/admin/ProductForm.tsx'))
+const Options = lazy(() => import('./pages/admin/Options.tsx'))
+const Present = lazy(() => import('./pages/admin/Present.tsx'))
+const Seasonal = lazy(() => import('./pages/admin/Seasonal.tsx'))
+const Archive = lazy(() => import('./pages/admin/Archive.tsx'))
+const Accounts = lazy(() => import('./pages/admin/Accounts.tsx'))
+const Activity = lazy(() => import('./pages/admin/Activity.tsx'))
 
 export default function App() {
   return (
     <>
     <BodyBlooms />
+    <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
@@ -38,6 +46,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="admin/login" element={<Login />} />
+      <Route path="admin/forgot" element={<ForgotPassword />} />
       <Route path="admin/present" element={<RequireAuth><Present /></RequireAuth>} />
       <Route path="admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
         <Route index element={<Dashboard />} />
@@ -47,9 +56,12 @@ export default function App() {
         <Route path="products/:id/edit" element={<ProductForm editing />} />
         <Route path="options" element={<Options />} />
         <Route path="archive" element={<Archive />} />
-        <Route path="accounts" element={<OwnerOnly><Accounts /></OwnerOnly>} />
+        <Route path="seasonal" element={<AdminOnly><Seasonal /></AdminOnly>} />
+        <Route path="accounts" element={<AdminOnly><Accounts /></AdminOnly>} />
+        <Route path="activity" element={<AdminOnly><Activity /></AdminOnly>} />
       </Route>
     </Routes>
+    </Suspense>
     </>
   )
 }

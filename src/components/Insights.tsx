@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { RowsSkeleton } from './Skeleton.tsx'
 import { useApi } from '../lib/api.ts'
 import type { Period } from '../lib/periods.ts'
 
@@ -176,7 +177,7 @@ export default function Insights({ period }: { period: Period }) {
   const { data, error } = useApi<Data>(`/admin/insights?range=${period.id}`)
   if (error) return <p role="alert" className="text-[#b42318]">{error}</p>
   // Figures from another period are not shown while the chosen one loads.
-  if (!data || data.range !== period.id) return <p className="mt-6 text-stone">Loading insights…</p>
+  if (!data || data.range !== period.id) return <div className="mt-6"><RowsSkeleton rows={4} /></div>
   return (
     <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div className="grid content-start gap-4">

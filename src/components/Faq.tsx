@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import Leaf from './Leaf.tsx'
 
-// PLACEHOLDER: questions are based on the creative brief. Replace the answers
-// (and any question) once the shop confirms them.
 const faqs = [
-  { q: 'How do I order an arrangement?', a: 'Choose a design from the catalog, then call or message the shop to order. Full steps to be confirmed.' },
-  { q: 'Can I order or pay on this website?', a: 'No. Orders and payments are arranged directly with the shop. Accepted payment methods to be confirmed.' },
+  { q: 'How do I order an arrangement?', a: 'Choose a design from the catalog, then message us the bouquet you picked to finalize your order. Settle full payment to confirm it.' },
+  { q: 'Can I order or pay on this website?', a: 'No. Orders and payments are arranged directly with the shop. We accept GCash, bank transfer (BPI and PSBank) and cash.' },
   { q: 'Do I need an account to browse?', a: 'No, you can browse the catalog without signing up.' },
-  { q: 'Do you make custom, made-to-order designs?', a: 'Yes. How far ahead to order and how pricing works to be confirmed.' },
+  { q: 'Do you make custom, made-to-order designs?', a: 'Yes. Same-day orders depend on flower availability, so please allow 5 to 7 days for your preferred flowers. Set your budget and we design around it, or tell us how many stems you want and we send a quotation.' },
   { q: 'Which occasions do you make arrangements for?', a: 'Birthdays, anniversaries, graduations, Valentine’s Day, Mother’s Day, weddings, funerals, inaugurations and ribbon cuttings. Details to be confirmed.' },
   { q: 'Can I search by price, flower type or color?', a: 'Yes. Use the filters in the catalog to narrow by occasion, price range, flower type or color.' },
   { q: 'How do I know if an arrangement is available?', a: 'Each arrangement is marked as available or out of stock. Please confirm with the shop when you order.' },
-  { q: 'Do you deliver, or can I pick up my order?', a: 'Delivery areas, fees, cut-off times and pickup hours to be confirmed.' },
+  { q: 'Do you deliver, or can I pick up my order?', a: 'Both. Delivery is in the morning (10:00 am – 12:00 pm) or afternoon (1:00 pm – 5:00 pm), with no exact time guaranteed. You can also pick up at the shop during store hours.' },
   { q: 'Can I include a message card?', a: 'Message card options and any charge to be confirmed.' },
-  { q: 'Where is the shop, and when is it open?', a: '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna. Store hours to be confirmed.' },
+  { q: 'Where is the shop, and when is it open?', a: '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna. Store hours are 9:00 AM – 6:00 PM.' },
 ]
 
 // Small fixed petals scattered around the leaf sprig above the heading.
@@ -45,12 +43,15 @@ export default function Faq() {
           <h2 id="faq-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Frequently asked questions</h2>
           <p className="mx-auto my-0 text-center text-stone">Quick answers before you call or message us.</p>
         </div>
-        {/* Two rows of five on wide screens; fewer across on smaller ones */}
-        <div className="grid grid-cols-1 items-start gap-3 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-5">
+        {/* Two rows of five on wide screens; fewer across on smaller ones. On the wide layout each card sits in a fixed-height
+            slot and an open answer grows down into the 105px space between the rows, so opening a question never pushes the
+            bottom row down. An answer taller than that gap floats over the top of the cards below it (the open slot is raised). */}
+        <div className="grid grid-cols-1 items-start gap-3 min-[560px]:grid-cols-2 min-[1100px]:grid-cols-5 min-[1100px]:gap-y-[105px]">
           {faqs.map((f, i) => {
             const isOpen = open.includes(f.q)
             return (
-              <div key={f.q} className={`rounded-t-3xl rounded-b-xl border bg-white transition-[border-color,box-shadow] duration-300 hover:border-magenta hover:shadow-[0_12px_24px_rgba(138,22,72,.14)] ${isOpen ? 'border-magenta' : 'border-magenta/30'}`}>
+              <div key={f.q} className={`min-[1100px]:h-[6.5rem] ${isOpen ? 'relative z-10' : ''}`}>
+              <div className={`rounded-t-3xl rounded-b-xl border bg-white transition-[border-color,box-shadow] duration-300 hover:border-magenta hover:shadow-[0_12px_24px_rgba(138,22,72,.14)] ${isOpen ? 'border-magenta' : 'border-magenta/30'}`}>
                 <button type="button" onClick={() => toggle(f.q)} aria-expanded={isOpen} aria-controls={`faq-answer-${i}`} className="w-full flex cursor-pointer flex-col items-center justify-between gap-2 rounded-t-3xl rounded-b-xl px-3 py-3 text-center font-serif text-[.98rem] min-[560px]:min-h-24 leading-snug text-ink hover:text-magenta">
                   <span className="my-auto">{f.q}</span>
                   <span className={`grid size-6 shrink-0 place-items-center rounded-full bg-blush font-sans text-[1.05rem] leading-none text-magenta transition-[rotate] duration-300 motion-reduce:transition-none ${isOpen ? 'rotate-45' : ''}`} aria-hidden="true">+</span>
@@ -61,6 +62,7 @@ export default function Faq() {
                     <p className="mx-3 mb-0 border-t border-line py-2.5 text-center text-[.85rem] text-stone">{f.a}</p>
                   </div>
                 </div>
+              </div>
               </div>
             )
           })}

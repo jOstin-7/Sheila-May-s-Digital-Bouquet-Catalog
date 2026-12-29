@@ -8,15 +8,20 @@ function Group({
   title,
   param,
   items,
+  startOpen = false,
 }: {
   title: string
   param: string
   items: Item[]
+  startOpen?: boolean
 }) {
   const [params, setParams] = useSearchParams()
   const selected = params.getAll(param)
-  // Closed to begin with, unless the address already has a choice from this group.
-  const [open, setOpen] = useState(selected.length > 0)
+  // Open to begin with for the top groups, and for any group the address already has a choice from.
+  const [hadChoice] = useState(selected.length > 0)
+  // Until the visitor opens or closes it themselves.
+  const [toggled, setToggled] = useState<boolean | null>(null)
+  const open = toggled ?? (startOpen || hadChoice)
   const id = `filter-${title.toLowerCase().replace(/\s+/g, '-')}`
 
   const toggle = (id: string) => {
@@ -35,7 +40,7 @@ function Group({
         className="filter-toggle"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setToggled(!open)}
       >
         <span>{title}</span>
         <svg className="filter-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -56,8 +61,7 @@ function Group({
   )
 }
 
-// `occasion` is set when the visitor arrived from an occasion link. It is already applied
-// as the filter, so the Occasion group is hidden instead of asking again.
+// `occasion` is set when one occasion is picked. The flower types then start open.
 export default function FilterPanel({ occasion }: { occasion?: { name: string } }) {
   const { options, error } = useSite()
   const [params, setParams] = useSearchParams()
@@ -115,10 +119,10 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
           The filter choices could not be loaded: {error}
         </p>
       )}
-      <Group title="Category" param="category" items={names(options.categories)} />
-      {!occasion && <Group title="Occasion" param="occasion" items={names(options.occasions)} />}
-      <Group title="Number of flowers" param="count" items={names(options.flowerCounts)} />
-      <Group title="Flower type" param="flower" items={names(options.flowerTypes)} />
+      <Group startOpen title="Category" param="category" items={names(options.categories)} />
+      <Group startOpen title="Occasion" param="occasion" items={names(options.occasions)} />
+      <Group startOpen title="Number of flowers" param="count" items={names(options.flowerCounts)} />
+      <Group startOpen={Boolean(occasion)} title="Flower type" param="flower" items={names(options.flowerTypes)} />
       <Group title="Color" param="color" items={names(options.colors)} />
       <Group title="Price range" param="price" items={options.priceRanges} />
       <button

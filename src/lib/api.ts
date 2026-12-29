@@ -49,7 +49,7 @@ export type Options = {
   priceRanges: { id: string; label: string }[]
 }
 export type Shop = { description: string; phone: string; messenger: string; address: string; hours: string }
-export type StaffUser = { id: number; email: string; role: 'owner' | 'florist' }
+export type StaffUser = { id: number; email: string; role: 'admin' | 'staff' }
 export type Account = StaffUser & { isYou: boolean }
 export type Dashboard = {
   arrangements: number
@@ -65,6 +65,19 @@ export type AnalyticsData = {
   byMonth: { label: string; views: number }[]
   needsPromotion: CountRow[]
 }
+
+export type SeasonalRow = {
+  id: number
+  name: string
+  message: string
+  theme: import('./seasonal-themes.ts').ThemeKey
+  occasionId: number
+  occasion: string
+  startsOn: string
+  endsOn: string
+  status: 'Scheduled' | 'Running' | 'Ended'
+}
+export type SeasonalSection = Omit<SeasonalRow, 'status'> & { products: Product[] }
 
 // ---------- Requests ----------
 

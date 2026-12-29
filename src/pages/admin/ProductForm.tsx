@@ -1,9 +1,11 @@
 import { postPhotos } from '../../lib/photos.ts'
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { RowsSkeleton } from '../../components/Skeleton.tsx'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture } from '../../lib/api.ts'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import FlowerIcon from '../../components/FlowerIcon.tsx'
+import PageLinkButton, { CopyLinkButton } from '../../components/PageLinkButton.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
 import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
@@ -112,7 +114,7 @@ function MultiDropdown({ label, items, selected, onToggle }: { label: string; it
         </svg>
       </button>
       {open && (
-        <div role="group" aria-label={label} className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-leaf/25 bg-white p-1.5 shadow-[0_10px_24px_rgba(31,95,70,.2)]">
+        <div role="group" aria-label={label} className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-leaf/25 bg-white p-1.5 shadow-[0_10px_24px_rgba(76,127,107,.2)]">
           {items.length === 0 && <p className="m-0 px-2 py-1 text-stone">None yet. Add one below.</p>}
           {items.map((i) => (
             <label key={i.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-[.9rem] hover:bg-leaf-tint">
@@ -306,7 +308,7 @@ function PagePreview({ form, photos, options }: PreviewProps) {
               <Fragment key={label}><dt>{label}</dt><dd>{names}</dd></Fragment>
             ))}
           </dl>
-          <span className="btn cursor-default">How to order</span>
+          <span className="btn btn-ghost cursor-default">How to order</span>
         </div>
       </div>
     </div>
@@ -434,7 +436,15 @@ function Editor({ initial }: { initial: AdminProduct }) {
 
   return (
     <>
-      <h1>{initial.id ? 'Edit arrangement' : 'Add arrangement'}</h1>
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="m-0">{initial.id ? 'Edit arrangement' : 'Add arrangement'}</h1>
+        {initial.id ? (
+          <div className="flex flex-wrap gap-2">
+            <PageLinkButton id={initial.id} />
+            <CopyLinkButton id={initial.id} />
+          </div>
+        ) : null}
+      </div>
       <div>
         <form onSubmit={save} className="panel compact-fields relative grid gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&_.field]:font-normal">
           <PanelTag>Arrangement information</PanelTag>
@@ -518,7 +528,7 @@ export default function ProductForm({ editing }: { editing: boolean }) {
   const { id } = useParams()
   const { data, error, loading } = useApi<AdminProduct>(editing ? `/admin/products/${id}` : null)
   if (!editing) return <Editor initial={blank} />
-  if (loading) return <p className="text-stone">Loading…</p>
+  if (loading) return <RowsSkeleton rows={8} />
   if (error || !data) {
     return (
       <>

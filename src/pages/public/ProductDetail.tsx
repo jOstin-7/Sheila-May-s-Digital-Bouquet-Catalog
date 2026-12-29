@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import AskSeller from '../../components/AskSeller.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
+import ZoomImage from '../../components/ZoomImage.tsx'
+import { ProductDetailSkeleton } from '../../components/Skeleton.tsx'
 import { trackEvent, useApi, type ProductDetail as Detail } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
 
@@ -36,7 +39,7 @@ function Arrangement({ p }: { p: Detail }) {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <div>
           {main ? (
-            <img src={main.src} alt={p.name} className="aspect-square w-full rounded-xs object-cover" />
+            <ZoomImage key={main.id} src={main.src} alt={p.name} className="aspect-square w-full rounded-xs" />
           ) : (
             <div className="ph aspect-square">No photo yet</div>
           )}
@@ -68,7 +71,7 @@ function Arrangement({ p }: { p: Detail }) {
             <Row label="Flower types" values={p.flowerTypes} />
             <Row label="Colors" values={p.colors} />
           </dl>
-          <Link to="/contact" className="btn" onClick={() => trackEvent(p.id, 'contact_click')}>How to order</Link>
+          <AskSeller id={p.id} name={p.name} price={p.price} />
         </div>
       </div>
       {p.related.length > 0 && (
@@ -86,7 +89,7 @@ function Arrangement({ p }: { p: Detail }) {
 export default function ProductDetail() {
   const { id } = useParams()
   const { data, error, loading } = useApi<Detail>(`/products/${id}`)
-  if (loading) return <div className="wrap py-10 text-stone">Loading…</div>
+  if (loading) return <ProductDetailSkeleton />
   if (error || !data) {
     return (
       <div className="wrap py-10">

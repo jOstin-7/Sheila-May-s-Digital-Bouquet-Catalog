@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react'
+import ReportButton from '../../components/ReportButton.tsx'
+import { RowsSkeleton } from '../../components/Skeleton.tsx'
 import { Link } from 'react-router-dom'
 import { useApi } from '../../lib/api.ts'
 import { PERIODS, type Period } from '../../lib/periods.ts'
@@ -21,8 +23,8 @@ type Overview = {
 
 // One colour per kind of activity, used in the tiles, the legend and the charts.
 const VIEW = '#b3205f'
-const CONTACT = '#1f5f46'
-const SLICES = ['#b3205f', '#1f5f46', '#d9a520', '#6b4fa3', '#2a8aa6', '#8f9aa3']
+const CONTACT = '#4c7f6b'
+const SLICES = ['#b3205f', '#4c7f6b', '#d9a520', '#6b4fa3', '#2a8aa6', '#8f9aa3']
 
 const sum = (rows: Day[], key: 'views' | 'contacts') => rows.reduce((t, r) => t + r[key], 0)
 const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '–')
@@ -69,7 +71,7 @@ function PeriodPicker({ period, onChange }: { period: Period; onChange: (p: Peri
           type="button"
           aria-pressed={period.id === p.id}
           onClick={() => onChange(p)}
-          className={`cursor-pointer rounded-full px-4 py-1.5 text-[.9rem] font-bold ${period.id === p.id ? 'bg-[#143f2f] text-white' : 'text-leaf hover:bg-leaf-tint'}`}
+          className={`cursor-pointer rounded-full px-4 py-1.5 text-[.9rem] font-bold ${period.id === p.id ? 'bg-leaf-dark text-white' : 'text-leaf-dark hover:bg-leaf-tint'}`}
         >
           {p.label}
         </button>
@@ -332,7 +334,7 @@ export default function Analytics() {
           <Card title="Where the interest goes" help="Share of views, by the tags your arrangements carry. Pick what to group by.">
             <div role="group" aria-label="Group by" className="mb-3 flex w-fit gap-1 rounded-full border border-leaf/30 bg-white p-1">
               {TAG_TABS.map((t) => (
-                <button key={t.key} type="button" aria-pressed={tagKey === t.key} onClick={() => setTagKey(t.key)} className={`cursor-pointer rounded-full px-3 py-1 text-[.85rem] font-bold ${tagKey === t.key ? 'bg-[#143f2f] text-white' : 'text-leaf hover:bg-leaf-tint'}`}>{t.label}</button>
+                <button key={t.key} type="button" aria-pressed={tagKey === t.key} onClick={() => setTagKey(t.key)} className={`cursor-pointer rounded-full px-3 py-1 text-[.85rem] font-bold ${tagKey === t.key ? 'bg-leaf-dark text-white' : 'text-leaf-dark hover:bg-leaf-tint'}`}>{t.label}</button>
               ))}
             </div>
             <Donut rows={current.tags[tagKey]} />
@@ -370,12 +372,13 @@ export default function Analytics() {
           <p className="m-0 text-stone">How visitors find and use your catalog.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-bold text-[#143f2f]">Show</span>
+          <span className="font-bold text-leaf-dark">Show</span>
           <PeriodPicker period={period} onChange={setPeriod} />
+          <ReportButton period={period} />
         </div>
       </div>
       {error && <p role="alert" className="text-[#b42318]">{error}</p>}
-      {!current && !error && <p role="status" className="mt-6 text-stone">Loading…</p>}
+      {!current && !error && <div className="mt-6"><RowsSkeleton rows={6} /></div>}
       {body}
     </>
   )

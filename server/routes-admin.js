@@ -1,16 +1,21 @@
 import { Router } from 'express'
 import { query, withTransaction } from './db.js'
-import { requireStaff } from './auth.js'
+import { requireStaff, requireAdmin } from './auth.js'
+import { activityRoutes, recordActivity } from './activity.js'
 import { archiveRoutes } from './routes-archive.js'
 import { accountRoutes } from './routes-accounts.js'
+import { seasonalRoutes } from './routes-seasonal.js'
 import { CARD_COLUMNS, catalogFilters, OPTION_TABLES } from './queries.js'
 import { looksLikeImage, removeUploadedFile, savePhoto, upload } from './uploads.js'
 import { HttpError, intId, parseProductBody } from './util.js'
 
 export const adminRoutes = Router()
 adminRoutes.use(requireStaff)
+adminRoutes.use(recordActivity)
+adminRoutes.use('/activity', activityRoutes)
 adminRoutes.use('/accounts', accountRoutes)
 adminRoutes.use('/archive', archiveRoutes)
+adminRoutes.use('/seasonal', seasonalRoutes)
 
 // Arrangements that are not archived, for queries that reach them through a link table.
 const LIVE_IDS = '(SELECT Arrangement_ID FROM Flower_Arrangement WHERE Archived_At IS NULL)'
@@ -351,7 +356,19 @@ adminRoutes.get('/analytics', async (_req, res) => {
 
 // The Analytics page: one call returns everything it draws for the chosen period.
 adminRoutes.get('/analytics/overview', async (req, res) => {
-  const range = periodOf(req)
+  res.json(await overview(periodOf(req)))
+})
+
+// The figures for the downloadable report. Only an admin may generate one.
+adminRoutes.get('/report', requireAdmin, async (req, res) => {
+  const [data, user] = await Promise.all([
+    overview(periodOf(req)),
+    query('SELECT Email AS email FROM Users_table WHERE User_ID = $1', [req.user.id]),
+  ])
+  res.json({ ...data, preparedBy: user.rows[0]?.email ?? '' })
+})
+
+async function overview(range) {
   const days = PERIODS[range] // a number from PERIODS, never from the request
   const since = `${DAY} > ${TODAY} - ${days}`
   const hourOf = `extract(hour from (n.Time_stamp ${SHOP_TIME}))::int`
@@ -403,7 +420,7 @@ adminRoutes.get('/analytics/overview', async (req, res) => {
       ),
     ),
   ])
-  res.json({
+  return {
     range,
     daily: daily.rows,
     weekday: weekday.rows,
@@ -411,8 +428,8 @@ adminRoutes.get('/analytics/overview', async (req, res) => {
     arrangements: arrangements.rows,
     byMonth: months.rows,
     tags: Object.fromEntries(TAGS.map((t, i) => [t.key, tags[i].rows])),
-  })
-})
+  }
+}
 
 // ---------- Dashboard insights ----------
 

@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS Users_table (
   User_ID       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   Email         VARCHAR(150) NOT NULL UNIQUE CHECK (Email = lower(Email)),
   Password_Hash VARCHAR(255) NOT NULL,              -- bcrypt hash, never plain text
-  Role          VARCHAR(10)  NOT NULL DEFAULT 'florist' CHECK (Role IN ('owner', 'florist'))
+  Role          VARCHAR(10)  NOT NULL DEFAULT 'staff' CHECK (Role IN ('admin', 'staff'))
 );
 
 CREATE TABLE IF NOT EXISTS Flower_Arrangement (
@@ -112,7 +112,7 @@ CREATE INDEX IF NOT EXISTS idx_arr_stems      ON Flower_Arrangement (Stem_Count)
 CREATE INDEX IF NOT EXISTS idx_arr_price      ON Flower_Arrangement (Price_Num);
 
 -- ---------- Archive ----------
--- "Deleting" in the staff pages sets Archived_At. Only the owner can restore or delete for good.
+-- "Deleting" in the staff pages sets Archived_At. Only an admin can restore or delete for good.
 ALTER TABLE Users_table         ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
 ALTER TABLE Flower_Arrangement  ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
 ALTER TABLE Arrangement_Picture ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ;
@@ -127,3 +127,26 @@ ALTER TABLE Category            ADD COLUMN IF NOT EXISTS Archived_At TIMESTAMPTZ
 ALTER TABLE Arrangement_Picture DROP CONSTRAINT IF EXISTS chk_pic_archived_not_primary;
 ALTER TABLE Arrangement_Picture ADD CONSTRAINT chk_pic_archived_not_primary
   CHECK (NOT (Is_Primary AND Archived_At IS NOT NULL));
+
+-- ---------- Activity log ----------
+CREATE TABLE IF NOT EXISTS Activity_Log (
+  Log_ID     INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  Logged_At  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  User_ID    INTEGER REFERENCES Users_table (User_ID) ON DELETE SET NULL,
+  User_Email VARCHAR(150) NOT NULL,          -- kept as text so the line still says who, even if the account is deleted later
+  Action     VARCHAR(80)  NOT NULL,
+  Details    VARCHAR(300) NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_activity_time ON Activity_Log (Logged_At DESC, Log_ID DESC);
+
+-- The themed seasonal section on the home page.
+CREATE TABLE IF NOT EXISTS Seasonal_Section (
+  Section_ID  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  Title       VARCHAR(80)  NOT NULL,
+  Message     VARCHAR(200) NOT NULL DEFAULT '',
+  Theme       VARCHAR(20)  NOT NULL,
+  Occasion_ID INTEGER      NOT NULL REFERENCES Occasion(Occasion_ID) ON DELETE CASCADE,
+  Starts_On   DATE         NOT NULL,
+  Ends_On     DATE         NOT NULL CHECK (Ends_On >= Starts_On),   -- the last day it shows
+  Archived_At TIMESTAMPTZ
+);
