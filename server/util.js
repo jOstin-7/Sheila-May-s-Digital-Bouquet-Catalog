@@ -34,6 +34,16 @@ export function parsePrice(value) {
   throw new HttpError(400, 'Price must be a number like 1450, or the word Sold.')
 }
 
+/** The optional discounted price. Empty, or a Sold arrangement, means no discount. */
+function parseDiscount(value, price) {
+  const text = String(value ?? '').replace(/[₱,\s]/g, '')
+  if (!text || price === 'Sold') return null
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(text) || Number(text) <= 0 || Number(text) >= Number(price)) {
+    throw new HttpError(400, 'Discounted price must be a number above 0 and lower than the price.')
+  }
+  return text
+}
+
 export function parseProductBody(body) {
   if (!body || typeof body !== 'object') throw new HttpError(400, 'Missing product details.')
   const name = String(body.name ?? '').trim()
@@ -47,10 +57,12 @@ export function parseProductBody(body) {
       throw new HttpError(400, 'Number of flowers must be a whole number above 0.')
     }
   }
+  const price = parsePrice(body.price)
   return {
     name,
     description: description || null,
-    price: parsePrice(body.price),
+    price,
+    discountPrice: parseDiscount(body.discountPrice, price),
     flowers,
     categoryIds: idList(body.categoryIds, 'category'),
     occasionIds: idList(body.occasionIds, 'occasion'),

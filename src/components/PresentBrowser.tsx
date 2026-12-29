@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApi, type Product } from '../lib/api.ts'
-import { formatPrice } from '../lib/format.ts'
 import { useSite } from '../lib/site-context.ts'
+import PriceTag from './PriceTag.tsx'
 
 type Picked = { category: string[]; occasion: string[]; flower: string[]; color: string[]; count: string[]; price: string[] }
 const none: Picked = { category: [], occasion: [], flower: [], color: [], count: [], price: [] }
@@ -138,7 +138,7 @@ export default function PresentBrowser({ currentId, onPick, onClose }: { current
                     <span className="grid aspect-[4/5] w-full place-items-center rounded-lg bg-leaf-tint text-[.8rem] text-stone">No photo yet</span>
                   )}
                   <span className="mt-1.5 line-clamp-2 text-[.8rem] font-bold leading-snug">{p.name}</span>
-                  <span className="block text-[.8rem] font-bold text-leaf">{formatPrice(p.price)}</span>
+                  <span className="block text-[.8rem] font-bold text-leaf"><PriceTag price={p.price} salePrice={p.salePrice} />{p.available === false && ' · Not available'}</span>
                 </button>
               </li>
             ))}

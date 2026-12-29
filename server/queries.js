@@ -4,7 +4,15 @@ import { list } from './util.js'
 // Column names are folded to lowercase by PostgreSQL, so everything is aliased to the names the front end uses.
 
 // Price is stored as text (it can be the word Sold), so it is read as a number only when it looks like one.
-const PRICE = "(CASE WHEN a.Price ~ '^[0-9]+(\\.[0-9]{1,2})?$' THEN a.Price::numeric END)"
+const FULL_PRICE = "(CASE WHEN a.Price ~ '^[0-9]+(\\.[0-9]{1,2})?$' THEN a.Price::numeric END)"
+
+// The discounted price, only while it is below a numeric price. NULL otherwise.
+const SALE = `(CASE WHEN a.Price ~ '^[0-9]+(\\.[0-9]{1,2})?$' THEN
+  CASE WHEN a.Discount_Price < a.Price::numeric THEN a.Discount_Price END END)`
+export const SALE_COLUMN = `regexp_replace(${SALE}::text, '\\.00$', '') AS "salePrice"`
+
+// What the customer pays, for the price filters.
+const PRICE = `COALESCE(${SALE}, ${FULL_PRICE})`
 
 export const PRICE_RANGES = [
   { id: 'under-500', label: 'Under ₱500', sql: `${PRICE} < 500` },
@@ -17,12 +25,24 @@ export const PRICE_RANGES = [
 export const STEM_COUNT_QUERY = `SELECT Stem_Count_ID AS id, Stem_Count_Name AS name, Min_Stems AS min, Max_Stems AS max
   FROM Stem_Count WHERE Archived_At IS NULL ORDER BY Min_Stems, Max_Stems NULLS LAST, Stem_Count_ID`
 
+// Flower types marked unavailable that an arrangement uses.
+const MISSING = `FROM Arrangement_flowers af JOIN Flower_type ft ON ft.Flower_ID = af.Flower_ID
+    WHERE af.Arrangement_ID = a.Arrangement_ID AND ft.Archived_At IS NULL AND NOT ft.Is_Available`
+
+// Available only if staff have not marked it otherwise and none of its flowers is unavailable.
+export const AVAILABILITY_COLUMNS = `
+  a.Is_Available AS "markedAvailable",
+  ARRAY(SELECT ft.Flower_Name ${MISSING} ORDER BY ft.Flower_ID) AS "missingFlowers",
+  (a.Is_Available AND NOT EXISTS (SELECT 1 ${MISSING})) AS available`
+
 /** Columns every arrangement card needs. Use with "FROM Flower_Arrangement a". */
 export const CARD_COLUMNS = `
   a.Arrangement_ID AS id,
   a.Arrangement_Name AS name,
   a.Price AS price,
+  ${SALE_COLUMN},
   a.Stem_Count AS flowers,
+  ${AVAILABILITY_COLUMNS},
   (SELECT p.Image_source FROM Arrangement_Picture p
     WHERE p.Arrangement_ID = a.Arrangement_ID AND p.Archived_At IS NULL ORDER BY p.Is_Primary DESC, p.Picture_ID LIMIT 1) AS image,
   ARRAY(SELECT c.Category_Name FROM Product_Category pc
@@ -41,7 +61,7 @@ export const OPTION_QUERIES = {
   occasions: lookup({ table: 'Occasion', id: 'Occasion_ID', name: 'Occasion_Name', link: 'Product_Occasion' }),
   flowerTypes: lookup({ table: 'Flower_type', id: 'Flower_ID', name: 'Flower_Name', link: 'Arrangement_flowers',
     // The photos staff uploaded for this flower, for the home page cards.
-    extra: ', ARRAY(SELECT p.Image_source FROM Flower_Picture p WHERE p.Flower_ID = t.Flower_ID AND p.Archived_At IS NULL ORDER BY p.Image_source) AS images',
+    extra: ', t.Is_Available AS available, ARRAY(SELECT p.Image_source FROM Flower_Picture p WHERE p.Flower_ID = t.Flower_ID AND p.Archived_At IS NULL ORDER BY p.Image_source) AS images',
   }),
   colors: lookup({ table: 'Color', id: 'Color_ID', name: 'Color_Name', link: 'Arrangement_Color' }),
 }

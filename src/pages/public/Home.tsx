@@ -101,7 +101,7 @@ export default function Home() {
   const { data: popular } = useApi<Product[]>('/products?sort=popular&limit=5')
   // Premium for now means priced above P1,000. Priciest first, padded to five cards with placeholders.
   const { data: pricey } = useApi<Product[]>('/products?price=1000-2000&price=over-2000')
-  const premium = [...(pricey ?? [])].sort((a, b) => Number(b.price) - Number(a.price)).slice(0, 5)
+  const premium = [...(pricey ?? [])].sort((a, b) => Number(b.salePrice ?? b.price) - Number(a.salePrice ?? a.price)).slice(0, 5)
   const premiumSlots: (Product | null)[] = Array.from({ length: 5 }, (_, i) => premium[i] ?? null)
   const orderOptions = [
     {

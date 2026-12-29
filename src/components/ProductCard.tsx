@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { trackEvent, type Product } from '../lib/api.ts'
-import { formatPrice } from '../lib/format.ts'
+import PriceTag from './PriceTag.tsx'
 
 export default function ProductCard({ product: p }: { product: Product }) {
   return (
@@ -17,7 +17,8 @@ export default function ProductCard({ product: p }: { product: Product }) {
         <div className="ph">No photo yet</div>
       )}
       <h3 className="mt-2 mb-0.5 line-clamp-2 text-[.9rem] leading-snug sm:mt-2.5 sm:text-[1.05rem]">{p.name}</h3>
-      <p className={`m-0 text-[.9rem] font-bold sm:text-base ${p.price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{formatPrice(p.price)}</p>
+      <p className={`m-0 text-[.9rem] font-bold sm:text-base ${p.price === 'Sold' ? 'text-stone' : 'text-magenta'}`}><PriceTag price={p.price} salePrice={p.salePrice} /></p>
+      {p.available === false && <p className="mb-0 text-[.8rem] font-bold text-[#b42318] sm:text-[.9rem]">Not available</p>}
       {p.flowers !== null && <p className="mb-0 text-[.8rem] text-stone sm:text-[.9rem]">{p.flowers} flowers</p>}
     </Link>
   )

@@ -41,6 +41,7 @@ adminRoutes.get('/products/:id', async (req, res) => {
   const { rows } = await query(
     `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name, COALESCE(a.Description, '') AS description,
             a.Price AS price, a.Stem_Count AS flowers,
+       COALESCE(regexp_replace(a.Discount_Price::text, '\\.00$', ''), '') AS "discountPrice",
        ARRAY(SELECT x.Category_ID FROM Product_Category x JOIN Category t ON t.Category_ID = x.Category_ID
              WHERE x.Arrangement_ID = a.Arrangement_ID AND t.Archived_At IS NULL) AS "categoryIds",
        ARRAY(SELECT x.Occasion_ID FROM Product_Occasion x JOIN Occasion t ON t.Occasion_ID = x.Occasion_ID
@@ -77,9 +78,9 @@ adminRoutes.post('/products', async (req, res) => {
   const p = parseProductBody(req.body)
   const id = await withTransaction(async (client) => {
     const { rows } = await client.query(
-      `INSERT INTO Flower_Arrangement (Arrangement_Name, Description, Price, Stem_Count)
-       VALUES ($1, $2, $3, $4) RETURNING Arrangement_ID AS id`,
-      [p.name, p.description, p.price, p.flowers],
+      `INSERT INTO Flower_Arrangement (Arrangement_Name, Description, Price, Stem_Count, Discount_Price)
+       VALUES ($1, $2, $3, $4, $5) RETURNING Arrangement_ID AS id`,
+      [p.name, p.description, p.price, p.flowers, p.discountPrice],
     )
     await saveLinks(client, rows[0].id, p)
     return rows[0].id
@@ -92,9 +93,9 @@ adminRoutes.put('/products/:id', async (req, res) => {
   const p = parseProductBody(req.body)
   await withTransaction(async (client) => {
     const { rowCount } = await client.query(
-      `UPDATE Flower_Arrangement SET Arrangement_Name = $2, Description = $3, Price = $4, Stem_Count = $5
+      `UPDATE Flower_Arrangement SET Arrangement_Name = $2, Description = $3, Price = $4, Stem_Count = $5, Discount_Price = $6
        WHERE Arrangement_ID = $1 AND Archived_At IS NULL`,
-      [id, p.name, p.description, p.price, p.flowers],
+      [id, p.name, p.description, p.price, p.flowers, p.discountPrice],
     )
     if (!rowCount) throw new HttpError(404, 'Arrangement not found.')
     await saveLinks(client, id, p)
@@ -107,6 +108,17 @@ adminRoutes.delete('/products/:id', async (req, res) => {
   if (!rowCount) throw new HttpError(404, 'Arrangement not found.')
   res.status(204).end()
 })
+
+// ---------- Availability
+const availability = (table, col) => async (req, res) => {
+  const { available } = req.body ?? {}
+  if (typeof available !== 'boolean') throw new HttpError(400, 'Say whether it is available.')
+  const { rowCount } = await query(`UPDATE ${table} SET Is_Available = $2 WHERE ${col} = $1 AND Archived_At IS NULL`, [intId(req.params.id), available])
+  if (!rowCount) throw new HttpError(404, 'Not found.')
+  res.status(204).end()
+}
+adminRoutes.put('/products/:id/availability', availability('Flower_Arrangement', 'Arrangement_ID'))
+adminRoutes.put('/flower-types/:id/availability', availability('Flower_type', 'Flower_ID'))
 
 // ---------- Photos ----------
 

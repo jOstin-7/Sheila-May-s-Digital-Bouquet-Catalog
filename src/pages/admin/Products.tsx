@@ -6,8 +6,8 @@ import PageLinkButton from '../../components/PageLinkButton.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
 import Thumb from '../../components/Thumb.tsx'
 import { api, errorMessage, useApi, type Option, type Product } from '../../lib/api.ts'
-import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
+import PriceTag from '../../components/PriceTag.tsx'
 
 const pillBtn = 'cursor-pointer rounded-full border border-leaf-dark bg-leaf-dark px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf'
 const pillDanger = 'cursor-pointer rounded-full border border-[#b42318] bg-[#b42318] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-[#8f1c13]'
@@ -29,7 +29,7 @@ function inRange(id: string, price: string) {
 
 /** The staff list of arrangements. Each column heading filters it. (The page's address still ends in /products.) */
 export default function Products() {
-  const { options } = useSite()
+  const { options, reload: reloadSite } = useSite()
   const navigate = useNavigate()
   const [ask, confirmDialog] = useConfirm()
   const [name, setName] = useState('')
@@ -55,7 +55,7 @@ export default function Products() {
       any(picked.flowerTypes, (c) => p.flowerTypes.includes(c)) &&
       any(picked.colors, (c) => p.colors.includes(c)) &&
       any(picked.counts, (id) => options.flowerCounts.some((g) => String(g.id) === id && p.flowers !== null && p.flowers >= g.min && (g.max === null || p.flowers <= g.max))) &&
-      any(picked.prices, (id) => inRange(id, p.price)),
+      any(picked.prices, (id) => inRange(id, p.salePrice ?? p.price)),
   )
 
   const named = (items: Option[]) => items.map((o) => ({ value: o.name, label: o.name }))
@@ -76,6 +76,31 @@ export default function Products() {
     setName('')
     setQuery('')
     setPicked(none)
+  }
+
+  async function setAvailable(path: string, available: boolean) {
+    setActionError('')
+    try {
+      await api.put(`/admin/${path}/availability`, { available })
+      reload()
+      reloadSite()
+    } catch (err) {
+      setActionError(errorMessage(err))
+    }
+  }
+
+  async function toggleFlower(f: Option) {
+    const out = f.available !== false
+    if (out) {
+      const ok = await ask({
+        title: `Mark ${f.name} unavailable?`,
+        message: `Every arrangement with ${f.name} will show as unavailable until you mark the flower available again.`,
+        confirmLabel: 'Mark unavailable',
+        danger: true,
+      })
+      if (!ok) return
+    }
+    await setAvailable(`flower-types/${f.id}`, !out)
   }
 
   async function remove(p: Product) {
@@ -106,6 +131,16 @@ export default function Products() {
         <PanelTag green>All arrangements</PanelTag>
         {error && <p role="alert" className="text-[#b42318]">{error}</p>}
         {actionError && <p role="alert" className="text-[#b42318]">{actionError}</p>}
+        {options.flowerTypes.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Flower availability">
+            <span className="w-full text-[.9rem] font-bold">Flowers in stock (click to change):</span>
+            {options.flowerTypes.map((f) => (
+              <button key={f.id} type="button" aria-pressed={f.available !== false} className={f.available === false ? pillDanger : pillBtn} onClick={() => toggleFlower(f)}>
+                {f.name}{f.available === false ? ': unavailable' : ''}
+              </button>
+            ))}
+          </div>
+        )}
         <input
           type="search"
           className="mb-3 max-w-[340px]"
@@ -149,6 +184,7 @@ export default function Products() {
                     ))}
                   </ColumnFilter>
                 ))}
+                <th>Availability</th>
                 <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -171,7 +207,18 @@ export default function Products() {
                     <td key={i}>{list.length ? list.join(', ') : <span className="text-stone">—</span>}</td>
                   ))}
                   <td>{p.flowers ?? ''}</td>
-                  <td>{formatPrice(p.price)}</td>
+                  <td><PriceTag price={p.price} salePrice={p.salePrice} /></td>
+                  <td>
+                    <button
+                      type="button"
+                      className={p.available ? pillBtn : pillDanger}
+                      title={p.markedAvailable ? 'Click to mark unavailable' : 'Click to mark available'}
+                      onClick={() => setAvailable(`products/${p.id}`, !p.markedAvailable)}
+                    >
+                      {p.available ? 'Available' : 'Not available'}
+                    </button>
+                    {!!p.missingFlowers?.length && <p className="m-0 mt-1 text-[.8rem] text-stone">No {p.missingFlowers.join(', ')}</p>}
+                  </td>
                   <td className="w-[1%] text-right">
                     <div className="flex flex-col items-stretch gap-1 text-center">
                     <Link to={`/admin/products/${p.id}/edit`} className={pillBtn}>Edit</Link>

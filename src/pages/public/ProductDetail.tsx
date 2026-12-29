@@ -5,7 +5,7 @@ import ProductCard from '../../components/ProductCard.tsx'
 import ZoomImage from '../../components/ZoomImage.tsx'
 import { ProductDetailSkeleton } from '../../components/Skeleton.tsx'
 import { trackEvent, useApi, type ProductDetail as Detail } from '../../lib/api.ts'
-import { formatPrice } from '../../lib/format.ts'
+import PriceTag from '../../components/PriceTag.tsx'
 
 function Row({ label, values }: { label: string; values: string[] }) {
   if (!values.length) return null
@@ -62,7 +62,8 @@ function Arrangement({ p }: { p: Detail }) {
         </div>
         <div>
           <h1>{p.name}</h1>
-          <p className={`mb-[.5em] text-[1.6rem] font-bold ${p.price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{formatPrice(p.price)}</p>
+          <p className={`mb-[.5em] text-[1.6rem] font-bold ${p.price === 'Sold' ? 'text-stone' : 'text-magenta'}`}><PriceTag price={p.price} salePrice={p.salePrice} /></p>
+          {p.available === false && <p className="mb-[.5em] font-bold text-[#b42318]">Currently not available</p>}
           {p.description && <p className="text-justify hyphens-auto whitespace-pre-line">{p.description}</p>}
           <dl className="my-5 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 [&_dt]:font-bold">
             {p.flowers !== null && <><dt>Number of flowers</dt><dd>{p.flowers}</dd></>}
@@ -71,7 +72,7 @@ function Arrangement({ p }: { p: Detail }) {
             <Row label="Flower types" values={p.flowerTypes} />
             <Row label="Colors" values={p.colors} />
           </dl>
-          <AskSeller id={p.id} name={p.name} price={p.price} />
+          <AskSeller id={p.id} name={p.name} price={p.salePrice ?? p.price} />
         </div>
       </div>
       {p.related.length > 0 && (

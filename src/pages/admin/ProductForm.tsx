@@ -7,11 +7,11 @@ import { useConfirm } from '../../components/ConfirmModal.tsx'
 import FlowerIcon from '../../components/FlowerIcon.tsx'
 import PageLinkButton, { CopyLinkButton } from '../../components/PageLinkButton.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
-import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
+import PriceTag from '../../components/PriceTag.tsx'
 
 const blank: AdminProduct = {
-  id: 0, name: '', description: '', price: '', flowers: null,
+  id: 0, name: '', description: '', price: '', discountPrice: '', flowers: null,
   categoryIds: [], occasionIds: [], flowerIds: [], colorIds: [], pictures: [],
 }
 
@@ -247,6 +247,13 @@ function previewPrice(value: string) {
   return /^\d+(\.\d{1,2})?$/.test(text) ? text : null
 }
 
+/** The discount to preview, only when it is below the price. */
+function previewSale(form: AdminProduct) {
+  const price = previewPrice(form.price)
+  const sale = previewPrice(form.discountPrice)
+  return price && sale && Number(sale) < Number(price) ? sale : null
+}
+
 /** The catalog card, as visitors will see it. */
 function CardPreview({ form, photos }: Omit<PreviewProps, 'options'>) {
   const price = previewPrice(form.price)
@@ -256,7 +263,7 @@ function CardPreview({ form, photos }: Omit<PreviewProps, 'options'>) {
       <div data-preview className="rounded-xl border border-line bg-white p-3">
         {photos[0] ? <img src={photos[0]} alt="" className="aspect-[4/5] w-full rounded-xs object-cover" /> : <div className="ph">No photo yet</div>}
         <h3 className="mt-2.5 mb-0.5 break-words">{form.name || 'Arrangement name'}</h3>
-        <p className={`m-0 font-bold ${price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{price ? formatPrice(price) : 'Price'}</p>
+        <p className={`m-0 font-bold ${price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{price ? <PriceTag price={price} salePrice={previewSale(form)} /> : 'Price'}</p>
         {form.flowers !== null && <p className="mb-0 text-[.9rem] text-stone">{form.flowers} flowers</p>}
       </div>
     </div>
@@ -300,7 +307,7 @@ function PagePreview({ form, photos, options }: PreviewProps) {
         </div>
         <div className="min-w-0 break-words">
           <p className="mb-[.5em] font-serif text-[length:clamp(1.5rem,2.2vw,2rem)] leading-[1.15]">{form.name || 'Arrangement name'}</p>
-          <p className={`mb-[.5em] text-[1.6rem] font-bold ${price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{price ? formatPrice(price) : 'Price'}</p>
+          <p className={`mb-[.5em] text-[1.6rem] font-bold ${price === 'Sold' ? 'text-stone' : 'text-magenta'}`}>{price ? <PriceTag price={price} salePrice={previewSale(form)} /> : 'Price'}</p>
           {form.description && <p className="text-justify hyphens-auto whitespace-pre-line">{form.description}</p>}
           <dl className="my-5 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 [&_dt]:font-bold">
             {form.flowers !== null && <><dt>Number of flowers</dt><dd>{form.flowers}</dd></>}
@@ -388,7 +395,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
     setBusy(true)
     setError('')
     const body = {
-      name: form.name, description: form.description, price: form.price,
+      name: form.name, description: form.description, price: form.price, discountPrice: form.discountPrice,
       flowers: form.flowers, categoryIds: form.categoryIds, occasionIds: form.occasionIds,
       flowerIds: form.flowerIds, colorIds: form.colorIds,
     }
@@ -489,6 +496,9 @@ function Editor({ initial }: { initial: AdminProduct }) {
           <div className="grid grid-cols-2 gap-3">
             <label className="field"><FieldName>Price in pesos</FieldName>
               <input type="text" inputMode="decimal" required placeholder="1450" value={form.price} onChange={(e) => set('price', e.target.value)} />
+            </label>
+            <label className="field col-span-2"><FieldName>Discounted price (optional)</FieldName>
+              <input type="text" inputMode="decimal" placeholder="Leave empty for no discount" value={form.discountPrice} onChange={(e) => set('discountPrice', e.target.value)} />
             </label>
             <label className="field"><FieldName>Number of flowers</FieldName>
               <input type="number" min={1} step={1} value={form.flowers ?? ''} onChange={(e) => set('flowers', e.target.value === '' ? null : Number(e.target.value))} />

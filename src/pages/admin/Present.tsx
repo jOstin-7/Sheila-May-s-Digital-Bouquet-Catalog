@@ -4,8 +4,8 @@ import FloatingPetals from '../../components/FloatingPetals.tsx'
 import PresentBrowser from '../../components/PresentBrowser.tsx'
 import ZoomImage from '../../components/ZoomImage.tsx'
 import { useApi, type Product, type ProductDetail } from '../../lib/api.ts'
-import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
+import PriceTag from '../../components/PriceTag.tsx'
 
 export default function Present() {
   const { options } = useSite()
@@ -102,7 +102,7 @@ export default function Present() {
         {p ? (
           <div className="self-center">
             <h1 data-preview className="mb-3 font-serif text-[length:clamp(2.2rem,4vw,4.2rem)] leading-[1.05] font-normal tracking-[-.01em]">{p.name}</h1>
-            <p className="mb-[.5em] font-serif text-[clamp(1.8rem,2.6vw,2.6rem)] text-[#f6c9dc] italic">{formatPrice(p.price)}</p>
+            <p className="mb-[.5em] font-serif text-[clamp(1.8rem,2.6vw,2.6rem)] text-[#f6c9dc] italic"><PriceTag price={p.price} salePrice={p.salePrice} /></p>
             <p>{[p.flowers !== null && `${p.flowers} flowers`, p.categories.join(', ')].filter(Boolean).join('. ')}</p>
             <p className="text-white/60">{index + 1} of {count}</p>
           </div>
