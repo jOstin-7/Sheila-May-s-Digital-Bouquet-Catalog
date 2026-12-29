@@ -5,6 +5,7 @@ import { activityRoutes, recordActivity } from './activity.js'
 import { archiveRoutes } from './routes-archive.js'
 import { accountRoutes } from './routes-accounts.js'
 import { seasonalRoutes } from './routes-seasonal.js'
+import { announcementRoutes } from './routes-announcement.js'
 import { CARD_COLUMNS, catalogFilters, OPTION_TABLES } from './queries.js'
 import { looksLikeImage, removeUploadedFile, savePhoto, upload } from './uploads.js'
 import { HttpError, intId, parseProductBody } from './util.js'
@@ -16,6 +17,7 @@ adminRoutes.use('/activity', activityRoutes)
 adminRoutes.use('/accounts', accountRoutes)
 adminRoutes.use('/archive', archiveRoutes)
 adminRoutes.use('/seasonal', seasonalRoutes)
+adminRoutes.use('/announcement', announcementRoutes)
 
 // Arrangements that are not archived, for queries that reach them through a link table.
 const LIVE_IDS = '(SELECT Arrangement_ID FROM Flower_Arrangement WHERE Archived_At IS NULL)'

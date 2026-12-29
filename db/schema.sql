@@ -150,3 +150,10 @@ CREATE TABLE IF NOT EXISTS Seasonal_Section (
   Ends_On     DATE         NOT NULL CHECK (Ends_On >= Starts_On),   -- the last day it shows
   Archived_At TIMESTAMPTZ
 );
+
+-- The scrolling announcement above the navbar.
+CREATE TABLE IF NOT EXISTS Announcement (
+  Announcement_ID SMALLINT     PRIMARY KEY DEFAULT 1 CHECK (Announcement_ID = 1),   -- only one row
+  Message         VARCHAR(200) NOT NULL DEFAULT '',                                  -- empty hides the bar
+  Updated_At      TIMESTAMPTZ  NOT NULL DEFAULT now()
+);

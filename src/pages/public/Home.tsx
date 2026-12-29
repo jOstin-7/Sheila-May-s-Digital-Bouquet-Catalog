@@ -120,7 +120,7 @@ export default function Home() {
   const flowers = useMemo(() => pickFlowers(options.flowerTypes), [options.flowerTypes])
   return (
     <>
-      <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">
+      <section className="relative isolate flex min-h-[calc(100svh-72px-var(--announce-h,0px))] flex-col justify-center overflow-hidden bg-blush py-14">
         <HeroSlideshow />
         <FloatingPetals />
         <div className="wrap-left pointer-events-none relative z-10 w-full">

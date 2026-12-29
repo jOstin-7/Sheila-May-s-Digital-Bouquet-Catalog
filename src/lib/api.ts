@@ -55,6 +55,7 @@ export type Options = {
   flowerCounts: FlowerCountGroup[]
   priceRanges: { id: string; label: string }[]
 }
+export type Announcement = { message: string }
 export type Shop = { description: string; phone: string; messenger: string; address: string; hours: string }
 export type StaffUser = { id: number; email: string; role: 'admin' | 'staff' }
 export type Account = StaffUser & { isYou: boolean }

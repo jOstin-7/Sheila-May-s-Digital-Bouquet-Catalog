@@ -29,6 +29,17 @@
   --animate-drift: drift 28s linear infinite;
   --animate-sway: sway 7s ease-in-out infinite;
 
+  /* Announcement: starts just past the right edge, ends just past the left one. */
+  --animate-marquee: marquee 20s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(100cqw);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
   @keyframes drift {
     from {
       transform: translateX(-8vw);

@@ -59,6 +59,7 @@ function describe(method, path) {
     return { action: `${plain} ${word(type)}`, type, id: /^\d+$/.test(c ?? '') ? Number(c) : null }
   }
   if (a === 'accounts') return simple('account', method === 'DELETE' ? 'Archived' : plain)
+  if (a === 'announcement') return { action: 'Edited announcement' }
   if (a === 'shop') return { action: 'Edited shop info' }
   if (a === 'archive' && Object.hasOwn(TYPES, b) && /^\d+$/.test(c ?? '')) {
     const type = b

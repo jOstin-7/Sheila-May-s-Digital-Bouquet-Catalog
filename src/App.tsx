@@ -25,6 +25,7 @@ const ProductForm = lazy(() => import('./pages/admin/ProductForm.tsx'))
 const Options = lazy(() => import('./pages/admin/Options.tsx'))
 const Present = lazy(() => import('./pages/admin/Present.tsx'))
 const Seasonal = lazy(() => import('./pages/admin/Seasonal.tsx'))
+const Announcement = lazy(() => import('./pages/admin/Announcement.tsx'))
 const Archive = lazy(() => import('./pages/admin/Archive.tsx'))
 const Accounts = lazy(() => import('./pages/admin/Accounts.tsx'))
 const Activity = lazy(() => import('./pages/admin/Activity.tsx'))
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="options" element={<Options />} />
         <Route path="archive" element={<Archive />} />
         <Route path="seasonal" element={<AdminOnly><Seasonal /></AdminOnly>} />
+        <Route path="announcement" element={<AdminOnly><Announcement /></AdminOnly>} />
         <Route path="accounts" element={<AdminOnly><Accounts /></AdminOnly>} />
         <Route path="activity" element={<AdminOnly><Activity /></AdminOnly>} />
       </Route>
