@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { linkUrl } from '../lib/format.ts'
-import { SHOP_NAME, SHOP_TAGLINE, shopContact } from '../lib/shop-defaults.ts'
+import { DELIVERY_HOURS, SHOP_NAME, SHOP_TAGLINE, shopContact, telUrl } from '../lib/shop-defaults.ts'
 import { useSite } from '../lib/site-context.ts'
 import Leaf from './Leaf.tsx'
+import { InstagramIcon } from './SocialIcons.tsx'
 
 const heading = 'mb-4 font-serif text-[1.2rem] font-normal text-[#f6c9dc]'
 const link = 'text-white/85 underline-offset-4 hover:text-white hover:underline'
@@ -16,7 +17,7 @@ const explore = [
 
 export default function Footer() {
   const { shop, options } = useSite()
-  const { address, facebook, phone, hours, hasPhone } = shopContact(shop)
+  const { address, facebook, instagram, phones, hours } = shopContact(shop)
   return (
     <footer className="relative isolate mt-10 overflow-hidden bg-leaf text-white">
       {/* A thin magenta-to-blush line along the top edge, and pale leaves in the corners */}
@@ -34,6 +35,7 @@ export default function Footer() {
             Ready-made bouquets and arrangements, made-to-order designs, and flowers for weddings,
             funerals, inaugurations and ribbon cuttings.
           </p>
+          <div className="flex flex-wrap gap-2">
           <a
             href={linkUrl(facebook)}
             target="_blank"
@@ -43,6 +45,16 @@ export default function Footer() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z" /></svg>
             Find us on Facebook
           </a>
+          <a
+            href={linkUrl(instagram)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-white/50 px-4 py-2 text-[.9rem] font-bold text-white hover:border-white hover:bg-white hover:text-leaf"
+          >
+            <InstagramIcon />
+            Instagram
+          </a>
+          </div>
         </div>
 
         <nav aria-label="Footer">
@@ -68,8 +80,10 @@ export default function Footer() {
             {address}
           </address>
           <dl className="m-0 grid gap-3 text-[.95rem]">
-            <div><dt className="font-bold text-white">Phone</dt><dd className="m-0 text-white/85">{hasPhone ? <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={link}>{phone}</a> : phone}</dd></div>
+            <div><dt className="font-bold text-white">Phone</dt><dd className="m-0 grid gap-0.5 text-white/85">{phones.map((p) => <a key={p} href={telUrl(p)} className={link}>{p}</a>)}</dd></div>
             <div><dt className="font-bold text-white">Store hours</dt><dd className="m-0 whitespace-pre-line text-white/85">{hours}</dd></div>
+            <div><dt className="font-bold text-white">Delivery</dt><dd className="m-0 text-white/85">{DELIVERY_HOURS.join(' · ')}</dd></div>
+            <div><dt className="font-bold text-white">We accept</dt><dd className="m-0 text-white/85">GCash, BPI and PSBank transfer, cash</dd></div>
           </dl>
           <p className="mt-4 mb-0 max-w-[38ch] rounded-xl bg-white/10 px-4 py-3 text-[.85rem] text-white/85">
             Orders are made by phone or Messenger. There is no online ordering or payment on this website.

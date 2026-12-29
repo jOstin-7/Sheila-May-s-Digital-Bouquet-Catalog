@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import Leaf from './Leaf.tsx'
 
-// PLACEHOLDER: questions are based on the creative brief. Replace the answers
-// (and any question) once the shop confirms them.
 const faqs = [
-  { q: 'How do I order an arrangement?', a: 'Choose a design from the catalog, then call or message the shop to order. Full steps to be confirmed.' },
-  { q: 'Can I order or pay on this website?', a: 'No. Orders and payments are arranged directly with the shop. Accepted payment methods to be confirmed.' },
+  { q: 'How do I order an arrangement?', a: 'Choose a design from the catalog, then message us the bouquet you picked to finalize your order. Settle full payment to confirm it.' },
+  { q: 'Can I order or pay on this website?', a: 'No. Orders and payments are arranged directly with the shop. We accept GCash, bank transfer (BPI and PSBank) and cash.' },
   { q: 'Do I need an account to browse?', a: 'No, you can browse the catalog without signing up.' },
-  { q: 'Do you make custom, made-to-order designs?', a: 'Yes. How far ahead to order and how pricing works to be confirmed.' },
+  { q: 'Do you make custom, made-to-order designs?', a: 'Yes. Same-day orders depend on flower availability, so please allow 5 to 7 days for your preferred flowers. Set your budget and we design around it, or tell us how many stems you want and we send a quotation.' },
   { q: 'Which occasions do you make arrangements for?', a: 'Birthdays, anniversaries, graduations, Valentine’s Day, Mother’s Day, weddings, funerals, inaugurations and ribbon cuttings. Details to be confirmed.' },
   { q: 'Can I search by price, flower type or color?', a: 'Yes. Use the filters in the catalog to narrow by occasion, price range, flower type or color.' },
   { q: 'How do I know if an arrangement is available?', a: 'Each arrangement is marked as available or out of stock. Please confirm with the shop when you order.' },
-  { q: 'Do you deliver, or can I pick up my order?', a: 'Delivery areas, fees, cut-off times and pickup hours to be confirmed.' },
+  { q: 'Do you deliver, or can I pick up my order?', a: 'Both. Delivery is in the morning (10:00 am – 12:00 pm) or afternoon (1:00 pm – 5:00 pm), with no exact time guaranteed. You can also pick up at the shop during store hours.' },
   { q: 'Can I include a message card?', a: 'Message card options and any charge to be confirmed.' },
-  { q: 'Where is the shop, and when is it open?', a: '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna. Store hours to be confirmed.' },
+  { q: 'Where is the shop, and when is it open?', a: '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna. Store hours are 9:00 AM – 6:00 PM.' },
 ]
 
 // Small fixed petals scattered around the leaf sprig above the heading.

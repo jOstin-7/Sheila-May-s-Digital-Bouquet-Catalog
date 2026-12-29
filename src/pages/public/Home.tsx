@@ -7,7 +7,9 @@ import Leaf from '../../components/Leaf.tsx'
 import SeasonalSection from '../../components/SeasonalSection.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import { ProductGridSkeleton } from '../../components/Skeleton.tsx'
+import { InstagramIcon } from '../../components/SocialIcons.tsx'
 import { useApi, type Option, type Product } from '../../lib/api.ts'
+import { DELIVERY_NOTE, SHOP_ADDRESS, SHOP_HOURS, SHOP_INSTAGRAM } from '../../lib/shop-defaults.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 // Shared by every card in the flower picker, including "Browse all", so they match:
@@ -104,13 +106,16 @@ export default function Home() {
   const orderOptions = [
     {
       title: 'Pickup',
-      note: shop.address ? `Pick up at the shop, ${shop.address}. Pickup hours to be confirmed.` : 'Pick up at the shop. Pickup hours to be confirmed.',
+      note: `Pick up at the shop, ${shop.address || SHOP_ADDRESS}. Open ${shop.hours || SHOP_HOURS}.`,
       icon: pickupIcon,
     },
-    { title: 'Delivery', note: 'Delivery areas, fees and cut-off times to be confirmed.', icon: deliveryIcon },
+    { title: 'Delivery', note: `Morning (10:00 am – 12:00 pm) or afternoon (1:00 pm – 5:00 pm). ${DELIVERY_NOTE}`, icon: deliveryIcon },
   ]
   // Social media pages for the bottom band.
-  const socials = [{ name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon }]
+  const socials = [
+    { name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon },
+    { name: 'Instagram', href: `https://${SHOP_INSTAGRAM}`, icon: <InstagramIcon /> },
+  ]
   // A new random set on every visit, so every flower gets its turn. With "Browse all" that makes 8 cards.
   const flowers = useMemo(() => pickFlowers(options.flowerTypes), [options.flowerTypes])
   return (
@@ -260,10 +265,9 @@ export default function Home() {
           <div className="wrap-wide relative z-10 flex flex-col items-center gap-3">
             <img src="/logo.png" alt="" className="block h-auto w-[min(70%,260px)]" width="800" height="491" loading="lazy" />
             <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.15] font-normal text-ink">Sheila May's Blossoms Flower &amp; Gift Shop</h2>
-            {/* TODO: confirm the founding year with the shop */}
             <p className="m-0 max-w-[60ch] text-balance font-serif text-[1.15rem] text-magenta italic">Bringing joy through beautiful handcrafted flowers since 1996.</p>
-            <p className="m-0 mt-2 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
-            {/* TODO: add more pages here (Instagram, TikTok, and so on) as the shop sets them up */}
+            <p className="m-0 mt-2 max-w-[46ch] text-stone">Follow us for the latest arrangements and shop updates, or send us a message.</p>
+            {/* To add another page (TikTok, say), add it to the socials list near the top of Home. */}
             <ul className="flex flex-wrap justify-center gap-3">
               {socials.map((l) => (
                 <li key={l.name}>

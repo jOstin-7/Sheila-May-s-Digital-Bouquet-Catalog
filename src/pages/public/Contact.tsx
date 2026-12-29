@@ -1,30 +1,34 @@
 import { Link } from 'react-router-dom'
 import Leaf from '../../components/Leaf.tsx'
+import { InstagramIcon } from '../../components/SocialIcons.tsx'
 import { linkUrl } from '../../lib/format.ts'
+import { DELIVERY_HOURS, DELIVERY_NOTE, PAYMENT_METHODS, SHOP_INSTAGRAM_NAME, shopContact, telUrl } from '../../lib/shop-defaults.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 // Same type styles as the home page: serif headings over sans-serif text.
 const heading = 'mb-4 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink'
 const body = 'max-w-none text-justify hyphens-auto text-stone'
 
-// From the creative brief: there is no cart, order form or online payment on this site.
+// There is no cart, order form or online payment on this site: orders are finalized by message.
 const steps = [
   { title: 'Browse the catalog', text: 'Filter by occasion, price range, flower type or color, and note the name of the arrangement you like.' },
-  { title: 'Call or message the shop', text: 'Send the arrangement name, the date you need it, your delivery details and the words for your message card.' },
-  { title: 'Wait for confirmation', text: 'The staff will review your request and confirm it with you. Payment is arranged directly with the shop, not on this website.' },
+  { title: 'Message us your chosen bouquet', text: 'Message us to finalize your order by sending the bouquet you chose, along with the date you need it and your delivery details.' },
+  { title: 'Settle full payment', text: `Settle full payment to confirm your order. We accept ${PAYMENT_METHODS}. Payment is made directly with the shop, not on this website.` },
 ]
 
 export default function Contact() {
   const { shop } = useSite()
-  // The address is from the creative brief and the page is the one linked on the home page.
-  // Saved shop details take over when there are any.
-  const address = shop.address || '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna'
-  const messenger = shop.messenger || 'facebook.com/FreshBlossomsLaguna'
+  // The shop's own details. Anything staff save later takes over.
+  const { address, facebook: messenger, instagram, phones, hours } = shopContact(shop)
+  const external = 'break-all text-magenta underline'
   const details = [
     { label: 'Address', value: <>{address}</> },
-    { label: 'Facebook and Messenger', value: <a href={linkUrl(messenger)} target="_blank" rel="noopener noreferrer" className="break-all text-magenta underline">{messenger}</a> },
-    { label: 'Phone', value: <>{shop.phone || 'Number to be confirmed. Please send a message for now.'}</> },
-    { label: 'Store hours', value: <>{shop.hours || 'To be confirmed. Please message the shop before visiting.'}</> },
+    { label: 'Phone', value: <>{phones.map((p, i) => <span key={p}>{i > 0 && ' / '}<a href={telUrl(p)} className="text-magenta underline">{p}</a></span>)}</> },
+    { label: 'Store hours', value: <>{hours}</> },
+    { label: 'Delivery hours', value: <>{DELIVERY_HOURS.join('\n')}{'\n'}{DELIVERY_NOTE}</> },
+    { label: 'Modes of payment', value: <>{PAYMENT_METHODS.charAt(0).toUpperCase() + PAYMENT_METHODS.slice(1)}</> },
+    { label: 'Facebook and Messenger', value: <a href={linkUrl(messenger)} target="_blank" rel="noopener noreferrer" className={external}>{messenger}</a> },
+    { label: 'Instagram', value: <a href={linkUrl(instagram)} target="_blank" rel="noopener noreferrer" className={`${external} inline-flex items-center gap-1.5`}><InstagramIcon size={16} />{SHOP_INSTAGRAM_NAME}</a> },
   ]
   return (
     <>
