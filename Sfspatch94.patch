@@ -1,0 +1,719 @@
+diff --git a/api/index.js b/api/index.js
+new file mode 100644
+index 0000000..a9a7efa
+--- /dev/null
++++ b/api/index.js
+@@ -0,0 +1,4 @@
++// Entry point on Vercel: every /api request is handled by the Express app.
++import { createApp } from '../server/app.js'
++
++export default createApp()
+diff --git a/package-lock.json b/package-lock.json
+index c9aac32..f67eca2 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,6 +8,7 @@
+       "name": "sheila-may-s-digital-bouquet-catalog",
+       "version": "0.0.0",
+       "dependencies": {
++        "@vercel/blob": "^3.0.1",
+         "bcryptjs": "^3.0.3",
+         "express": "^5.3.0",
+         "jsonwebtoken": "^9.0.3",
+@@ -1402,6 +1403,53 @@
+         "node": ">=16.20.0"
+       }
+     },
++    "node_modules/@vercel/blob": {
++      "version": "3.0.1",
++      "resolved": "https://registry.npmjs.org/@vercel/blob/-/blob-3.0.1.tgz",
++      "integrity": "sha512-UbVK+kefM/ViozGFO1KKEDmICC/6o/LNTYdS+yIbf3sM/S39Z54idEmqt7wgd58qXaIhbABha8T5b0y8hsSjyA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@vercel/oidc": "^6.0.4"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      }
++    },
++    "node_modules/@vercel/cli-config": {
++      "version": "0.6.4",
++      "resolved": "https://registry.npmjs.org/@vercel/cli-config/-/cli-config-0.6.4.tgz",
++      "integrity": "sha512-uzzTXQs08K3hrLRXQyk1d2D/5vc8+X4huEpi+p1q4kOka815Cruj2cuaQYeRqTOoxGSU6Vyzl7qTgEWq160g/Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "xdg-app-paths": "5.1.0",
++        "zod": "^4.6.6"
++      }
++    },
++    "node_modules/@vercel/cli-exec": {
++      "version": "2.0.4",
++      "resolved": "https://registry.npmjs.org/@vercel/cli-exec/-/cli-exec-2.0.4.tgz",
++      "integrity": "sha512-Fxduw9HQo3egHqXGwLKhHLFJDFpAyAqaCRVMo8X5iCqgeMvX6YUYVhXz9pelvGlnFi/izO0x8Bh8NyvBt3/qDw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "execa": "5.1.1"
++      },
++      "engines": {
++        "node": ">= 22"
++      }
++    },
++    "node_modules/@vercel/oidc": {
++      "version": "6.0.8",
++      "resolved": "https://registry.npmjs.org/@vercel/oidc/-/oidc-6.0.8.tgz",
++      "integrity": "sha512-bP/o0Uv2viZ8hy9sz+aRDszVC49Jr9Z1gGfpBuRLCJSmXVHuXa2GOE1R+zgHjw9NTEd0KwFm6GPK7KXEdWitCg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@vercel/cli-config": "0.6.4",
++        "@vercel/cli-exec": "2.0.4"
++      },
++      "engines": {
++        "node": ">= 22"
++      }
++    },
+     "node_modules/@vitejs/plugin-react": {
+       "version": "6.3.1",
+       "resolved": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.3.1.tgz",
+@@ -1587,6 +1635,20 @@
+         "node": ">=6.6.0"
+       }
+     },
++    "node_modules/cross-spawn": {
++      "version": "7.1.2",
++      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
++      "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
++      "license": "MIT",
++      "dependencies": {
++        "path-key": "^3.1.0",
++        "shebang-command": "^2.0.0",
++        "which": "^2.0.1"
++      },
++      "engines": {
++        "node": ">= 8"
++      }
++    },
+     "node_modules/csstype": {
+       "version": "3.2.4",
+       "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
+@@ -1731,6 +1793,29 @@
+         "node": ">= 0.6"
+       }
+     },
++    "node_modules/execa": {
++      "version": "5.1.1",
++      "resolved": "https://registry.npmjs.org/execa/-/execa-5.1.1.tgz",
++      "integrity": "sha512-8uSpZZocAZRBAPIEINJj3Lo9HyGitllczc27Eh5YYojjMFMn8yHMDMaUHE2Jqfq05D/wucwI4JGURyXt1vchyg==",
++      "license": "MIT",
++      "dependencies": {
++        "cross-spawn": "^7.0.3",
++        "get-stream": "^6.0.0",
++        "human-signals": "^2.1.0",
++        "is-stream": "^2.0.0",
++        "merge-stream": "^2.0.0",
++        "npm-run-path": "^4.0.1",
++        "onetime": "^5.1.2",
++        "signal-exit": "^3.0.3",
++        "strip-final-newline": "^2.0.0"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sindresorhus/execa?sponsor=1"
++      }
++    },
+     "node_modules/express": {
+       "version": "5.3.0",
+       "resolved": "https://registry.npmjs.org/express/-/express-5.3.0.tgz",
+@@ -1901,6 +1986,18 @@
+         "node": ">= 0.4"
+       }
+     },
++    "node_modules/get-stream": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/get-stream/-/get-stream-6.0.1.tgz",
++      "integrity": "sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
+     "node_modules/gopd": {
+       "version": "1.2.0",
+       "resolved": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
+@@ -1964,6 +2061,15 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
++    "node_modules/human-signals": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/human-signals/-/human-signals-2.1.0.tgz",
++      "integrity": "sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=10.17.0"
++      }
++    },
+     "node_modules/iconv-lite": {
+       "version": "0.7.3",
+       "resolved": "https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.3.tgz",
+@@ -2001,6 +2107,24 @@
+       "integrity": "sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ==",
+       "license": "MIT"
+     },
++    "node_modules/is-stream": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/is-stream/-/is-stream-2.0.1.tgz",
++      "integrity": "sha512-hFoiJiTl63nn+kstHGBtewWSKnQLpyb155KHheA1l39uvtO9nWIop1p3udqPcUd/xbF1VLMO4n7OI6p7RbngDg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/isexe": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz",
++      "integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==",
++      "license": "ISC"
++    },
+     "node_modules/jiti": {
+       "version": "2.7.0",
+       "resolved": "https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz",
+@@ -2401,6 +2525,12 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/merge-stream": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/merge-stream/-/merge-stream-2.0.0.tgz",
++      "integrity": "sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==",
++      "license": "MIT"
++    },
+     "node_modules/mime-db": {
+       "version": "1.54.0",
+       "resolved": "https://registry.npmjs.org/mime-db/-/mime-db-1.54.0.tgz",
+@@ -2426,6 +2556,15 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
++    "node_modules/mimic-fn": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/mimic-fn/-/mimic-fn-2.1.0.tgz",
++      "integrity": "sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
+     "node_modules/ms": {
+       "version": "2.1.3",
+       "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+@@ -2546,6 +2685,18 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
++    "node_modules/npm-run-path": {
++      "version": "4.0.1",
++      "resolved": "https://registry.npmjs.org/npm-run-path/-/npm-run-path-4.0.1.tgz",
++      "integrity": "sha512-S48WzZW777zhNIrn7gxOlISNAqi9ZC/uQFnRdbeIHhZhCA6UqpkOT8T1G7BvfdgP4Er8gF4sUbaS0i7QvIfCWw==",
++      "license": "MIT",
++      "dependencies": {
++        "path-key": "^3.0.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/object-inspect": {
+       "version": "1.14.0",
+       "resolved": "https://registry.npmjs.org/object-inspect/-/object-inspect-1.14.0.tgz",
+@@ -2583,6 +2734,30 @@
+         "wrappy": "1"
+       }
+     },
++    "node_modules/onetime": {
++      "version": "5.1.2",
++      "resolved": "https://registry.npmjs.org/onetime/-/onetime-5.1.2.tgz",
++      "integrity": "sha512-kbpaSSGJTWdAY5KPVeMOKXSrPtr8C8C7wodJbcsd51jRnmD+GZu8Y0VoU6Dm5Z4vWr0Ig/1NKuWRKf7j5aaYSg==",
++      "license": "MIT",
++      "dependencies": {
++        "mimic-fn": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=6"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/os-paths": {
++      "version": "4.4.0",
++      "resolved": "https://registry.npmjs.org/os-paths/-/os-paths-4.4.0.tgz",
++      "integrity": "sha512-wrAwOeXp1RRMFfQY8Sy7VaGVmPocaLwSFOYCGKSyo8qmJ+/yaafCl5BCA1IQZWqFSRBrKDYFeR9d/VyQzfH/jg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">= 6.0"
++      }
++    },
+     "node_modules/oxlint": {
+       "version": "1.98.0",
+       "resolved": "https://registry.npmjs.org/oxlint/-/oxlint-1.98.0.tgz",
+@@ -2641,6 +2816,15 @@
+         "node": ">= 0.8"
+       }
+     },
++    "node_modules/path-key": {
++      "version": "3.1.1",
++      "resolved": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz",
++      "integrity": "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/path-to-regexp": {
+       "version": "8.4.2",
+       "resolved": "https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-8.4.2.tgz",
+@@ -3108,6 +3292,27 @@
+       "integrity": "sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==",
+       "license": "ISC"
+     },
++    "node_modules/shebang-command": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz",
++      "integrity": "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==",
++      "license": "MIT",
++      "dependencies": {
++        "shebang-regex": "^3.0.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/shebang-regex": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz",
++      "integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/side-channel": {
+       "version": "1.1.1",
+       "resolved": "https://registry.npmjs.org/side-channel/-/side-channel-1.1.1.tgz",
+@@ -3180,6 +3385,12 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/signal-exit": {
++      "version": "3.0.7",
++      "resolved": "https://registry.npmjs.org/signal-exit/-/signal-exit-3.0.7.tgz",
++      "integrity": "sha512-wnD2ZE+l+SPC/uoS0vXeE9L1+0wuaMqKlfz9AMUo38JsyLSBWSFcHR1Rri62LZc12vLr1gb3jl7iwQhgwpAbGQ==",
++      "license": "ISC"
++    },
+     "node_modules/source-map-js": {
+       "version": "1.3.0",
+       "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
+@@ -3216,6 +3427,15 @@
+         "node": ">=10.0.0"
+       }
+     },
++    "node_modules/strip-final-newline": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/strip-final-newline/-/strip-final-newline-2.0.0.tgz",
++      "integrity": "sha512-BrpvfNAE3dcvq7ll3xVumzjKjZQ5tI1sEUIKr3Uoks0XUl45St3FlatVqef9prk4jRDzhW6WZg+3bk93y6pLjA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
+     "node_modules/tailwindcss": {
+       "version": "4.3.5",
+       "resolved": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz",
+@@ -3420,12 +3640,51 @@
+         }
+       }
+     },
++    "node_modules/which": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/which/-/which-2.0.2.tgz",
++      "integrity": "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==",
++      "license": "ISC",
++      "dependencies": {
++        "isexe": "^2.0.0"
++      },
++      "bin": {
++        "node-which": "bin/node-which"
++      },
++      "engines": {
++        "node": ">= 8"
++      }
++    },
+     "node_modules/wrappy": {
+       "version": "1.0.2",
+       "resolved": "https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz",
+       "integrity": "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==",
+       "license": "ISC"
+     },
++    "node_modules/xdg-app-paths": {
++      "version": "5.1.0",
++      "resolved": "https://registry.npmjs.org/xdg-app-paths/-/xdg-app-paths-5.1.0.tgz",
++      "integrity": "sha512-RAQ3WkPf4KTU1A8RtFx3gWywzVKe00tfOPFfl2NDGqbIFENQO4kqAJp7mhQjNj/33W5x5hiWWUdyfPq/5SU3QA==",
++      "license": "MIT",
++      "dependencies": {
++        "xdg-portable": "^7.0.0"
++      },
++      "engines": {
++        "node": ">=6"
++      }
++    },
++    "node_modules/xdg-portable": {
++      "version": "7.3.0",
++      "resolved": "https://registry.npmjs.org/xdg-portable/-/xdg-portable-7.3.0.tgz",
++      "integrity": "sha512-sqMMuL1rc0FmMBOzCpd0yuy9trqF2yTTVe+E9ogwCSWQCdDEtQUwrZPT6AxqtsFGRNxycgncbP/xmOOSPw5ZUw==",
++      "license": "MIT",
++      "dependencies": {
++        "os-paths": "^4.0.1"
++      },
++      "engines": {
++        "node": ">= 6.0"
++      }
++    },
+     "node_modules/xtend": {
+       "version": "4.0.2",
+       "resolved": "https://registry.npmjs.org/xtend/-/xtend-4.0.2.tgz",
+@@ -3434,6 +3693,15 @@
+       "engines": {
+         "node": ">=0.4"
+       }
++    },
++    "node_modules/zod": {
++      "version": "4.6.7",
++      "resolved": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
++      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==",
++      "license": "MIT",
++      "funding": {
++        "url": "https://github.com/sponsors/colinhacks"
++      }
+     }
+   }
+ }
+diff --git a/package.json b/package.json
+index 1aa9113..870cdac 100644
+--- a/package.json
++++ b/package.json
+@@ -15,6 +15,7 @@
+     "user:create": "node --env-file-if-exists=.env server/scripts/create-user.js"
+   },
+   "dependencies": {
++    "@vercel/blob": "^3.0.1",
+     "bcryptjs": "^3.0.3",
+     "express": "^5.3.0",
+     "jsonwebtoken": "^9.0.3",
+diff --git a/server/db.js b/server/db.js
+index 33b9dc1..642b387 100644
+--- a/server/db.js
++++ b/server/db.js
+@@ -1,6 +1,6 @@
+ import pg from 'pg'
+ 
+-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
++export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: process.env.VERCEL ? 3 : 10 })
+ 
+ export const query = (text, params) => pool.query(text, params)
+ 
+diff --git a/server/routes-admin.js b/server/routes-admin.js
+index 2a6f6d2..3d01871 100644
+--- a/server/routes-admin.js
++++ b/server/routes-admin.js
+@@ -3,9 +3,8 @@ import { query, withTransaction } from './db.js'
+ import { requireStaff } from './auth.js'
+ import { accountRoutes } from './routes-accounts.js'
+ import { CARD_COLUMNS, catalogFilters, OPTION_TABLES } from './queries.js'
+-import { looksLikeImage, removeUploadedFile, upload } from './uploads.js'
++import { looksLikeImage, removeUploadedFile, savePhoto, upload } from './uploads.js'
+ import { HttpError, intId, parseProductBody } from './util.js'
+-import fs from 'node:fs'
+ 
+ export const adminRoutes = Router()
+ adminRoutes.use(requireStaff)
+@@ -93,7 +92,7 @@ adminRoutes.delete('/products/:id', async (req, res) => {
+   const pics = await query('SELECT Image_source AS src FROM Arrangement_Picture WHERE Arrangement_ID = $1', [id])
+   const { rowCount } = await query('DELETE FROM Flower_Arrangement WHERE Arrangement_ID = $1', [id])
+   if (!rowCount) throw new HttpError(404, 'Arrangement not found.')
+-  pics.rows.forEach((r) => removeUploadedFile(r.src))
++  await Promise.all(pics.rows.map((r) => removeUploadedFile(r.src)))
+   res.status(204).end()
+ })
+ 
+@@ -103,20 +102,22 @@ const PICTURE_COLUMNS = 'Picture_ID AS id, Image_source AS src, Is_Primary AS "i
+ 
+ adminRoutes.post('/products/:id/pictures', upload.array('photos', 10), async (req, res) => {
+   const files = req.files ?? []
+-  const discard = () => files.forEach((f) => fs.rm(f.path, { force: true }, () => {}))
++  const saved = []
++  const discard = () => Promise.all([...saved, ...files.map((f) => f.filename && `/uploads/${f.filename}`)].map(removeUploadedFile))
+   try {
+     const id = intId(req.params.id)
+     if (!files.length) throw new HttpError(400, 'Choose at least one photo.')
+     if (!files.every(looksLikeImage)) throw new HttpError(400, 'One of the files is not a real image.')
++    for (const f of files) saved.push(await savePhoto(f))
+     const pictures = await withTransaction(async (client) => {
+       const exists = await client.query('SELECT 1 FROM Flower_Arrangement WHERE Arrangement_ID = $1 FOR UPDATE', [id])
+       if (!exists.rowCount) throw new HttpError(404, 'Arrangement not found.')
+       const has = await client.query('SELECT 1 FROM Arrangement_Picture WHERE Arrangement_ID = $1 AND Is_Primary', [id])
+       let needsPrimary = !has.rowCount
+-      for (const f of files) {
++      for (const src of saved) {
+         await client.query('INSERT INTO Arrangement_Picture (Arrangement_ID, Image_source, Is_Primary) VALUES ($1, $2, $3)', [
+           id,
+-          `/uploads/${f.filename}`,
++          src,
+           needsPrimary,
+         ])
+         needsPrimary = false
+@@ -125,7 +126,7 @@ adminRoutes.post('/products/:id/pictures', upload.array('photos', 10), async (re
+     })
+     res.status(201).json(pictures)
+   } catch (err) {
+-    discard()
++    await discard()
+     throw err
+   }
+ })
+@@ -158,7 +159,7 @@ adminRoutes.delete('/pictures/:id', async (req, res) => {
+     }
+     return rows[0].src
+   })
+-  removeUploadedFile(src)
++  await removeUploadedFile(src)
+   res.status(204).end()
+ })
+ 
+@@ -171,21 +172,23 @@ adminRoutes.get('/flower-pictures', async (_req, res) => {
+ 
+ adminRoutes.post('/flower-types/:id/pictures', upload.array('photos', 10), async (req, res) => {
+   const files = req.files ?? []
+-  const discard = () => files.forEach((f) => fs.rm(f.path, { force: true }, () => {}))
++  const saved = []
++  const discard = () => Promise.all([...saved, ...files.map((f) => f.filename && `/uploads/${f.filename}`)].map(removeUploadedFile))
+   try {
+     const id = intId(req.params.id)
+     if (!files.length) throw new HttpError(400, 'Choose at least one photo.')
+     if (!files.every(looksLikeImage)) throw new HttpError(400, 'One of the files is not a real image.')
++    for (const f of files) saved.push(await savePhoto(f))
+     await withTransaction(async (client) => {
+       const exists = await client.query('SELECT 1 FROM Flower_type WHERE Flower_ID = $1 FOR UPDATE', [id])
+       if (!exists.rowCount) throw new HttpError(404, 'Flower type not found.')
+-      for (const f of files) {
+-        await client.query('INSERT INTO Flower_Picture (Flower_ID, Image_source) VALUES ($1, $2)', [id, `/uploads/${f.filename}`])
++      for (const src of saved) {
++        await client.query('INSERT INTO Flower_Picture (Flower_ID, Image_source) VALUES ($1, $2)', [id, src])
+       }
+     })
+     res.status(201).end()
+   } catch (err) {
+-    discard()
++    await discard()
+     throw err
+   }
+ })
+@@ -193,7 +196,7 @@ adminRoutes.post('/flower-types/:id/pictures', upload.array('photos', 10), async
+ adminRoutes.delete('/flower-pictures/:id', async (req, res) => {
+   const { rows } = await query('DELETE FROM Flower_Picture WHERE Picture_ID = $1 RETURNING Image_source AS src', [intId(req.params.id)])
+   if (!rows[0]) throw new HttpError(404, 'Photo not found.')
+-  removeUploadedFile(rows[0].src)
++  await removeUploadedFile(rows[0].src)
+   res.status(204).end()
+ })
+ 
+@@ -286,7 +289,7 @@ adminRoutes.delete('/options/:kind/:id', async (req, res) => {
+     : []
+   const { rowCount } = await query(`DELETE FROM ${t.table} WHERE ${t.id} = $1`, [id])
+   if (!rowCount) throw new HttpError(404, 'Not found.')
+-  pics.forEach((r) => removeUploadedFile(r.src))
++  await Promise.all(pics.map((r) => removeUploadedFile(r.src)))
+   res.status(204).end()
+ })
+ 
+diff --git a/server/uploads.js b/server/uploads.js
+index 6b000af..c7046a6 100644
+--- a/server/uploads.js
++++ b/server/uploads.js
+@@ -2,18 +2,25 @@ import fs from 'node:fs'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import multer from 'multer'
++import { del, put } from '@vercel/blob'
+ import { HttpError } from './util.js'
+ 
+ export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || 'uploads')
+-fs.mkdirSync(UPLOAD_DIR, { recursive: true })
++// Vercel has no lasting disk, so photos go to Vercel Blob there. Elsewhere they stay in UPLOAD_DIR.
++const USE_BLOB = Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID)
++if (!USE_BLOB && !process.env.VERCEL) fs.mkdirSync(UPLOAD_DIR, { recursive: true })
+ 
+ const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' }
+ 
++const newName = (file) => `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${EXT[file.mimetype]}`
++
+ export const upload = multer({
+-  storage: multer.diskStorage({
+-    destination: UPLOAD_DIR,
+-    filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${EXT[file.mimetype]}`),
+-  }),
++  storage: USE_BLOB
++    ? multer.memoryStorage()
++    : multer.diskStorage({
++        destination: UPLOAD_DIR,
++        filename: (_req, file, cb) => cb(null, newName(file)),
++      }),
+   limits: { fileSize: 8 * 1024 * 1024, files: 10 },
+   fileFilter: (_req, file, cb) =>
+     EXT[file.mimetype] ? cb(null, true) : cb(new HttpError(400, 'Photos must be JPG, PNG, WebP or GIF images.')),
+@@ -21,10 +28,13 @@ export const upload = multer({
+ 
+ /** True when the file's first bytes really are an image (the browser's mime type can be faked). */
+ export function looksLikeImage(file) {
+-  const fd = fs.openSync(file.path, 'r')
+-  const head = Buffer.alloc(12)
+-  fs.readSync(fd, head, 0, 12, 0)
+-  fs.closeSync(fd)
++  let head = file.buffer
++  if (!head) {
++    head = Buffer.alloc(12)
++    const fd = fs.openSync(file.path, 'r')
++    fs.readSync(fd, head, 0, 12, 0)
++    fs.closeSync(fd)
++  }
+   const ascii = (a, b) => head.toString('latin1', a, b)
+   return (
+     (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) || // jpeg
+@@ -34,8 +44,19 @@ export function looksLikeImage(file) {
+   )
+ }
+ 
+-export function removeUploadedFile(imageSource) {
+-  if (!imageSource?.startsWith('/uploads/')) return
+-  const file = path.join(UPLOAD_DIR, path.basename(imageSource))
+-  fs.rm(file, { force: true }, () => {})
++/** Keeps one checked photo and returns the address to store in the database. */
++export async function savePhoto(file) {
++  if (!USE_BLOB) return `/uploads/${file.filename}`
++  const blob = await put(`uploads/${newName(file)}`, file.buffer, { access: 'public', contentType: file.mimetype })
++  return blob.url
++}
++
++/** Removes a stored photo. A failure is logged and never fails the request. */
++export async function removeUploadedFile(imageSource) {
++  try {
++    if (imageSource?.startsWith('/uploads/')) await fs.promises.rm(path.join(UPLOAD_DIR, path.basename(imageSource)), { force: true })
++    else if (USE_BLOB && imageSource?.includes('.blob.vercel-storage.com/')) await del(imageSource)
++  } catch (err) {
++    console.error('Could not remove photo:', err.message)
++  }
+ }
+diff --git a/src/components/FlowerTypes.tsx b/src/components/FlowerTypes.tsx
+index a9160aa..d9a4db6 100644
+--- a/src/components/FlowerTypes.tsx
++++ b/src/components/FlowerTypes.tsx
+@@ -1,3 +1,4 @@
++import { postPhotos } from '../lib/photos.ts'
+ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+ import { api, errorMessage, type Option } from '../lib/api.ts'
+ import FlowerIcon from './FlowerIcon.tsx'
+@@ -9,9 +10,7 @@ type FlowerPicture = { id: number; flowerId: number; src: string }
+ const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
+ 
+ function uploadPhotos(flowerId: number, files: File[]) {
+-  const data = new FormData()
+-  files.forEach((f) => data.append('photos', f))
+-  return api.post(`/admin/flower-types/${flowerId}/pictures`, data)
++  return postPhotos(`/admin/flower-types/${flowerId}/pictures`, files)
+ }
+ 
+ /** Flower types and their photos in one place: a new flower is added with its pictures in one step. */
+diff --git a/src/lib/photos.ts b/src/lib/photos.ts
+new file mode 100644
+index 0000000..e88896f
+--- /dev/null
++++ b/src/lib/photos.ts
+@@ -0,0 +1,28 @@
++import { api } from './api.ts'
++
++/** Shrinks a photo in the browser. Vercel rejects requests over 4.5 MB. GIFs are left as they are. */
++async function shrink(file: File): Promise<File> {
++  if (file.type === 'image/gif') return file
++  const image = await createImageBitmap(file).catch(() => null)
++  if (!image) return file
++  const scale = Math.min(1, 1600 / Math.max(image.width, image.height))
++  const canvas = document.createElement('canvas')
++  canvas.width = Math.round(image.width * scale)
++  canvas.height = Math.round(image.height * scale)
++  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height)
++  image.close()
++  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.85))
++  if (!blob || blob.size >= file.size) return file
++  return new File([blob], file.name, { type: blob.type })
++}
++
++/** Sends photos one per request and returns the last reply. */
++export async function postPhotos<T>(path: string, files: File[]): Promise<T> {
++  let reply!: T
++  for (const file of files) {
++    const data = new FormData()
++    data.append('photos', await shrink(file))
++    reply = await api.post<T>(path, data)
++  }
++  return reply
++}
+diff --git a/src/pages/admin/ProductForm.tsx b/src/pages/admin/ProductForm.tsx
+index 8a40893..9ff2af8 100644
+--- a/src/pages/admin/ProductForm.tsx
++++ b/src/pages/admin/ProductForm.tsx
+@@ -1,3 +1,4 @@
++import { postPhotos } from '../../lib/photos.ts'
+ import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+ import { Link, useNavigate, useParams } from 'react-router-dom'
+ import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture } from '../../lib/api.ts'
+@@ -370,9 +371,7 @@ function Editor({ initial }: { initial: AdminProduct }) {
+ 
+   async function uploadFiles(id: number) {
+     if (!files.length) return
+-    const data = new FormData()
+-    files.forEach((f) => data.append('photos', f))
+-    setPictures(await api.post<Picture[]>(`/admin/products/${id}/pictures`, data))
++    setPictures(await postPhotos<Picture[]>(`/admin/products/${id}/pictures`, files))
+     setFiles([])
+   }
+ 
+diff --git a/vercel.json b/vercel.json
+new file mode 100644
+index 0000000..75bab64
+--- /dev/null
++++ b/vercel.json
+@@ -0,0 +1,17 @@
++{
++  "framework": "vite",
++  "rewrites": [
++    { "source": "/api/(.*)", "destination": "/api" },
++    { "source": "/(.*)", "destination": "/index.html" }
++  ],
++  "headers": [
++    {
++      "source": "/(.*)",
++      "headers": [
++        { "key": "X-Content-Type-Options", "value": "nosniff" },
++        { "key": "X-Frame-Options", "value": "DENY" },
++        { "key": "Referrer-Policy", "value": "same-origin" }
++      ]
++    }
++  ]
++}
