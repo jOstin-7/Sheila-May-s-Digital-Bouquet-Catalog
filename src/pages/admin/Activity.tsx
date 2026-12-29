@@ -14,7 +14,7 @@ function ActionTag({ action }: { action: string }) {
     : /^(Archived|Restored)/.test(action)
       ? 'border-[#b7791f]/30 bg-[#fdf3dc] text-[#8a5a12]'
       : /^Logged/.test(action)
-        ? 'border-leaf/30 bg-leaf-tint text-leaf-dark'
+        ? 'border-leaf/30 bg-leaf-tint text-leaf'
         : 'border-magenta/30 bg-blush text-magenta'
   return <span className={`inline-block rounded-full border px-3 py-0.5 text-[.8rem] font-bold whitespace-nowrap ${style}`}>{action}</span>
 }

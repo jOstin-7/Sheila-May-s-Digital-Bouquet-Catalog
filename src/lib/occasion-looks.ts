@@ -26,12 +26,12 @@ export const looks = {
   valentines: { shape: heart, band: 'bg-[linear-gradient(160deg,#8a1648,#c2255c)]', decor: 'text-[#ffc2d6]/70', eyebrow: 'text-[#ffc2d6]', title: 'text-white', text: 'text-white', tagline: 'Roses, hearts and sweet surprises for the one you love.' },
   mothers: { shape: petal, band: 'bg-[linear-gradient(160deg,#fbd5e5,#fdeee4)]', decor: 'text-[#d9548a]/45', eyebrow: 'text-[#8a1648]', title: 'text-ink', text: 'text-[#5c5358]', tagline: 'Show Mom some love with fresh, hand-tied blooms.' },
   graduation: { shape: cap, band: 'bg-[linear-gradient(160deg,#14264a,#243f73)]', decor: 'text-[#f6c453]/70', eyebrow: 'text-[#f6c453]', title: 'text-white', text: 'text-white', tagline: 'Bright, proud bouquets for the big day.' },
-  sympathy: { shape: leaf, band: 'bg-[linear-gradient(180deg,#eef2f1,#dce7e5)]', decor: 'text-[#256a63]/20', eyebrow: 'text-[#256a63]', title: 'text-ink', text: 'text-[#4d5654]', tagline: 'Gentle flowers to share comfort and remembrance.', calm: true },
+  sympathy: { shape: leaf, band: 'bg-[linear-gradient(180deg,#eef2f1,#dce7e5)]', decor: 'text-[#436559]/20', eyebrow: 'text-[#436559]', title: 'text-ink', text: 'text-[#4d5654]', tagline: 'Gentle flowers to share comfort and remembrance.', calm: true },
   undas: { shape: candle, band: 'bg-[linear-gradient(180deg,#1d1a2b,#3a3350)]', decor: 'text-[#f4b860]/65', eyebrow: 'text-[#f4b860]', title: 'text-white', text: 'text-white/90', tagline: 'Flowers and candlelight to remember loved ones.', calm: true },
   wedding: { shape: ring, band: 'bg-[linear-gradient(160deg,#fffaf0,#f6e7cf)]', decor: 'text-[#b8893a]/45', eyebrow: 'text-[#8a6420]', title: 'text-ink', text: 'text-[#5c5358]', tagline: 'Elegant blooms for a day to remember.' },
   birthday: { shape: balloon, band: 'bg-[linear-gradient(135deg,#ffd6e7,#fff0b8)]', decor: 'text-[#e0457f]/45', eyebrow: 'text-[#8a1648]', title: 'text-ink', text: 'text-[#5c5358]', tagline: 'Cheerful bouquets to make their day.' },
   anniversary: { shape: heart, band: 'bg-[linear-gradient(160deg,#f3d1c8,#f9e5de)]', decor: 'text-[#b76e79]/50', eyebrow: 'text-[#8a3b4a]', title: 'text-ink', text: 'text-[#5c5358]', tagline: 'Flowers for every year together.' },
-  christmas: { shape: star, band: 'bg-[linear-gradient(160deg,#256a63,#2f847c)]', decor: 'text-[#f6c453]/70', eyebrow: 'text-[#f6c453]', title: 'text-white', text: 'text-white', tagline: 'Festive arrangements for the season.' },
+  christmas: { shape: star, band: 'bg-[linear-gradient(160deg,#436559,#4c7f6b)]', decor: 'text-[#f6c453]/70', eyebrow: 'text-[#f6c453]', title: 'text-white', text: 'text-white', tagline: 'Festive arrangements for the season.' },
   opening: { shape: star, band: 'bg-[linear-gradient(160deg,#3a1d4f,#6b2d73)]', decor: 'text-[#f6c453]/65', eyebrow: 'text-[#f6c453]', title: 'text-white', text: 'text-white', tagline: 'Congratulatory flowers for new beginnings.' },
 } satisfies Record<string, OccasionLook>
 

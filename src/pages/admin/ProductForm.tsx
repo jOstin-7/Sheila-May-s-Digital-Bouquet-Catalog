@@ -114,7 +114,7 @@ function MultiDropdown({ label, items, selected, onToggle }: { label: string; it
         </svg>
       </button>
       {open && (
-        <div role="group" aria-label={label} className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-leaf/25 bg-white p-1.5 shadow-[0_10px_24px_rgba(47, 132, 124,.2)]">
+        <div role="group" aria-label={label} className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-leaf/25 bg-white p-1.5 shadow-[0_10px_24px_rgba(76,127,107,.2)]">
           {items.length === 0 && <p className="m-0 px-2 py-1 text-stone">None yet. Add one below.</p>}
           {items.map((i) => (
             <label key={i.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-[.9rem] hover:bg-leaf-tint">
@@ -129,7 +129,7 @@ function MultiDropdown({ label, items, selected, onToggle }: { label: string; it
           {chosen.map((i) => (
             <li key={i.id} className="flex items-center gap-1 rounded-full border border-leaf/30 bg-white py-0.5 pr-1 pl-2.5 text-[.8rem]">
               {i.name}
-              <button type="button" aria-label={`Unselect ${i.name}`} onClick={() => onToggle(i.id)} className="grid size-4 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[.8rem] leading-none text-leaf-dark hover:bg-leaf-tint">×</button>
+              <button type="button" aria-label={`Unselect ${i.name}`} onClick={() => onToggle(i.id)} className="grid size-4 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[.8rem] leading-none text-leaf hover:bg-leaf-tint">×</button>
             </li>
           ))}
         </ul>
@@ -190,7 +190,7 @@ function Checks({ layout, title, singular, kind, items, selected, onChange, onAd
           {items.map((i) => {
             const on = selected.includes(i.id)
             return (
-              <label key={i.id} className={`flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg p-0.5 text-[.85rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-leaf ${on ? 'font-bold text-leaf-dark' : ''}`}>
+              <label key={i.id} className={`flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg p-0.5 text-[.85rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-leaf ${on ? 'font-bold text-leaf' : ''}`}>
                 <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(i.id)} />
                 <span
                   aria-hidden="true"

@@ -3,8 +3,9 @@ import FilterPanel from '../../components/FilterPanel.tsx'
 import OccasionBanner from '../../components/OccasionBanner.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import { ProductGridSkeleton } from '../../components/Skeleton.tsx'
-import { useApi, type Product } from '../../lib/api.ts'
+import { useApi, type Product, type SeasonalSection } from '../../lib/api.ts'
 import { lookFor } from '../../lib/occasion-looks.ts'
+import { themes } from '../../lib/seasonal-themes.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 const gridClass = 'grid grid-cols-2 gap-3 sm:gap-5 min-[1000px]:grid-cols-3 min-[1250px]:grid-cols-4 min-[1500px]:grid-cols-5'
@@ -18,7 +19,11 @@ export default function Catalog() {
   const chosen = params.getAll('occasion')
   const occasion = chosen.length === 1 ? options.occasions.find((o) => String(o.id) === chosen[0]) : undefined
 
-  const look = occasion ? lookFor(occasion.name) : undefined
+  // The banner is only for the occasion of the special section running today.
+  const { data: season } = useApi<SeasonalSection | null>('/seasonal')
+  const special = occasion && season?.occasionId === occasion.id ? season : undefined
+  // An occasion with no look of its own gets the theme the admin chose for the section.
+  const look = special && (lookFor(occasion!.name) ?? { ...(themes[special.theme] ?? themes.classic), tagline: special.message })
 
   return (
     <div className="wrap-wide py-6 sm:py-10">

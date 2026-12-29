@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import AskSeller from '../../components/AskSeller.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import ZoomImage from '../../components/ZoomImage.tsx'
 import { ProductDetailSkeleton } from '../../components/Skeleton.tsx'
@@ -70,7 +71,8 @@ function Arrangement({ p }: { p: Detail }) {
             <Row label="Flower types" values={p.flowerTypes} />
             <Row label="Colors" values={p.colors} />
           </dl>
-          <Link to="/contact" className="btn" onClick={() => trackEvent(p.id, 'contact_click')}>How to order</Link>
+          <AskSeller id={p.id} name={p.name} price={p.price} />
+          <p className="mt-2"><Link to="/contact" className="text-magenta underline">Other ways to order</Link></p>
         </div>
       </div>
       {p.related.length > 0 && (

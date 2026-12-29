@@ -74,7 +74,7 @@ export default function HeroSlideshow() {
       </div>
       <span
         aria-hidden="true"
-        className="absolute bottom-4 left-4 z-10 grid size-[84px] place-items-center rounded-full bg-leaf text-center text-[.78rem] leading-[1.15] font-bold tracking-[.06em] text-white uppercase shadow-[0_6px_16px_rgba(47, 132, 124,.25)] lg:bottom-12 lg:left-0 lg:size-24 lg:-translate-x-1/2"
+        className="absolute bottom-4 left-4 z-10 grid size-[84px] place-items-center rounded-full bg-leaf text-center text-[.78rem] leading-[1.15] font-bold tracking-[.06em] text-white uppercase shadow-[0_6px_16px_rgba(76,127,107,.25)] lg:bottom-12 lg:left-0 lg:size-24 lg:-translate-x-1/2"
       >
         Fresh<br />every<br />morning
       </span>

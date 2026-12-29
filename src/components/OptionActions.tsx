@@ -3,7 +3,7 @@ import { api, errorMessage, type Option } from '../lib/api.ts'
 import { useSite } from '../lib/site-context.ts'
 import { useConfirm } from './ConfirmModal.tsx'
 
-export const iconBtn = 'grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-leaf/30 bg-white text-[.9rem] leading-none text-leaf-dark hover:bg-leaf hover:text-white'
+export const iconBtn = 'grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-leaf/30 bg-white text-[.9rem] leading-none text-leaf hover:bg-leaf hover:text-white'
 export const removeBtn = 'grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border border-[#b42318]/30 bg-white text-[1rem] leading-none text-[#b42318] hover:bg-[#fdecea]'
 
 /** Rename and remove for one filter list, each confirmed first. */

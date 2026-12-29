@@ -82,7 +82,7 @@ export default function TopArrangements({ period }: { period: Period }) {
             note="Up to 10 with at least the average views, most viewed first."
             rows={current.top}
             empty={`No views in the last ${period.days} days.`}
-            badge={(i) => (i < 3 ? `text-white ${medals[i]}` : 'bg-leaf-tint text-leaf-dark')}
+            badge={(i) => (i < 3 ? `text-white ${medals[i]}` : 'bg-leaf-tint text-leaf')}
           />
           <Ranking
             title="Least performing"

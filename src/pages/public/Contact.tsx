@@ -32,7 +32,7 @@ export default function Contact() {
         <Leaf className="-left-4 -top-1 size-16 rotate-[20deg] text-magenta/15" />
         <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
         <div className="wrap relative">
-          <p className="mx-auto mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf-dark uppercase">Flower &amp; gift shop · Los Baños</p>
+          <p className="mx-auto mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Flower &amp; gift shop · Los Baños</p>
           <h1 className="mb-[.45em] font-serif text-[length:clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
             Contact and <em className="text-magenta italic">how to order</em>
           </h1>
@@ -63,7 +63,7 @@ export default function Contact() {
             <dl className="m-0 grid gap-3">
               {details.map((d) => (
                 <div key={d.label} className="rounded-2xl border border-leaf/30 bg-white px-5 py-3">
-                  <dt className="font-bold text-leaf-dark">{d.label}</dt>
+                  <dt className="font-bold text-leaf">{d.label}</dt>
                   <dd className="m-0 whitespace-pre-line text-stone">{d.value}</dd>
                 </div>
               ))}

@@ -23,8 +23,8 @@ type Overview = {
 
 // One colour per kind of activity, used in the tiles, the legend and the charts.
 const VIEW = '#b3205f'
-const CONTACT = '#2f847c'
-const SLICES = ['#b3205f', '#2f847c', '#d9a520', '#6b4fa3', '#2a8aa6', '#8f9aa3']
+const CONTACT = '#4c7f6b'
+const SLICES = ['#b3205f', '#4c7f6b', '#d9a520', '#6b4fa3', '#2a8aa6', '#8f9aa3']
 
 const sum = (rows: Day[], key: 'views' | 'contacts') => rows.reduce((t, r) => t + r[key], 0)
 const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '–')
@@ -83,10 +83,10 @@ function PeriodPicker({ period, onChange }: { period: Period; onChange: (p: Peri
 /** A big number with a plain "up or down compared with before" line. */
 function Tile({ label, value, color, now, before, noun, hint }: { label: string; value: string; color: string; now: number; before: number; noun: string; hint: string }) {
   let change = <span className="text-stone">No change</span>
-  if (!before && now) change = <span className="font-bold text-leaf-dark">New activity</span>
+  if (!before && now) change = <span className="font-bold text-leaf">New activity</span>
   else if (before && now !== before) {
     const diff = Math.round(((now - before) / before) * 100)
-    change = <span className={`font-bold ${diff > 0 ? 'text-leaf-dark' : 'text-[#b42318]'}`}>{diff > 0 ? '▲' : '▼'} {Math.abs(diff)}%</span>
+    change = <span className={`font-bold ${diff > 0 ? 'text-leaf' : 'text-[#b42318]'}`}>{diff > 0 ? '▲' : '▼'} {Math.abs(diff)}%</span>
   }
   return (
     <div className="rounded-2xl border border-magenta/15 bg-white p-4 shadow-[0_6px_18px_rgba(138,22,72,.07)]" style={{ borderTop: `4px solid ${color}` }}>
@@ -249,7 +249,7 @@ function Ranking({ rows, empty }: { rows: Row[]; empty: string }) {
       {rows.map((r, i) => (
         <li key={r.id} className="my-1.5">
           <Link to={`/admin/products/${r.id}/edit`} className="grid grid-cols-[1.6rem_minmax(0,1fr)] items-center gap-2 rounded-lg p-1 text-ink no-underline hover:bg-blush-light">
-            <span className="grid size-6 place-items-center rounded-full bg-leaf-tint text-[.75rem] font-bold text-leaf-dark">{i + 1}</span>
+            <span className="grid size-6 place-items-center rounded-full bg-leaf-tint text-[.75rem] font-bold text-leaf">{i + 1}</span>
             <span className="min-w-0">
               <span className="flex justify-between gap-2 text-[.9rem]"><span className="truncate font-bold">{r.name}</span><b>{r.views}</b></span>
               <span className="block h-2 overflow-hidden rounded-full bg-blush"><span className="block h-2 rounded-full bg-[linear-gradient(90deg,#b3205f,#e0679a)]" style={{ width: `${(r.views / max) * 100}%` }} /></span>

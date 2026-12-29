@@ -62,7 +62,7 @@ export default function StemCounts({ groups }: { groups: FlowerCountGroup[] }) {
             ) : (
               <>
                 <span className="mr-auto min-w-0 break-words">
-                  {g.name} <strong className="whitespace-nowrap text-leaf-dark">{range(g)}</strong>
+                  {g.name} <strong className="whitespace-nowrap text-leaf">{range(g)}</strong>
                 </span>
                 <button type="button" className={iconBtn} aria-label={`Edit ${g.name}`} title="Edit" onClick={() => setEdited({ id: g.id, name: g.name, min: String(g.min), max: g.max == null ? '' : String(g.max) })}>✎</button>
                 <button type="button" className={removeBtn} aria-label={`Archive ${g.name}`} title="Archive" onClick={() => remove(g)}>×</button>

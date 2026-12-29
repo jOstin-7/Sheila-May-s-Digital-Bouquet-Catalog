@@ -23,7 +23,7 @@ export default function About() {
         <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
         <div className="wrap relative grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div>
-            <p className="mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf-dark uppercase">Flower &amp; gift shop · Los Baños</p>
+            <p className="mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Flower &amp; gift shop · Los Baños</p>
             <h1 className="mb-[.45em] font-serif text-[length:clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
               About Sheila May's <em className="text-magenta italic">Blossoms</em>
             </h1>
@@ -36,11 +36,11 @@ export default function About() {
           </div>
           {/* PLACEHOLDER: replace with a real photo of the shop. Keep the 4:3 box; the flowers and leaves sit on its edges. */}
           <div className="relative mx-auto w-full max-w-[560px] p-5">
-            <div className="ph aspect-[4/3] rounded-3xl border-4 border-white px-6 text-center shadow-[0_10px_30px_rgb(20_63_47/0.15)]">Photo of the shop on Lopez Avenue</div>
-            <Leaf className="-left-1 top-6 size-20 -rotate-[25deg] text-leaf-dark/80" />
-            <Leaf className="-right-1 bottom-8 size-20 rotate-[155deg] text-leaf-dark/80" />
-            <Leaf className="left-16 -bottom-1 size-14 rotate-[100deg] text-leaf-dark/60" />
-            <Leaf className="right-14 -top-1 size-14 -rotate-[80deg] text-leaf-dark/60" />
+            <div className="ph aspect-[4/3] rounded-3xl border-4 border-white px-6 text-center shadow-[0_10px_30px_rgb(67_101_89/0.15)]">Photo of the shop on Lopez Avenue</div>
+            <Leaf className="-left-1 top-6 size-20 -rotate-[25deg] text-leaf/80" />
+            <Leaf className="-right-1 bottom-8 size-20 rotate-[155deg] text-leaf/80" />
+            <Leaf className="left-16 -bottom-1 size-14 rotate-[100deg] text-leaf/60" />
+            <Leaf className="right-14 -top-1 size-14 -rotate-[80deg] text-leaf/60" />
             <FlowerIcon color="#ef8fb6" className="pointer-events-none absolute -left-3 -top-3 size-16 rotate-12" />
             <FlowerIcon color="#f6c9dc" className="pointer-events-none absolute -right-3 -top-2 size-11 -rotate-12" />
             <FlowerIcon color="#ef8fb6" className="pointer-events-none absolute -right-4 -bottom-4 size-16 -rotate-6" />
@@ -70,7 +70,7 @@ export default function About() {
             <ul className="mb-6 flex flex-wrap justify-center gap-2.5">
               {options.occasions.map((o) => (
                 <li key={o.id}>
-                  <Link to={`/catalog?occasion=${o.id}`} className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold text-leaf-dark hover:border-leaf hover:bg-leaf hover:text-white">{o.name}</Link>
+                  <Link to={`/catalog?occasion=${o.id}`} className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold text-leaf hover:border-leaf hover:bg-leaf hover:text-white">{o.name}</Link>
                 </li>
               ))}
             </ul>

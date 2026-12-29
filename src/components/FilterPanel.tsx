@@ -61,8 +61,7 @@ function Group({
   )
 }
 
-// `occasion` is set when the visitor arrived from an occasion link. It is already applied
-// as the filter, so the Occasion group is hidden instead of asking again.
+// `occasion` is set when one occasion is picked. The flower types then start open.
 export default function FilterPanel({ occasion }: { occasion?: { name: string } }) {
   const { options, error } = useSite()
   const [params, setParams] = useSearchParams()
@@ -121,7 +120,7 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
         </p>
       )}
       <Group startOpen title="Category" param="category" items={names(options.categories)} />
-      {!occasion && <Group startOpen title="Occasion" param="occasion" items={names(options.occasions)} />}
+      <Group startOpen title="Occasion" param="occasion" items={names(options.occasions)} />
       <Group startOpen title="Number of flowers" param="count" items={names(options.flowerCounts)} />
       <Group startOpen={Boolean(occasion)} title="Flower type" param="flower" items={names(options.flowerTypes)} />
       <Group title="Color" param="color" items={names(options.colors)} />
