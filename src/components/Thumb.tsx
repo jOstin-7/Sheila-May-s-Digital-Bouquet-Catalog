@@ -6,7 +6,7 @@ export default function Thumb({ src, className = 'size-14' }: { src: string | nu
   const box = `${className} shrink-0 rounded-lg border border-line`
   if (!src || failed) {
     return (
-      <div aria-hidden="true" className={`${box} grid place-items-center bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] text-[1.1rem]`}>
+      <div aria-hidden="true" className={`${box} grid place-items-center bg-[linear-gradient(160deg,#F6C9DC,#e1f0ee)] text-[1.1rem]`}>
         🌸
       </div>
     )

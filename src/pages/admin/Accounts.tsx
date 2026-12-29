@@ -13,7 +13,7 @@ const pillBtn = 'cursor-pointer rounded-full border border-magenta/35 px-3.5 py-
 const pillDanger = 'cursor-pointer rounded-full border border-[#b42318]/30 px-3.5 py-1 text-[.85rem] font-bold text-[#b42318] hover:bg-[#fdecea]'
 
 function RoleBadge({ role }: { role: Role }) {
-  const style = role === 'admin' ? 'border-leaf/30 bg-leaf-tint text-leaf' : 'border-magenta/30 bg-blush text-magenta'
+  const style = role === 'admin' ? 'border-leaf/30 bg-leaf-tint text-leaf-dark' : 'border-magenta/30 bg-blush text-magenta'
   return <span className={`inline-block rounded-full border px-3 py-0.5 text-[.8rem] font-bold capitalize ${style}`}>{role}</span>
 }
 
@@ -89,7 +89,7 @@ export default function Accounts() {
       <p className="max-w-[640px] text-stone">
         Only admins can see this page. Admins can also manage accounts. Staff can manage arrangements, filter options and shop info.
       </p>
-      {notice && <p role="status" className="font-bold text-leaf">{notice}</p>}
+      {notice && <p role="status" className="font-bold text-leaf-dark">{notice}</p>}
 
       {draft && (
         <form onSubmit={save} className="panel compact-fields relative mt-8 grid gap-[18px] md:grid-cols-2 [&_.field]:font-normal">

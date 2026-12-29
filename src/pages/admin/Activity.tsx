@@ -5,7 +5,7 @@ import { useApi } from '../../lib/api.ts'
 type Line = { id: number; at: string; email: string; action: string; details: string }
 type Result = { total: number; page: number; pageSize: number; rows: Line[] }
 
-const pillBtn = 'cursor-pointer rounded-full border border-[#143f2f] bg-[#143f2f] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf disabled:cursor-not-allowed disabled:opacity-40'
+const pillBtn = 'cursor-pointer rounded-full border border-leaf-dark bg-leaf-dark px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf disabled:cursor-not-allowed disabled:opacity-40'
 
 /** Colors the action so risky lines stand out. */
 function ActionTag({ action }: { action: string }) {
@@ -14,7 +14,7 @@ function ActionTag({ action }: { action: string }) {
     : /^(Archived|Restored)/.test(action)
       ? 'border-[#b7791f]/30 bg-[#fdf3dc] text-[#8a5a12]'
       : /^Logged/.test(action)
-        ? 'border-leaf/30 bg-leaf-tint text-leaf'
+        ? 'border-leaf/30 bg-leaf-tint text-leaf-dark'
         : 'border-magenta/30 bg-blush text-magenta'
   return <span className={`inline-block rounded-full border px-3 py-0.5 text-[.8rem] font-bold whitespace-nowrap ${style}`}>{action}</span>
 }

@@ -61,7 +61,7 @@ export default function PresentBrowser({ currentId, onPick, onClose }: { current
       aria-label="Other arrangements"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="m-0 ml-auto h-dvh max-h-none w-[min(100vw,44rem)] max-w-none border-0 bg-[radial-gradient(circle_at_30%_10%,#2a6b50,#14402f_70%)] p-0 text-white backdrop:bg-black/50"
+      className="m-0 ml-auto h-dvh max-h-none w-[min(100vw,44rem)] max-w-none border-0 bg-[radial-gradient(circle_at_30%_10%,#3b8f87,#2f847c_70%)] p-0 text-white backdrop:bg-black/50"
     >
       <div className="flex h-full flex-col gap-3 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
@@ -73,7 +73,7 @@ export default function PresentBrowser({ currentId, onPick, onClose }: { current
           <button type="button" aria-expanded={showFilters} className={round} onClick={() => setShowFilters((v) => !v)}>
             <Icon d="M3 5h18M7 12h10M10 19h4" />
             Filters
-            {active > 0 && <span className="grid min-w-6 place-items-center rounded-full bg-white px-1.5 text-[.8rem] text-leaf">{active}</span>}
+            {active > 0 && <span className="grid min-w-6 place-items-center rounded-full bg-white px-1.5 text-[.8rem] text-leaf-dark">{active}</span>}
           </button>
           <button
             type="button"
@@ -102,7 +102,7 @@ export default function PresentBrowser({ currentId, onPick, onClose }: { current
                   type="button"
                   aria-expanded={openKey === f.key}
                   onClick={() => setOpenKey((k) => (k === f.key ? null : f.key))}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 text-[.85rem] font-bold ${openKey === f.key ? 'bg-white text-leaf' : 'border border-white/40 text-white hover:bg-white/15'}`}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 text-[.85rem] font-bold ${openKey === f.key ? 'bg-white text-leaf-dark' : 'border border-white/40 text-white hover:bg-white/15'}`}
                 >
                   {f.title}{picked[f.key].length > 0 && ` (${picked[f.key].length})`} ▾
                 </button>
@@ -131,14 +131,14 @@ export default function PresentBrowser({ currentId, onPick, onClose }: { current
           <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5">
             {others?.map((p) => (
               <li key={p.id} className="min-w-0">
-                <button type="button" onClick={() => onPick(p.id)} className="flex h-full w-full cursor-pointer flex-col rounded-xl border-2 border-transparent bg-white p-1.5 text-left text-ink hover:border-[#8fd0ae] focus-visible:border-[#8fd0ae]">
+                <button type="button" onClick={() => onPick(p.id)} className="flex h-full w-full cursor-pointer flex-col rounded-xl border-2 border-transparent bg-white p-1.5 text-left text-ink hover:border-[#ace1af] focus-visible:border-[#ace1af]">
                   {p.image ? (
                     <img src={p.image} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-lg object-cover" />
                   ) : (
                     <span className="grid aspect-[4/5] w-full place-items-center rounded-lg bg-leaf-tint text-[.8rem] text-stone">No photo yet</span>
                   )}
                   <span className="mt-1.5 line-clamp-2 text-[.8rem] font-bold leading-snug">{p.name}</span>
-                  <span className="block text-[.8rem] font-bold text-leaf">{formatPrice(p.price)}</span>
+                  <span className="block text-[.8rem] font-bold text-leaf-dark">{formatPrice(p.price)}</span>
                 </button>
               </li>
             ))}

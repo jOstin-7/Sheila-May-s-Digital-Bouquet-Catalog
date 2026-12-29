@@ -38,7 +38,7 @@ export default function Footer() {
             href={linkUrl(facebook)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-white/50 px-4 py-2 text-[.9rem] font-bold text-white hover:border-white hover:bg-white hover:text-leaf"
+            className="inline-flex items-center gap-2 rounded-full border border-white/50 px-4 py-2 text-[.9rem] font-bold text-white hover:border-white hover:bg-white hover:text-leaf-dark"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3Z" /></svg>
             Find us on Facebook

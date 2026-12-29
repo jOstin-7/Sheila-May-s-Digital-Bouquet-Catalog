@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage, useApi, type AdminProduct, type Option, type Picture } from '../../lib/api.ts'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import FlowerIcon from '../../components/FlowerIcon.tsx'
+import PageLinkButton, { CopyLinkButton } from '../../components/PageLinkButton.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
 import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
@@ -113,7 +114,7 @@ function MultiDropdown({ label, items, selected, onToggle }: { label: string; it
         </svg>
       </button>
       {open && (
-        <div role="group" aria-label={label} className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-leaf/25 bg-white p-1.5 shadow-[0_10px_24px_rgba(31,95,70,.2)]">
+        <div role="group" aria-label={label} className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-leaf/25 bg-white p-1.5 shadow-[0_10px_24px_rgba(47, 132, 124,.2)]">
           {items.length === 0 && <p className="m-0 px-2 py-1 text-stone">None yet. Add one below.</p>}
           {items.map((i) => (
             <label key={i.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-[.9rem] hover:bg-leaf-tint">
@@ -128,7 +129,7 @@ function MultiDropdown({ label, items, selected, onToggle }: { label: string; it
           {chosen.map((i) => (
             <li key={i.id} className="flex items-center gap-1 rounded-full border border-leaf/30 bg-white py-0.5 pr-1 pl-2.5 text-[.8rem]">
               {i.name}
-              <button type="button" aria-label={`Unselect ${i.name}`} onClick={() => onToggle(i.id)} className="grid size-4 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[.8rem] leading-none text-leaf hover:bg-leaf-tint">×</button>
+              <button type="button" aria-label={`Unselect ${i.name}`} onClick={() => onToggle(i.id)} className="grid size-4 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[.8rem] leading-none text-leaf-dark hover:bg-leaf-tint">×</button>
             </li>
           ))}
         </ul>
@@ -189,7 +190,7 @@ function Checks({ layout, title, singular, kind, items, selected, onChange, onAd
           {items.map((i) => {
             const on = selected.includes(i.id)
             return (
-              <label key={i.id} className={`flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg p-0.5 text-[.85rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-leaf ${on ? 'font-bold text-leaf' : ''}`}>
+              <label key={i.id} className={`flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg p-0.5 text-[.85rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-leaf ${on ? 'font-bold text-leaf-dark' : ''}`}>
                 <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(i.id)} />
                 <span
                   aria-hidden="true"
@@ -435,7 +436,15 @@ function Editor({ initial }: { initial: AdminProduct }) {
 
   return (
     <>
-      <h1>{initial.id ? 'Edit arrangement' : 'Add arrangement'}</h1>
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="m-0">{initial.id ? 'Edit arrangement' : 'Add arrangement'}</h1>
+        {initial.id ? (
+          <div className="flex flex-wrap gap-2">
+            <PageLinkButton id={initial.id} />
+            <CopyLinkButton id={initial.id} />
+          </div>
+        ) : null}
+      </div>
       <div>
         <form onSubmit={save} className="panel compact-fields relative grid gap-[18px] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] [&_.field]:font-normal">
           <PanelTag>Arrangement information</PanelTag>

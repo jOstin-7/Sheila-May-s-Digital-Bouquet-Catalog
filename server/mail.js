@@ -21,7 +21,7 @@ export async function sendResetLink(to, link, minutes) {
     subject: 'Reset your password',
     text: `Open this link to choose a new password:\n${link}\n\nIt works once and expires in ${minutes} minutes. If you did not ask for it, you can ignore this email; your password has not changed.\n\nSheila May's Blossoms Flower & Gift Shop`,
     html: `<div style="font-family:Arial,sans-serif;color:#2b2428;max-width:440px">
-<h2 style="color:#1f5f46;font-family:Georgia,serif">Sheila May's Blossoms</h2>
+<h2 style="color:#2f847c;font-family:Georgia,serif">Sheila May's Blossoms</h2>
 <p><a href="${link}" style="display:inline-block;background:#b3205f;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Choose a new password</a></p>
 <p>The link works once and expires in ${minutes} minutes. If you did not ask for it, you can ignore this email; your password has not changed.</p></div>`,
   })

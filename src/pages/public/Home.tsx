@@ -58,7 +58,7 @@ function pickFlowers(list: Option[]) {
 function FlowerPhoto({ src }: { src: string | null }) {
   const [broken, setBroken] = useState(false)
   if (!src || broken) {
-    return <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
+    return <span className={`${flowerSlot} bg-[linear-gradient(160deg,#F6C9DC,#e1f0ee)] font-sans text-[.8rem] text-stone`} aria-hidden="true">Photo</span>
   }
   return <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className={`block object-cover ${flowerShape}`} />
 }
@@ -87,7 +87,7 @@ function PlaceholderCard() {
       <h3 className="mt-2 mb-0.5 line-clamp-2 text-[.9rem] leading-snug sm:mt-2.5 sm:text-[1.05rem]">Premium arrangement</h3>
       <p className="m-0 text-[.9rem] font-bold text-magenta sm:text-base">₱ to be set</p>
       <p className="mb-1.5 text-[.8rem] text-stone sm:text-[.9rem]">Flower count to be set</p>
-      <span className="inline-block rounded-xs bg-leaf-tint px-2 py-0.5 text-[.8rem] text-leaf">Coming soon</span>
+      <span className="inline-block rounded-xs bg-leaf-tint px-2 py-0.5 text-[.8rem] text-leaf-dark">Coming soon</span>
     </div>
   )
 }
@@ -118,9 +118,9 @@ export default function Home() {
       <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">
         <HeroSlideshow />
         <FloatingPetals />
-        <div className="wrap-left relative z-10 w-full">
-          <div className="lg:max-w-[50%]">
-            <p className="mb-[1.3em] text-[length:clamp(.75rem,.75vw,.94rem)] font-bold tracking-[.14em] text-leaf uppercase">Flower &amp; gift shop · Los Baños</p>
+        <div className="wrap-left pointer-events-none relative z-10 w-full">
+          <div className="pointer-events-auto lg:max-w-[50%]">
+            <p className="mb-[1.3em] text-[length:clamp(.75rem,.75vw,.94rem)] font-bold tracking-[.14em] text-leaf-dark uppercase">Flower &amp; gift shop · Los Baños</p>
             <h1 className="mb-[.45em] font-serif text-[length:clamp(2.1rem,4.65vw,5.25rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
               Flowers made fresh for <em className="whitespace-nowrap text-magenta italic">every occasion</em>
             </h1>
@@ -137,18 +137,18 @@ export default function Home() {
       </section>
       <section className="relative overflow-hidden bg-leaf-tint py-3 text-center" aria-labelledby="occ-title">
         {/* Leaves growing in from the left and right edges */}
-        <Leaf className="-left-4 -top-1 size-12 rotate-[20deg] text-leaf/25" />
-        <Leaf className="-left-1 -bottom-1 size-8 -rotate-[35deg] text-leaf/20" />
-        <Leaf className="-right-4 -top-1 size-12 -rotate-[200deg] text-leaf/25" />
-        <Leaf className="-right-1 -bottom-1 size-8 rotate-[150deg] text-leaf/20" />
+        <Leaf className="-left-4 -top-1 size-12 rotate-[20deg] text-leaf-dark/25" />
+        <Leaf className="-left-1 -bottom-1 size-8 -rotate-[35deg] text-leaf-dark/20" />
+        <Leaf className="-right-4 -top-1 size-12 -rotate-[200deg] text-leaf-dark/25" />
+        <Leaf className="-right-1 -bottom-1 size-8 rotate-[150deg] text-leaf-dark/20" />
         <div className="wrap-wide relative flex flex-col items-center gap-1.5">
-          <h2 id="occ-title" className="m-0 shrink-0 text-[.95rem] font-extrabold tracking-[.14em] whitespace-nowrap text-leaf uppercase">Shop by occasion</h2>
+          <h2 id="occ-title" className="m-0 shrink-0 text-[.95rem] font-extrabold tracking-[.14em] whitespace-nowrap text-leaf-dark uppercase">Shop by occasion</h2>
           <ul className="flex max-w-full flex-nowrap justify-center-safe gap-2.5 overflow-x-auto px-1 py-1.5">
             {occasions.map((o) => (
               <li key={o.id} className="shrink-0">
                 <Link
                   to={`/catalog?occasion=${o.id}`}
-                  className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold whitespace-nowrap text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(31,95,70,.2)] active:translate-y-0 active:scale-95"
+                  className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold whitespace-nowrap text-leaf-dark transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(47, 132, 124,.2)] active:translate-y-0 active:scale-95"
                 >
                   {o.name}
                 </Link>
@@ -199,22 +199,22 @@ export default function Home() {
       </section>
       <section className="relative overflow-hidden bg-leaf-tint py-4 text-center" aria-labelledby="order-title">
         {/* Leaves growing in from the left and right edges, like the occasion bar */}
-        <Leaf className="-left-4 -top-1 size-12 -rotate-[10deg] text-leaf/25" />
-        <Leaf className="-left-1 -bottom-1 size-8 rotate-[40deg] text-leaf/20" />
-        <Leaf className="-right-4 -top-1 size-12 rotate-[200deg] text-leaf/25" />
-        <Leaf className="-right-1 -bottom-1 size-8 -rotate-[140deg] text-leaf/20" />
+        <Leaf className="-left-4 -top-1 size-12 -rotate-[10deg] text-leaf-dark/25" />
+        <Leaf className="-left-1 -bottom-1 size-8 rotate-[40deg] text-leaf-dark/20" />
+        <Leaf className="-right-4 -top-1 size-12 rotate-[200deg] text-leaf-dark/25" />
+        <Leaf className="-right-1 -bottom-1 size-8 -rotate-[140deg] text-leaf-dark/20" />
         <div className="wrap-wide relative flex flex-col items-center gap-2.5">
-          <h2 id="order-title" className="m-0 text-[.95rem] font-extrabold tracking-[.14em] text-leaf uppercase">Order pickup and delivery</h2>
+          <h2 id="order-title" className="m-0 text-[.95rem] font-extrabold tracking-[.14em] text-leaf-dark uppercase">Order pickup and delivery</h2>
           {/* PLACEHOLDER: replace with the real pickup and delivery details once confirmed */}
           <ul className="grid w-full max-w-[860px] grid-cols-1 gap-3 md:grid-cols-2">
             {orderOptions.map((o) => (
               <li
                 key={o.title}
-                className="flex items-center gap-3 rounded-2xl border border-leaf/30 bg-white/60 px-4 py-2.5 text-left transition-[border-color,box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:shadow-[0_6px_14px_rgba(31,95,70,.15)]"
+                className="flex items-center gap-3 rounded-2xl border border-leaf/30 bg-white/60 px-4 py-2.5 text-left transition-[border-color,box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:shadow-[0_6px_14px_rgba(47, 132, 124,.15)]"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-leaf" aria-hidden="true">{o.icon}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-leaf-dark" aria-hidden="true">{o.icon}</span>
                 <span>
-                  <span className="block font-bold text-leaf">{o.title}</span>
+                  <span className="block font-bold text-leaf-dark">{o.title}</span>
                   <span className="block text-[.9rem] text-stone">{o.note}</span>
                 </span>
               </li>
@@ -240,7 +240,7 @@ export default function Home() {
             {/* Fixed: always the last card, same size and shape as the flowers */}
             <li>
               <Link to="/catalog" className={flowerCard}>
-                <span className={`${flowerSlot} bg-leaf-tint font-sans text-[2rem] text-leaf`} aria-hidden="true">→</span>
+                <span className={`${flowerSlot} bg-leaf-tint font-sans text-[2rem] text-leaf-dark`} aria-hidden="true">→</span>
                 <span className={flowerName}>Browse all</span>
               </Link>
             </li>

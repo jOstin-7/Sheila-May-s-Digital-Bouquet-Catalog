@@ -11,8 +11,8 @@ export const themes = {
   'mothers-day': { label: "Mother's Day (soft pink)", shape: petal, band: 'bg-[linear-gradient(160deg,#fbd5e5,#fdeee4)]', decor: 'text-[#d9548a]/45', eyebrow: 'text-[#8a1648]', title: 'text-ink', text: 'text-[#5c5358]', button: 'bg-magenta text-white hover:bg-magenta-dark' },
   graduation: { label: 'Graduation (navy and gold)', shape: cap, band: 'bg-[linear-gradient(160deg,#14264a,#243f73)]', decor: 'text-[#f6c453]/70', eyebrow: 'text-[#f6c453]', title: 'text-white', text: 'text-white/90', button: 'bg-[#f6c453] text-[#14264a] hover:bg-[#ffd779]' },
   undas: { label: 'Undas (candlelight)', shape: candle, band: 'bg-[linear-gradient(180deg,#1d1a2b,#3a3350)]', decor: 'text-[#f4b860]/65', eyebrow: 'text-[#f4b860]', title: 'text-white', text: 'text-white/85', button: 'bg-[#f4b860] text-[#1d1a2b] hover:bg-[#ffcd85]' },
-  christmas: { label: 'Christmas (green and gold)', shape: star, band: 'bg-[linear-gradient(160deg,#0f3d2c,#1f5f46)]', decor: 'text-[#f6c453]/70', eyebrow: 'text-[#f6c453]', title: 'text-white', text: 'text-white/90', button: 'bg-[#b42318] text-white hover:bg-[#8f1c13]' },
-  classic: { label: 'Classic (shop colors)', shape: petal, band: 'bg-leaf-tint', decor: 'text-leaf/30', eyebrow: 'text-leaf', title: 'text-ink', text: 'text-stone', button: 'bg-leaf text-white hover:bg-[#143f2f]' },
+  christmas: { label: 'Christmas (green and gold)', shape: star, band: 'bg-[linear-gradient(160deg,#256a63,#2f847c)]', decor: 'text-[#f6c453]/70', eyebrow: 'text-[#f6c453]', title: 'text-white', text: 'text-white/90', button: 'bg-[#b42318] text-white hover:bg-[#8f1c13]' },
+  classic: { label: 'Classic (shop colors)', shape: petal, band: 'bg-leaf-tint', decor: 'text-leaf-dark/30', eyebrow: 'text-leaf-dark', title: 'text-ink', text: 'text-stone', button: 'bg-leaf text-white hover:bg-leaf-dark' },
 }
 
 export type ThemeKey = keyof typeof themes

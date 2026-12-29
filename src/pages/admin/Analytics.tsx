@@ -23,8 +23,8 @@ type Overview = {
 
 // One colour per kind of activity, used in the tiles, the legend and the charts.
 const VIEW = '#b3205f'
-const CONTACT = '#1f5f46'
-const SLICES = ['#b3205f', '#1f5f46', '#d9a520', '#6b4fa3', '#2a8aa6', '#8f9aa3']
+const CONTACT = '#2f847c'
+const SLICES = ['#b3205f', '#2f847c', '#d9a520', '#6b4fa3', '#2a8aa6', '#8f9aa3']
 
 const sum = (rows: Day[], key: 'views' | 'contacts') => rows.reduce((t, r) => t + r[key], 0)
 const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '–')
@@ -71,7 +71,7 @@ function PeriodPicker({ period, onChange }: { period: Period; onChange: (p: Peri
           type="button"
           aria-pressed={period.id === p.id}
           onClick={() => onChange(p)}
-          className={`cursor-pointer rounded-full px-4 py-1.5 text-[.9rem] font-bold ${period.id === p.id ? 'bg-[#143f2f] text-white' : 'text-leaf hover:bg-leaf-tint'}`}
+          className={`cursor-pointer rounded-full px-4 py-1.5 text-[.9rem] font-bold ${period.id === p.id ? 'bg-leaf-dark text-white' : 'text-leaf-dark hover:bg-leaf-tint'}`}
         >
           {p.label}
         </button>
@@ -83,10 +83,10 @@ function PeriodPicker({ period, onChange }: { period: Period; onChange: (p: Peri
 /** A big number with a plain "up or down compared with before" line. */
 function Tile({ label, value, color, now, before, noun, hint }: { label: string; value: string; color: string; now: number; before: number; noun: string; hint: string }) {
   let change = <span className="text-stone">No change</span>
-  if (!before && now) change = <span className="font-bold text-leaf">New activity</span>
+  if (!before && now) change = <span className="font-bold text-leaf-dark">New activity</span>
   else if (before && now !== before) {
     const diff = Math.round(((now - before) / before) * 100)
-    change = <span className={`font-bold ${diff > 0 ? 'text-leaf' : 'text-[#b42318]'}`}>{diff > 0 ? '▲' : '▼'} {Math.abs(diff)}%</span>
+    change = <span className={`font-bold ${diff > 0 ? 'text-leaf-dark' : 'text-[#b42318]'}`}>{diff > 0 ? '▲' : '▼'} {Math.abs(diff)}%</span>
   }
   return (
     <div className="rounded-2xl border border-magenta/15 bg-white p-4 shadow-[0_6px_18px_rgba(138,22,72,.07)]" style={{ borderTop: `4px solid ${color}` }}>
@@ -249,7 +249,7 @@ function Ranking({ rows, empty }: { rows: Row[]; empty: string }) {
       {rows.map((r, i) => (
         <li key={r.id} className="my-1.5">
           <Link to={`/admin/products/${r.id}/edit`} className="grid grid-cols-[1.6rem_minmax(0,1fr)] items-center gap-2 rounded-lg p-1 text-ink no-underline hover:bg-blush-light">
-            <span className="grid size-6 place-items-center rounded-full bg-leaf-tint text-[.75rem] font-bold text-leaf">{i + 1}</span>
+            <span className="grid size-6 place-items-center rounded-full bg-leaf-tint text-[.75rem] font-bold text-leaf-dark">{i + 1}</span>
             <span className="min-w-0">
               <span className="flex justify-between gap-2 text-[.9rem]"><span className="truncate font-bold">{r.name}</span><b>{r.views}</b></span>
               <span className="block h-2 overflow-hidden rounded-full bg-blush"><span className="block h-2 rounded-full bg-[linear-gradient(90deg,#b3205f,#e0679a)]" style={{ width: `${(r.views / max) * 100}%` }} /></span>
@@ -334,7 +334,7 @@ export default function Analytics() {
           <Card title="Where the interest goes" help="Share of views, by the tags your arrangements carry. Pick what to group by.">
             <div role="group" aria-label="Group by" className="mb-3 flex w-fit gap-1 rounded-full border border-leaf/30 bg-white p-1">
               {TAG_TABS.map((t) => (
-                <button key={t.key} type="button" aria-pressed={tagKey === t.key} onClick={() => setTagKey(t.key)} className={`cursor-pointer rounded-full px-3 py-1 text-[.85rem] font-bold ${tagKey === t.key ? 'bg-[#143f2f] text-white' : 'text-leaf hover:bg-leaf-tint'}`}>{t.label}</button>
+                <button key={t.key} type="button" aria-pressed={tagKey === t.key} onClick={() => setTagKey(t.key)} className={`cursor-pointer rounded-full px-3 py-1 text-[.85rem] font-bold ${tagKey === t.key ? 'bg-leaf-dark text-white' : 'text-leaf-dark hover:bg-leaf-tint'}`}>{t.label}</button>
               ))}
             </div>
             <Donut rows={current.tags[tagKey]} />
@@ -372,7 +372,7 @@ export default function Analytics() {
           <p className="m-0 text-stone">How visitors find and use your catalog.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-bold text-[#143f2f]">Show</span>
+          <span className="font-bold text-leaf-dark">Show</span>
           <PeriodPicker period={period} onChange={setPeriod} />
           <ReportButton period={period} />
         </div>

@@ -5,7 +5,7 @@ import { api, errorMessage, useApi } from '../../lib/api.ts'
 import { useSite } from '../../lib/site-context.ts'
 import { useStaff } from '../../lib/staff-context.ts'
 
-const pillBtn = 'cursor-pointer rounded-full border border-[#143f2f] bg-[#143f2f] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf'
+const pillBtn = 'cursor-pointer rounded-full border border-leaf-dark bg-leaf-dark px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf'
 const pillDanger = 'cursor-pointer rounded-full border border-[#b42318] bg-[#b42318] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-[#8f1c13]'
 
 type Item = { type: string; label: string; id: number; name: string; image: string | null; archivedAt: string }

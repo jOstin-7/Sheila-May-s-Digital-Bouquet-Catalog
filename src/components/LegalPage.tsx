@@ -24,7 +24,7 @@ export default function LegalPage({ title, intro, updated, summary, sections, ot
         <Leaf className="-left-4 -top-1 size-16 rotate-[20deg] text-magenta/15" />
         <Leaf className="-right-4 -top-1 size-16 -rotate-[200deg] text-magenta/15" />
         <div className="wrap relative">
-          <p className="mx-auto mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Sheila May's Blossoms</p>
+          <p className="mx-auto mb-[18px] text-[.8rem] font-bold tracking-[.14em] text-leaf-dark uppercase">Sheila May's Blossoms</p>
           <h1 className="mb-[.45em] font-serif text-[length:clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">{title}</h1>
           <p className="mx-auto mb-2 max-w-[62ch] text-stone">{intro}</p>
           <p className="m-0 text-[.85rem] text-stone">Last updated: {updated}</p>
@@ -33,7 +33,7 @@ export default function LegalPage({ title, intro, updated, summary, sections, ot
 
       <div className="wrap py-12">
       <div className="mx-auto max-w-[880px] [&_p]:max-w-none">
-        <p className="mb-8 rounded-2xl border border-leaf/30 bg-leaf-tint px-5 py-4 text-leaf">
+        <p className="mb-8 rounded-2xl border border-leaf/30 bg-leaf-tint px-5 py-4 text-leaf-dark">
           <strong>In short: </strong>{summary}
         </p>
 

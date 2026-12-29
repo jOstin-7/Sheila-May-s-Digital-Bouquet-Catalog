@@ -39,8 +39,8 @@ export default function Faq() {
               <span key={c} className={`absolute rounded-[0_100%_0_100%] ${c}`} />
             ))}
             {/* Two leaves opening outwards from the middle */}
-            <Leaf className="left-1/2 top-2 -ml-9 size-9 -scale-x-100 text-leaf/70" />
-            <Leaf className="left-1/2 top-2 size-9 text-leaf/70" />
+            <Leaf className="left-1/2 top-2 -ml-9 size-9 -scale-x-100 text-leaf-dark/70" />
+            <Leaf className="left-1/2 top-2 size-9 text-leaf-dark/70" />
           </div>
           <h2 id="faq-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Frequently asked questions</h2>
           <p className="mx-auto my-0 text-center text-stone">Quick answers before you call or message us.</p>

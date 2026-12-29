@@ -71,7 +71,7 @@ export default function Seasonal() {
         A themed band above “Today’s picks” on the home page. It shows from the start date to the end date (Philippine time), then hides by itself.
         It lists the newest arrangements tagged with the occasion you choose. If two overlap, the one that started later shows.
       </p>
-      {notice && <p role="status" className="font-bold text-leaf">{notice}</p>}
+      {notice && <p role="status" className="font-bold text-leaf-dark">{notice}</p>}
       {actionError && <p role="alert" className="text-[#b42318]">{actionError}</p>}
 
       <form onSubmit={save} className="panel compact-fields relative mt-8 grid gap-[18px] md:grid-cols-2 [&_.field]:font-normal">

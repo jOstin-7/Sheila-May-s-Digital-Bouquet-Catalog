@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import ColumnFilter from '../../components/ColumnFilter.tsx'
+import PageLinkButton from '../../components/PageLinkButton.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
 import Thumb from '../../components/Thumb.tsx'
 import { api, errorMessage, useApi, type Option, type Product } from '../../lib/api.ts'
 import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
 
-const pillBtn = 'cursor-pointer rounded-full border border-[#143f2f] bg-[#143f2f] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf'
+const pillBtn = 'cursor-pointer rounded-full border border-leaf-dark bg-leaf-dark px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf'
 const pillDanger = 'cursor-pointer rounded-full border border-[#b42318] bg-[#b42318] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-[#8f1c13]'
 
 type Row = Product & { occasions: string[]; flowerTypes: string[]; colors: string[] }
@@ -174,6 +175,7 @@ export default function Products() {
                   <td className="w-[1%] text-right">
                     <div className="flex flex-col items-stretch gap-1 text-center">
                     <Link to={`/admin/products/${p.id}/edit`} className={pillBtn}>Edit</Link>
+                    <PageLinkButton id={p.id} />
                     <button type="button" className={pillDanger} onClick={() => remove(p)}>Archive</button>
                     </div>
                   </td>

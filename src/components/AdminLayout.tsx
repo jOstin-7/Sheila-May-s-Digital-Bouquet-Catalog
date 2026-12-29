@@ -25,15 +25,15 @@ export default function AdminLayout() {
     <div className="admin-shell grid min-h-svh grid-cols-1 lg:grid-cols-[250px_1fr]">
       {/* The same green as the "Shop by occasion" band on the home page, with leaves growing in from the edges */}
       <aside className="admin-side relative overflow-hidden border-b border-leaf/20 bg-leaf-tint px-4 py-5 lg:sticky lg:top-0 lg:h-svh lg:overflow-y-auto lg:border-r lg:border-b-0">
-        <Leaf className="-left-4 top-2 size-14 rotate-[20deg] text-leaf/25" />
-        <Leaf className="-right-4 top-24 size-12 -rotate-[200deg] text-leaf/20" />
-        <Leaf className="-left-3 top-[46%] size-10 -rotate-[35deg] text-leaf/20" />
-        <Leaf className="-right-3 bottom-24 size-12 rotate-[150deg] text-leaf/25" />
-        <Leaf className="-left-4 bottom-2 size-14 rotate-[45deg] text-leaf/20" />
+        <Leaf className="-left-4 top-2 size-14 rotate-[20deg] text-leaf-dark/25" />
+        <Leaf className="-right-4 top-24 size-12 -rotate-[200deg] text-leaf-dark/20" />
+        <Leaf className="-left-3 top-[46%] size-10 -rotate-[35deg] text-leaf-dark/20" />
+        <Leaf className="-right-3 bottom-24 size-12 rotate-[150deg] text-leaf-dark/25" />
+        <Leaf className="-left-4 bottom-2 size-14 rotate-[45deg] text-leaf-dark/20" />
         <div className="relative">
         <Link to="/admin" className="mb-4 flex items-center gap-3 lg:flex-col lg:items-start lg:gap-2">
           <img src="/logo.png" alt="Sheila May's Blossoms" className="block h-14 w-auto" width="800" height="491" />
-          <span className="text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Staff area</span>
+          <span className="text-[.8rem] font-bold tracking-[.14em] text-leaf-dark uppercase">Staff area</span>
         </Link>
         <nav aria-label="Staff" className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1">
           {links.map(([to, label]) => (

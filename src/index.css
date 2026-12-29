@@ -14,8 +14,9 @@
   --color-header: #f6d3e3;
   /* Hero blush (#fceaf2), lightened: the page background. */
   --color-blush-light: #fef6fa;
-  --color-leaf: #1f5f46;
-  --color-leaf-tint: #e4f1ea;
+  --color-leaf: #2f847c;
+  --color-leaf-dark: #256a63;
+  --color-leaf-tint: #e1f0ee;
   --color-ink: #23201f;
   --color-stone: #6b6468;
   --color-line: #e6dce1;
@@ -132,7 +133,7 @@
 
   /* Photo placeholder box. Add aspect-* / margin utilities to vary it. */
   .ph {
-    @apply grid aspect-[4/5] place-items-center rounded-xs bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] text-[.9rem] text-stone;
+    @apply grid aspect-[4/5] place-items-center rounded-xs bg-[linear-gradient(160deg,#F6C9DC,#e1f0ee)] text-[.9rem] text-stone;
   }
 
   /* Label that stacks its text above a form control. */
@@ -149,7 +150,7 @@
     @apply w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-line bg-white;
   }
   .tbl th {
-    @apply border-b border-line bg-blush px-4 py-3 text-left text-[.78rem] font-bold tracking-[.1em] text-leaf uppercase;
+    @apply border-b border-line bg-blush px-4 py-3 text-left text-[.78rem] font-bold tracking-[.1em] text-leaf-dark uppercase;
   }
   .tbl td {
     @apply border-b border-line px-4 py-3 text-left;
@@ -251,7 +252,7 @@ select:active {
   right: -7px;
   width: 24px;
   height: 24px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 56C6 30 22 8 56 6c2 30-14 50-48 50Z' fill='%232f8a5f'/%3E%3Cpath d='M8 56C22 40 34 28 50 12' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 56C6 30 22 8 56 6c2 30-14 50-48 50Z' fill='%233a9189'/%3E%3Cpath d='M8 56C22 40 34 28 50 12' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")
     center / contain no-repeat;
   rotate: 15deg;
   pointer-events: none;
@@ -316,9 +317,9 @@ select:active {
 
 /* Staff sidebar: the same pill links, in the green of the "Shop by occasion" band. */
 .admin-side .nav-link:hover {
-  border-color: rgba(31, 95, 70, 0.4);
-  color: var(--color-leaf);
-  box-shadow: 0 4px 10px rgba(31, 95, 70, 0.18);
+  border-color: rgba(47, 132, 124, 0.4);
+  color: var(--color-leaf-dark);
+  box-shadow: 0 4px 10px rgba(47, 132, 124, 0.18);
 }
 .admin-side .nav-link.active,
 .admin-side .nav-link.active:hover {
@@ -328,13 +329,13 @@ select:active {
   box-shadow: none;
 }
 .admin-side .nav-link.active:hover {
-  box-shadow: 0 4px 10px rgba(31, 95, 70, 0.25);
+  box-shadow: 0 4px 10px rgba(47, 132, 124, 0.25);
 }
 
 /* The sidebar flowers are white, with a faint green edge so they still show on the green. */
 .admin-side .nav-link::before,
 .admin-side .nav-link.active::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23ffffff' stroke='%231f5f46' stroke-opacity='.3' stroke-width='.7'%3E%3Ccircle cx='12' cy='5.5' r='4.2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23ffffff' stroke='%232f847c' stroke-opacity='.3' stroke-width='.7'%3E%3Ccircle cx='12' cy='5.5' r='4.2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
 }
 /* No scroll bar on the sidebar (it can still scroll on a very short screen). */
 .admin-side {
@@ -546,21 +547,21 @@ body:has(.admin-shell) {
 
 /* Add arrangement page: dark green labels with white flowers. */
 .admin-shell legend.tag-green {
-  border-color: #143f2f;
-  background-color: #143f2f;
+  border-color: #256a63;
+  background-color: #256a63;
   color: #fff;
 }
 /* Soft leaves in the bottom right corner of each green choice box. A background, so menus still open over it. */
 .admin-shell .choice-group,
 .admin-shell .panel.green-panel {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='100' viewBox='0 0 150 100'%3E%3Cg transform='translate(100 55)' opacity='.16'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(78 68) rotate(-35 20 20) scale(.75)' opacity='.11'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(122 18) rotate(20 20 20) scale(.6)' opacity='.1'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='100' viewBox='0 0 150 100'%3E%3Cg transform='translate(100 55)' opacity='.16'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%232f847c'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(78 68) rotate(-35 20 20) scale(.75)' opacity='.11'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%232f847c'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(122 18) rotate(20 20 20) scale(.6)' opacity='.1'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%232f847c'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
   background-position: right bottom;
   background-repeat: no-repeat;
 }
 /* The Add buttons in the choice boxes: solid, in the same dark green as the labels. */
 .admin-shell .choice-group .add-choice .btn {
-  border-color: #143f2f;
-  background-color: #143f2f;
+  border-color: #256a63;
+  background-color: #256a63;
   color: #fff;
 }
 .admin-shell .choice-group .add-choice .btn:hover:not(:disabled) {
@@ -569,13 +570,13 @@ body:has(.admin-shell) {
 }
 /* Solid "Add" buttons in the same dark green as the box labels. */
 .admin-shell .add-choice .btn {
-  border-color: #143f2f;
-  background-color: #143f2f;
+  border-color: #256a63;
+  background-color: #256a63;
   color: #fff;
 }
 .admin-shell .add-choice .btn:hover:not(:disabled) {
-  border-color: #1f5f46;
-  background-color: #1f5f46;
+  border-color: #2f847c;
+  background-color: #2f847c;
   color: #fff;
 }
 /* Tick boxes across the whole site are drawn as flowers: a pale outline when empty, a pink bloom when ticked. */
@@ -590,19 +591,19 @@ input[type="checkbox"]:not(.sr-only, .hidden) {
   padding: 0;
   border-radius: 50%;
   cursor: pointer;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='none' stroke='%232f847c' stroke-width='2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='none' stroke='%232f847c' stroke-width='2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='none' stroke='%232f847c' stroke-width='2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='none' stroke='%232f847c' stroke-width='2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='none' stroke='%232f847c' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 input[type="checkbox"]:not(.sr-only, .hidden):checked {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
 }
 /* Green containers and solid buttons on the arrangements list. */
 .admin-shell .panel.green-panel {
-  border-color: rgb(31 95 70 / 0.2);
+  border-color: rgb(47 132 124 / 0.2);
   background-color: var(--color-leaf-tint);
 }
 .admin-shell .btn.btn-solid-green {
-  border-color: #143f2f;
-  background-color: #143f2f;
+  border-color: #256a63;
+  background-color: #256a63;
   color: #fff;
 }
 .admin-shell .btn.btn-solid-green:hover:not(:disabled) {
@@ -611,13 +612,13 @@ input[type="checkbox"]:not(.sr-only, .hidden):checked {
   color: #fff;
 }
 .admin-shell h2.panel-tag.tag-green {
-  border-color: #143f2f;
-  background-color: #143f2f;
+  border-color: #256a63;
+  background-color: #256a63;
   color: #fff;
 }
 .admin-shell .tbl-green th {
-  border-color: #143f2f;
-  background-color: #143f2f;
+  border-color: #256a63;
+  background-color: #256a63;
   color: #fff;
 }
 /* Arrangements table: the headings are the filters. */
@@ -644,7 +645,7 @@ input[type="checkbox"]:not(.sr-only, .hidden):checked {
   border-radius: 999px;
   background-color: #fff;
   padding: 0 0.35rem;
-  color: #143f2f;
+  color: #256a63;
 }
 .admin-shell .col-menu {
   position: fixed;
@@ -652,11 +653,11 @@ input[type="checkbox"]:not(.sr-only, .hidden):checked {
   width: 15rem;
   max-height: min(18rem, 50vh);
   overflow-y: auto;
-  border: 1px solid rgb(31 95 70 / 0.25);
+  border: 1px solid rgb(47 132 124 / 0.25);
   border-radius: 0.75rem;
   background-color: #fff;
   padding: 0.5rem;
-  box-shadow: 0 10px 24px rgb(31 95 70 / 0.2);
+  box-shadow: 0 10px 24px rgb(47 132 124 / 0.2);
   color: var(--color-ink);
   font-size: 0.9rem;
   font-weight: 400;
@@ -666,7 +667,7 @@ input[type="checkbox"]:not(.sr-only, .hidden):checked {
 }
 .admin-shell .filter-chip {
   cursor: pointer;
-  border: 1px solid rgb(31 95 70 / 0.3);
+  border: 1px solid rgb(47 132 124 / 0.3);
   border-radius: 999px;
   background-color: #fff;
   padding: 0.1rem 0.65rem;

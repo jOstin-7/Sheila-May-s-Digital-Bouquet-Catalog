@@ -53,7 +53,7 @@ export default function Present() {
   return (
     <div className="fixed inset-0 grid grid-cols-1 grid-rows-[42%_1fr] overflow-hidden lg:grid-cols-2 lg:grid-rows-1">
       {/* Like the home page hero: the photo fills its half edge to edge, and a gradient melts it into the green side. */}
-      <section aria-label="Photos" className="relative min-h-0 overflow-hidden bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)]">
+      <section aria-label="Photos" className="relative min-h-0 overflow-hidden bg-[linear-gradient(160deg,#F6C9DC,#e1f0ee)]">
         {photo ? (
           <ZoomImage key={photo} src={photo} alt={p?.name ?? ''} className="absolute inset-0 size-full" />
         ) : (
@@ -61,7 +61,7 @@ export default function Present() {
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity peer-aria-pressed:opacity-0 bg-linear-to-t from-[#14402f] via-[#14402f]/30 via-25% to-transparent to-55% lg:bg-linear-to-l lg:via-[#14402f]/35 lg:via-15% lg:to-40%"
+          className="pointer-events-none absolute inset-0 transition-opacity peer-aria-pressed:opacity-0 bg-linear-to-t from-[#2f847c] via-[#2f847c]/30 via-25% to-transparent to-55% lg:bg-linear-to-l lg:via-[#2f847c]/35 lg:via-15% lg:to-40%"
         />
         {photos.length > 1 && (
           <ul className="absolute inset-x-0 bottom-4 z-10 m-0 flex list-none flex-wrap justify-center gap-2.5 p-0 lg:bottom-6 lg:pr-16" aria-label="Choose a photo">
@@ -82,7 +82,7 @@ export default function Present() {
         )}
       </section>
 
-      <div className="relative isolate grid min-h-0 grid-rows-[auto_1fr_auto] gap-4 overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#2a6b50,#14402f_70%)] p-4 text-white sm:p-6 [&>:not(.pointer-events-none)]:relative [&>:not(.pointer-events-none)]:z-10">
+      <div className="relative isolate grid min-h-0 grid-rows-[auto_1fr_auto] gap-4 overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#3b8f87,#2f847c_70%)] p-4 text-white sm:p-6 [&>:not(.pointer-events-none)]:relative [&>:not(.pointer-events-none)]:z-10">
         <FloatingPetals />
         <header className="flex items-end justify-between gap-4">
           <Link to="/admin" className="btn btn-ghost btn-light rounded-full">Exit presentation</Link>

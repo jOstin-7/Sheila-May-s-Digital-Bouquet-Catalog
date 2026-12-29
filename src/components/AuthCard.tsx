@@ -10,8 +10,8 @@ export default function AuthCard({ onSubmit, children }: { onSubmit: (e: FormEve
       <FloatingPetals />
       <Leaf className="-left-4 -top-1 size-20 rotate-[20deg] text-magenta/15" />
       <Leaf className="-right-4 -top-1 size-20 -rotate-[200deg] text-magenta/15" />
-      <Leaf className="-bottom-3 -left-3 size-24 rotate-[200deg] text-leaf/15" />
-      <Leaf className="-right-4 -bottom-2 size-24 -rotate-[20deg] text-leaf/15" />
+      <Leaf className="-bottom-3 -left-3 size-24 rotate-[200deg] text-leaf-dark/15" />
+      <Leaf className="-right-4 -bottom-2 size-24 -rotate-[20deg] text-leaf-dark/15" />
 
       <form
         onSubmit={onSubmit}

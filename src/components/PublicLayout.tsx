@@ -22,7 +22,7 @@ export default function PublicLayout() {
           <Link to="/" className="mr-auto flex items-center gap-3">
             <img src="/logo.png" alt="Sheila May's Blossoms Flower & Gift Shop" className="block h-[60px] w-auto" width="800" height="491" />
             <span className="hidden leading-none sm:block" aria-hidden="true">
-              <span className="block font-logo-serif text-[.95rem] tracking-[.02em] text-[#4f7a45]">Sheila May's</span>
+              <span className="block font-logo-serif text-[.95rem] tracking-[.02em] text-[#256a63]">Sheila May's</span>
               <span className="-my-0.5 block font-logo-script text-[2rem] text-[#b23d7b] italic">Blossoms</span>
               <span className="block font-logo-serif text-[.72rem] tracking-[.03em] text-[#a8366f]">Flower &amp; Gift Shop</span>
             </span>

@@ -35,7 +35,7 @@ export default function Login() {
   return (
     <AuthCard onSubmit={submit}>
         <div className="text-center">
-          <p className="mx-auto mb-2 text-[.8rem] font-bold tracking-[.14em] text-leaf uppercase">Staff area</p>
+          <p className="mx-auto mb-2 text-[.8rem] font-bold tracking-[.14em] text-leaf-dark uppercase">Staff area</p>
           <h1 className="mb-1 font-serif uppercase text-[length:clamp(2rem,6vw,2.6rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
             Staff <em className="text-magenta italic">login</em>
           </h1>
