@@ -72,7 +72,6 @@ function Arrangement({ p }: { p: Detail }) {
             <Row label="Colors" values={p.colors} />
           </dl>
           <AskSeller id={p.id} name={p.name} price={p.price} />
-          <p className="mt-2"><Link to="/contact" className="text-magenta underline">Other ways to order</Link></p>
         </div>
       </div>
       {p.related.length > 0 && (

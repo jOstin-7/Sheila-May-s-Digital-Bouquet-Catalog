@@ -308,7 +308,7 @@ function PagePreview({ form, photos, options }: PreviewProps) {
               <Fragment key={label}><dt>{label}</dt><dd>{names}</dd></Fragment>
             ))}
           </dl>
-          <span className="btn cursor-default">How to order</span>
+          <span className="btn btn-ghost cursor-default">How to order</span>
         </div>
       </div>
     </div>
