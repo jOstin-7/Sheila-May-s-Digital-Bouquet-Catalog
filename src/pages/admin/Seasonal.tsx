@@ -1,3 +1,4 @@
+import ScrollHints from '../../components/ScrollHints.tsx'
 import { useState, type FormEvent } from 'react'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
@@ -118,25 +119,27 @@ export default function Seasonal() {
       <section aria-label="Saved sections" className="panel relative mt-8">
         <PanelTag>Saved sections</PanelTag>
         {error && <p role="alert" className="text-[#b42318]">{error}</p>}
-        <div className="overflow-x-auto">
-          <table className="tbl">
-            <thead><tr><th>Title</th><th>Occasion</th><th>Dates</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {data?.map((r) => (
-                <tr key={r.id}>
-                  <td className="font-bold">{r.name}</td>
-                  <td>{r.occasion}</td>
-                  <td>{day(r.startsOn)} to {day(r.endsOn)}</td>
-                  <td>{r.status}</td>
-                  <td className="text-right whitespace-nowrap">
-                    <button type="button" className={`${pillBtn} mr-2`} onClick={() => { setDraft({ id: r.id, name: r.name, message: r.message, theme: r.theme, occasionId: String(r.occasionId), startsOn: r.startsOn, endsOn: r.endsOn }); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Edit</button>
-                    <button type="button" className={pillWarn} onClick={() => archive(r)}>Archive</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ScrollHints>
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead><tr><th>Title</th><th>Occasion</th><th>Dates</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                {data?.map((r) => (
+                  <tr key={r.id}>
+                    <td className="font-bold">{r.name}</td>
+                    <td>{r.occasion}</td>
+                    <td>{day(r.startsOn)} to {day(r.endsOn)}</td>
+                    <td>{r.status}</td>
+                    <td className="text-right whitespace-nowrap">
+                      <button type="button" className={`${pillBtn} mr-2`} onClick={() => { setDraft({ id: r.id, name: r.name, message: r.message, theme: r.theme, occasionId: String(r.occasionId), startsOn: r.startsOn, endsOn: r.endsOn }); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Edit</button>
+                      <button type="button" className={pillWarn} onClick={() => archive(r)}>Archive</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ScrollHints>
         {data && data.length === 0 && <p className="mb-0 text-stone">No seasonal sections yet.</p>}
       </section>
       {confirmDialog}

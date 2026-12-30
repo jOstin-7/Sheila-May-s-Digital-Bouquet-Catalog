@@ -1,3 +1,4 @@
+import ScrollHints from './ScrollHints.tsx'
 import { useState, type ReactNode } from 'react'
 import { RowsSkeleton } from './Skeleton.tsx'
 import { useApi } from '../lib/api.ts'
@@ -142,33 +143,35 @@ function Seasonal({ rows, period, className }: { rows: Data['seasonal']; period:
   const max = Math.max(1, ...rows.map((r) => r.views))
   return (
     <Panel className={className} title="Trends by occasion" note={{ week: 'Views per day, last 7 days.', month: 'Views per week, last 30 days. Each column is one 7-day span with its dates shown; the oldest may be shorter.', year: 'Views per month, last 365 days; the oldest month may be partial.' }[period.id] + ' Darker means more views.'}>
-      <div className="overflow-x-auto">
-        <table className="w-full border-separate border-spacing-0.5 text-center text-[.72rem]">
-          <thead>
-            <tr>
-              <th className="text-left">Occasion</th>
-              {months.map((m) => <th key={m} title={period.id === 'month' ? `Week of ${m}` : m} className="font-bold">{m}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {occasions.map(([id, name]) => (
-              <tr key={id}>
-                <th className="text-left font-normal whitespace-nowrap">{name}</th>
-                {rows.filter((r) => r.id === id).map((r) => (
-                  <td
-                    key={r.month}
-                    title={`${name}, ${r.month}: ${r.views} views`}
-                    className={`min-w-8 rounded py-0.5 ${r.views / max > 0.55 ? 'text-white' : ''}`}
-                    style={{ background: `rgb(179 32 95 / ${r.views ? 0.12 + 0.88 * (r.views / max) : 0.04})` }}
-                  >
-                    {r.views}
-                  </td>
-                ))}
+      <ScrollHints>
+        <div className="overflow-x-auto">
+          <table className="w-full border-separate border-spacing-0.5 text-center text-[.72rem]">
+            <thead>
+              <tr>
+                <th className="text-left">Occasion</th>
+                {months.map((m) => <th key={m} title={period.id === 'month' ? `Week of ${m}` : m} className="font-bold">{m}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {occasions.map(([id, name]) => (
+                <tr key={id}>
+                  <th className="text-left font-normal whitespace-nowrap">{name}</th>
+                  {rows.filter((r) => r.id === id).map((r) => (
+                    <td
+                      key={r.month}
+                      title={`${name}, ${r.month}: ${r.views} views`}
+                      className={`min-w-8 rounded py-0.5 ${r.views / max > 0.55 ? 'text-white' : ''}`}
+                      style={{ background: `rgb(179 32 95 / ${r.views ? 0.12 + 0.88 * (r.views / max) : 0.04})` }}
+                    >
+                      {r.views}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </ScrollHints>
     </Panel>
   )
 }

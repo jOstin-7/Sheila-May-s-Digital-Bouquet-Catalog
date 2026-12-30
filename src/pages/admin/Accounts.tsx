@@ -1,3 +1,4 @@
+import ScrollHints from '../../components/ScrollHints.tsx'
 import { useState, type FormEvent } from 'react'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
@@ -127,26 +128,28 @@ export default function Accounts() {
         <PanelTag>Staff accounts</PanelTag>
         {error && <p role="alert" className="text-[#b42318]">{error}</p>}
         {listError && <p role="alert" className="text-[#b42318]">{listError}</p>}
-        <div className="overflow-x-auto">
-          <table className="tbl">
-            <thead><tr><th>Email</th><th>Role</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {data?.map((a) => (
-                <tr key={a.id}>
-                  <td className="font-bold">
-                    {a.email}
-                    {a.isYou && <span className="ml-2 rounded-full bg-blush px-2 py-0.5 text-[.75rem] font-bold text-magenta">You</span>}
-                  </td>
-                  <td><RoleBadge role={a.role} /></td>
-                  <td className="text-right whitespace-nowrap">
-                    <button type="button" className={`${pillBtn} mr-2`} onClick={() => open({ id: a.id, email: a.email, role: a.role, password: '', confirm: '', isYou: a.isYou })}>Edit</button>
-                    {!a.isYou && <button type="button" className={pillDanger} onClick={() => remove(a)}>Archive</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ScrollHints>
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead><tr><th>Email</th><th>Role</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                {data?.map((a) => (
+                  <tr key={a.id}>
+                    <td className="font-bold">
+                      {a.email}
+                      {a.isYou && <span className="ml-2 rounded-full bg-blush px-2 py-0.5 text-[.75rem] font-bold text-magenta">You</span>}
+                    </td>
+                    <td><RoleBadge role={a.role} /></td>
+                    <td className="text-right whitespace-nowrap">
+                      <button type="button" className={`${pillBtn} mr-2`} onClick={() => open({ id: a.id, email: a.email, role: a.role, password: '', confirm: '', isYou: a.isYou })}>Edit</button>
+                      {!a.isYou && <button type="button" className={pillDanger} onClick={() => remove(a)}>Archive</button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ScrollHints>
       </section>
       {confirmDialog}
     </>

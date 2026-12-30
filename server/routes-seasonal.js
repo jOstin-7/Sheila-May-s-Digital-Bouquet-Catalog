@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { requireAdmin } from './auth.js'
 import { query } from './db.js'
-import { CARD_COLUMNS } from './queries.js'
+import { CARD_COLUMNS, IN_STOCK } from './queries.js'
 import { HttpError, intId } from './util.js'
 
 // The themed section on the home page. It shows from its first day to its last day, in the shop's time.
@@ -24,7 +24,7 @@ export async function currentSeason(_req, res) {
   if (!rows[0]) return res.json(null)
   const products = await query(
     `SELECT ${CARD_COLUMNS} FROM Flower_Arrangement a
-     WHERE a.Archived_At IS NULL AND a.Price <> 'Sold'
+     WHERE a.Archived_At IS NULL AND ${IN_STOCK}
        AND EXISTS (SELECT 1 FROM Product_Occasion x WHERE x.Arrangement_ID = a.Arrangement_ID AND x.Occasion_ID = $1)
      ORDER BY a.Arrangement_ID DESC LIMIT 5`,
     [rows[0].occasionId],

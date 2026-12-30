@@ -10,6 +10,8 @@ export default function PublicLayout() {
   const { occasions } = options
   const { pathname, search } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  // On phones the occasions open and close by tapping. Wider screens use hover, so this is not needed there.
+  const [occasionsOpen, setOccasionsOpen] = useState(false)
   const message = useApi<Announcement>('/announcement').data?.message ?? ''
   // The occasion chosen in the catalog, if any, so the header can show it as selected.
   const selected = pathname === '/catalog' ? new URLSearchParams(search).get('occasion') : null
@@ -17,6 +19,7 @@ export default function PublicLayout() {
   useEffect(() => {
     window.scrollTo(0, 0)
     setMenuOpen(false)
+    setOccasionsOpen(false)
   }, [pathname, search])
   return (
     // --announce-h lets full-screen sections leave room for the announcement bar.
@@ -37,7 +40,10 @@ export default function PublicLayout() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="main-nav"
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={() => {
+              setMenuOpen((o) => !o)
+              setOccasionsOpen(false)
+            }}
           >
             {menuOpen ? '✕' : '☰'}
           </button>
@@ -49,8 +55,16 @@ export default function PublicLayout() {
             <NavLink to="/" end className="nav-link">Home</NavLink>
             <NavLink to="/catalog" className="nav-link">Catalog</NavLink>
             <div className="group relative">
-              <button type="button" className={`nav-link${selected ? ' active' : ''}`}>Occasions ▾</button>
-              <ul className="dropdown-menu static block min-w-[230px] border-0 pt-1 pl-3 md:absolute md:top-full md:left-0 md:hidden md:rounded-xl md:border md:border-line md:bg-white md:p-1.5 md:pl-1.5 md:shadow-[0_12px_28px_rgba(138,22,72,.18)] md:group-focus-within:block md:group-hover:block">
+              <button
+                type="button"
+                className={`nav-link occasions-toggle${selected ? ' active' : ''}`}
+                aria-expanded={occasionsOpen}
+                aria-controls="occasion-menu"
+                onClick={() => setOccasionsOpen((o) => !o)}
+              >
+                Occasions <span aria-hidden="true" className={`inline-block transition-[rotate] duration-200 ${occasionsOpen ? 'max-md:rotate-180' : ''}`}>▾</span>
+              </button>
+              <ul id="occasion-menu" className={`dropdown-menu static ${occasionsOpen ? 'block' : 'hidden'} min-w-[230px] border-0 pt-1 pl-3 md:absolute md:top-full md:left-0 md:hidden md:rounded-xl md:border md:border-line md:bg-white md:p-1.5 md:pl-1.5 md:shadow-[0_12px_28px_rgba(138,22,72,.18)] md:group-focus-within:block md:group-hover:block`}>
                 {occasions.map((o) => (
                   <li key={o.id}>
                     <Link

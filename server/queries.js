@@ -35,6 +35,9 @@ export const AVAILABILITY_COLUMNS = `
   ARRAY(SELECT ft.Flower_Name ${MISSING} ORDER BY ft.Flower_ID) AS "missingFlowers",
   (a.Is_Available AND NOT EXISTS (SELECT 1 ${MISSING})) AS available`
 
+// What a customer can get now: available by the rule above, and not marked Sold.
+export const IN_STOCK = `(a.Is_Available AND NOT EXISTS (SELECT 1 ${MISSING}) AND lower(trim(a.Price)) <> 'sold')`
+
 /** Columns every arrangement card needs. Use with "FROM Flower_Arrangement a". */
 export const CARD_COLUMNS = `
   a.Arrangement_ID AS id,
@@ -104,6 +107,8 @@ export function catalogFilters(q, { nameOnly = false } = {}) {
     where.push(`EXISTS (SELECT 1 FROM Stem_Count s WHERE s.Archived_At IS NULL AND s.Stem_Count_ID::text = ANY(${p}::text[])
       AND a.Stem_Count >= s.Min_Stems AND (s.Max_Stems IS NULL OR a.Stem_Count <= s.Max_Stems))`)
   }
+  if (q.available === '1') where.push(IN_STOCK)
+
   const ranges = PRICE_RANGES.filter((r) => list(q.price).includes(r.id))
   if (ranges.length) where.push(`(${ranges.map((r) => `(${r.sql})`).join(' OR ')})`) // text comes from PRICE_RANGES, never from the request
 

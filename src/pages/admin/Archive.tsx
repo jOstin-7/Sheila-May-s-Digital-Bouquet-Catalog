@@ -1,3 +1,4 @@
+import ScrollHints from '../../components/ScrollHints.tsx'
 import { useState } from 'react'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
 import PanelTag from '../../components/PanelTag.tsx'
@@ -51,35 +52,37 @@ export default function Archive() {
         {error && <p role="alert" className="text-[#b42318]">{error}</p>}
         {actionError && <p role="alert" className="text-[#b42318]">{actionError}</p>}
         <input type="search" className="mb-3 max-w-[340px]" placeholder="Search the archive" aria-label="Search the archive by name or type" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="overflow-x-auto">
-          <table className="tbl tbl-green">
-            <thead>
-              <tr>
-                <th><span className="sr-only">Photo</span></th>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Archived</th>
-                {isAdmin && <th><span className="sr-only">Actions</span></th>}
-              </tr>
-            </thead>
-            <tbody>
-              {shown?.map((x) => (
-                <tr key={`${x.type}-${x.id}`}>
-                  <td className="w-[1%]">{x.image && <img src={x.image} alt="" loading="lazy" className="size-12 rounded-lg object-cover" />}</td>
-                  <td className="font-bold">{x.name}</td>
-                  <td>{x.label}</td>
-                  <td>{new Date(x.archivedAt).toLocaleDateString('en-PH', { dateStyle: 'medium' })}</td>
-                  {isAdmin && (
-                    <td className="text-right whitespace-nowrap">
-                      <button type="button" className={`${pillBtn} mr-2`} onClick={() => act(x, false)}>Restore</button>
-                      <button type="button" className={pillDanger} onClick={() => act(x, true)}>Delete</button>
-                    </td>
-                  )}
+        <ScrollHints>
+          <div className="overflow-x-auto">
+            <table className="tbl tbl-green">
+              <thead>
+                <tr>
+                  <th><span className="sr-only">Photo</span></th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Archived</th>
+                  {isAdmin && <th><span className="sr-only">Actions</span></th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {shown?.map((x) => (
+                  <tr key={`${x.type}-${x.id}`}>
+                    <td className="w-[1%]">{x.image && <img src={x.image} alt="" loading="lazy" className="size-12 rounded-lg object-cover" />}</td>
+                    <td className="font-bold">{x.name}</td>
+                    <td>{x.label}</td>
+                    <td>{new Date(x.archivedAt).toLocaleDateString('en-PH', { dateStyle: 'medium' })}</td>
+                    {isAdmin && (
+                      <td className="text-right whitespace-nowrap">
+                        <button type="button" className={`${pillBtn} mr-2`} onClick={() => act(x, false)}>Restore</button>
+                        <button type="button" className={pillDanger} onClick={() => act(x, true)}>Delete</button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ScrollHints>
         {shown && shown.length === 0 && <p className="mb-0 text-stone">{data?.length ? 'Nothing in the Archive matches your search.' : 'The Archive is empty.'}</p>}
       </section>
       {confirmDialog}

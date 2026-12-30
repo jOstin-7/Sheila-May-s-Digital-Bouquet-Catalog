@@ -71,6 +71,14 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
   const [menuOpen, setMenuOpen] = useState(false)
   const active = [...params.keys()].length
 
+  const availableOnly = params.get('available') === '1'
+  const toggleAvailable = () => {
+    const next = new URLSearchParams(params)
+    if (availableOnly) next.delete('available')
+    else next.set('available', '1')
+    setParams(next, { replace: true })
+  }
+
   // Wait for a pause in typing before searching.
   useEffect(() => {
     const t = setTimeout(() => {
@@ -119,6 +127,10 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
           The filter choices could not be loaded: {error}
         </p>
       )}
+      <label className="mb-3 flex cursor-pointer items-center gap-2 rounded-lg bg-leaf-tint px-3 py-2 font-bold text-leaf">
+        <input type="checkbox" checked={availableOnly} onChange={toggleAvailable} />
+        Available only
+      </label>
       <Group startOpen title="Category" param="category" items={names(options.categories)} />
       <Group startOpen title="Occasion" param="occasion" items={names(options.occasions)} />
       <Group startOpen title="Number of flowers" param="count" items={names(options.flowerCounts)} />

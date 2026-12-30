@@ -1,3 +1,4 @@
+import ScrollHints from '../../components/ScrollHints.tsx'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useConfirm } from '../../components/ConfirmModal.tsx'
@@ -165,72 +166,74 @@ export default function Products() {
             <span className="ml-auto text-[.8rem] text-stone">Click a column heading to filter.</span>
           )}
         </div>
-        <div className="overflow-x-auto">
-          <table className="tbl tbl-green">
-            <thead>
-              <tr>
-                <th><span className="sr-only">Photo</span></th>
-                <ColumnFilter title="Name" count={search ? 1 : 0}>
-                  <input type="search" autoFocus placeholder="Search by name" aria-label="Search by name" value={name} onChange={(e) => setName(e.target.value)} />
-                </ColumnFilter>
-                {columns.map((c) => (
-                  <ColumnFilter key={c.key} title={c.title} count={picked[c.key].length}>
-                    {c.choices.length === 0 && <p className="m-0 text-stone">No choices yet.</p>}
-                    {c.choices.map((x) => (
-                      <label key={x.value} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-leaf-tint">
-                        <input type="checkbox" checked={picked[c.key].includes(x.value)} onChange={() => toggle(c.key, x.value)} />
-                        {x.label}
-                      </label>
-                    ))}
+        <ScrollHints>
+          <div className="overflow-x-auto">
+            <table className="tbl tbl-green">
+              <thead>
+                <tr>
+                  <th><span className="sr-only">Photo</span></th>
+                  <ColumnFilter title="Name" count={search ? 1 : 0}>
+                    <input type="search" autoFocus placeholder="Search by name" aria-label="Search by name" value={name} onChange={(e) => setName(e.target.value)} />
                   </ColumnFilter>
-                ))}
-                <th>Availability</th>
-                <th><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown?.map((p) => (
-                <tr
-                  key={p.id}
-                  className="cursor-pointer select-none"
-                  title="Double-click to open"
-                  onDoubleClick={(e) => {
-                    // Double clicks on Edit or Archive keep their own meaning.
-                    if (!(e.target as HTMLElement).closest('a, button')) navigate(`/admin/products/${p.id}/edit`)
-                  }}
-                >
-                  <td className="w-[1%] min-w-[4.5rem]">
-                    <Thumb src={p.image} />
-                  </td>
-                  <td className="font-bold">{p.name}</td>
-                  {[p.categories, p.occasions, p.flowerTypes, p.colors].map((list, i) => (
-                    <td key={i}>{list.length ? list.join(', ') : <span className="text-stone">—</span>}</td>
+                  {columns.map((c) => (
+                    <ColumnFilter key={c.key} title={c.title} count={picked[c.key].length}>
+                      {c.choices.length === 0 && <p className="m-0 text-stone">No choices yet.</p>}
+                      {c.choices.map((x) => (
+                        <label key={x.value} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-leaf-tint">
+                          <input type="checkbox" checked={picked[c.key].includes(x.value)} onChange={() => toggle(c.key, x.value)} />
+                          {x.label}
+                        </label>
+                      ))}
+                    </ColumnFilter>
                   ))}
-                  <td>{p.flowers ?? ''}</td>
-                  <td><PriceTag price={p.price} salePrice={p.salePrice} /></td>
-                  <td>
-                    <button
-                      type="button"
-                      className={p.available ? pillBtn : pillDanger}
-                      title={p.markedAvailable ? 'Click to mark unavailable' : 'Click to mark available'}
-                      onClick={() => setAvailable(`products/${p.id}`, !p.markedAvailable)}
-                    >
-                      {p.available ? 'Available' : 'Not available'}
-                    </button>
-                    {!!p.missingFlowers?.length && <p className="m-0 mt-1 text-[.8rem] text-stone">No {p.missingFlowers.join(', ')}</p>}
-                  </td>
-                  <td className="w-[1%] text-right">
-                    <div className="flex flex-col items-stretch gap-1 text-center">
-                    <Link to={`/admin/products/${p.id}/edit`} className={pillBtn}>Edit</Link>
-                    <PageLinkButton id={p.id} />
-                    <button type="button" className={pillDanger} onClick={() => remove(p)}>Archive</button>
-                    </div>
-                  </td>
+                  <th>Availability</th>
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {shown?.map((p) => (
+                  <tr
+                    key={p.id}
+                    className="cursor-pointer select-none"
+                    title="Double-click to open"
+                    onDoubleClick={(e) => {
+                      // Double clicks on Edit or Archive keep their own meaning.
+                      if (!(e.target as HTMLElement).closest('a, button')) navigate(`/admin/products/${p.id}/edit`)
+                    }}
+                  >
+                    <td className="w-[1%] min-w-[4.5rem]">
+                      <Thumb src={p.image} />
+                    </td>
+                    <td className="font-bold">{p.name}</td>
+                    {[p.categories, p.occasions, p.flowerTypes, p.colors].map((list, i) => (
+                      <td key={i}>{list.length ? list.join(', ') : <span className="text-stone">—</span>}</td>
+                    ))}
+                    <td>{p.flowers ?? ''}</td>
+                    <td><PriceTag price={p.price} salePrice={p.salePrice} /></td>
+                    <td>
+                      <button
+                        type="button"
+                        className={p.available ? pillBtn : pillDanger}
+                        title={p.markedAvailable ? 'Click to mark unavailable' : 'Click to mark available'}
+                        onClick={() => setAvailable(`products/${p.id}`, !p.markedAvailable)}
+                      >
+                        {p.available ? 'Available' : 'Not available'}
+                      </button>
+                      {!!p.missingFlowers?.length && <p className="m-0 mt-1 text-[.8rem] text-stone">No {p.missingFlowers.join(', ')}</p>}
+                    </td>
+                    <td className="w-[1%] text-right">
+                      <div className="flex flex-col items-stretch gap-1 text-center">
+                      <Link to={`/admin/products/${p.id}/edit`} className={pillBtn}>Edit</Link>
+                      <PageLinkButton id={p.id} />
+                      <button type="button" className={pillDanger} onClick={() => remove(p)}>Archive</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ScrollHints>
         {shown && shown.length === 0 && (
           <p className="mb-0 text-stone">{filtered ? 'No arrangements match these filters. Try changing your search or removing a filter.' : 'No arrangements yet. Use "Add arrangement" to add the first one.'}</p>
         )}

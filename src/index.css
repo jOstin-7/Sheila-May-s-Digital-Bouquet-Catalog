@@ -685,3 +685,75 @@ input[type="checkbox"]:not(.sr-only, .hidden):checked {
   font-size: 0.8rem;
   color: var(--color-leaf);
 }
+
+/* Arrows on areas that scroll sideways. They nudge outwards to show which way there is more. */
+.scroll-arrow {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  border: 1px solid rgb(178 34 95 / 0.35);
+  border-radius: 50%;
+  background-color: rgb(255 255 255 / 0.92);
+  color: var(--color-magenta);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-arrow-left { animation: nudge-left 1.4s ease-in-out infinite; }
+  .scroll-arrow-right { animation: nudge-right 1.4s ease-in-out infinite; }
+}
+@keyframes nudge-left { 50% { translate: -4px 0; } }
+@keyframes nudge-right { 50% { translate: 4px 0; } }
+
+/* Phones have no hover: a tap leaves the Occasions pill looking pressed, so plain it again once closed. */
+@media (max-width: 767px) {
+  .group > .nav-link.occasions-toggle[aria-expanded="false"]:not(.active) {
+    translate: 0 0;
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--color-ink);
+    box-shadow: none;
+  }
+}
+
+/* Sideways sliders: the browser's own bar is hidden and replaced by one with a flower to drag. */
+.scroll-contents > * { scrollbar-width: none; }
+.scroll-contents > *::-webkit-scrollbar { display: none; }
+input[type="range"].flower-slider {
+  --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.8' r='4.4' fill='%23d9548a' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='17.9' cy='10.1' r='4.4' fill='%23d9548a' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='15.6' cy='17' r='4.4' fill='%23d9548a' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='8.4' cy='17' r='4.4' fill='%23d9548a' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='6.1' cy='10.1' r='4.4' fill='%23d9548a' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.8' r='4.4' fill='%23d9548a'/%3E%3Ccircle cx='17.9' cy='10.1' r='4.4' fill='%23d9548a'/%3E%3Ccircle cx='15.6' cy='17' r='4.4' fill='%23d9548a'/%3E%3Ccircle cx='8.4' cy='17' r='4.4' fill='%23d9548a'/%3E%3Ccircle cx='6.1' cy='10.1' r='4.4' fill='%23d9548a'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%23f6c453'/%3E%3C/svg%3E");
+  --track: rgb(178 34 95 / 0.28);
+  appearance: none;
+  display: block;
+  width: min(75%, 22rem);
+  height: 1.75rem;
+  margin: 0.25rem auto 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+/* White flowers on green: the green areas and panels. */
+.bg-leaf-tint input[type="range"].flower-slider,
+.green-panel input[type="range"].flower-slider {
+  --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.8' r='4.4' fill='%23ffffff' stroke='%234c7f6b' stroke-width='2'/%3E%3Ccircle cx='17.9' cy='10.1' r='4.4' fill='%23ffffff' stroke='%234c7f6b' stroke-width='2'/%3E%3Ccircle cx='15.6' cy='17' r='4.4' fill='%23ffffff' stroke='%234c7f6b' stroke-width='2'/%3E%3Ccircle cx='8.4' cy='17' r='4.4' fill='%23ffffff' stroke='%234c7f6b' stroke-width='2'/%3E%3Ccircle cx='6.1' cy='10.1' r='4.4' fill='%23ffffff' stroke='%234c7f6b' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.8' r='4.4' fill='%23ffffff'/%3E%3Ccircle cx='17.9' cy='10.1' r='4.4' fill='%23ffffff'/%3E%3Ccircle cx='15.6' cy='17' r='4.4' fill='%23ffffff'/%3E%3Ccircle cx='8.4' cy='17' r='4.4' fill='%23ffffff'/%3E%3Ccircle cx='6.1' cy='10.1' r='4.4' fill='%23ffffff'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%23f6c453'/%3E%3C/svg%3E");
+  --track: rgb(76 127 107 / 0.55);
+}
+input[type="range"].flower-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--track); }
+input[type="range"].flower-slider::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
+input[type="range"].flower-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: calc(3px - 0.8rem);
+  border: 0;
+  background: var(--thumb) center / contain no-repeat;
+}
+input[type="range"].flower-slider::-moz-range-thumb {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--thumb) center / contain no-repeat;
+}
