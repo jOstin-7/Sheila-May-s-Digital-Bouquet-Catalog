@@ -35,6 +35,6 @@ SELECT * FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM Stem_Count);
 
 -- Phone, hours and the shop story are left blank until the owner fills them in under Shop info.
-INSERT INTO Shop_Info (Shop_ID, Messenger, Address) VALUES
-  (1, 'facebook.com/sheilamaysblossoms', '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna')
+INSERT INTO Shop_Info (Shop_ID, Messenger, Address, Store_Hours) VALUES
+  (1, 'facebook.com/FreshBlossomsLaguna', '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna', '9:00 AM – 6:00 PM')
 ON CONFLICT DO NOTHING;

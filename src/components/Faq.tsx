@@ -1,18 +1,7 @@
 import { useState } from 'react'
+import { useSite } from '../lib/site-context.ts'
+import { PAYMENT_METHODS, shopContact } from '../lib/shop-defaults.ts'
 import Leaf from './Leaf.tsx'
-
-const faqs = [
-  { q: 'How do I order an arrangement?', a: 'Choose a design from the catalog, then message us the bouquet you picked to finalize your order. Settle full payment to confirm it.' },
-  { q: 'Can I order or pay on this website?', a: 'No. Orders and payments are arranged directly with the shop. We accept GCash, bank transfer (BPI and PSBank) and cash.' },
-  { q: 'Do I need an account to browse?', a: 'No, you can browse the catalog without signing up.' },
-  { q: 'Do you make custom, made-to-order designs?', a: 'Yes. Same-day orders depend on flower availability, so please allow 5 to 7 days for your preferred flowers. Set your budget and we design around it, or tell us how many stems you want and we send a quotation.' },
-  { q: 'Which occasions do you make arrangements for?', a: 'Birthdays, anniversaries, graduations, Valentine’s Day, Mother’s Day, weddings, funerals, inaugurations and ribbon cuttings. Details to be confirmed.' },
-  { q: 'Can I search by price, flower type or color?', a: 'Yes. Use the filters in the catalog to narrow by occasion, price range, flower type or color.' },
-  { q: 'How do I know if an arrangement is available?', a: 'Each arrangement is marked as available or out of stock. Please confirm with the shop when you order.' },
-  { q: 'Do you deliver, or can I pick up my order?', a: 'Both. Delivery is in the morning (10:00 am – 12:00 pm) or afternoon (1:00 pm – 5:00 pm), with no exact time guaranteed. You can also pick up at the shop during store hours.' },
-  { q: 'Can I include a message card?', a: 'Message card options and any charge to be confirmed.' },
-  { q: 'Where is the shop, and when is it open?', a: '10405 Lopez Avenue, Batong Malake, Los Baños, Laguna. Store hours are 9:00 AM – 6:00 PM.' },
-]
 
 // Small fixed petals scattered around the leaf sprig above the heading.
 const petals = [
@@ -25,6 +14,21 @@ const petals = [
 ]
 
 export default function Faq() {
+  // The shop's own details, so a change to the hours or phone numbers shows here too.
+  const { shop } = useSite()
+  const { address, hours, phones } = shopContact(shop)
+  const faqs = [
+    { q: 'How do I order an arrangement?', a: 'Choose a design from the catalog, then message us the bouquet you picked to finalize your order. Settle full payment to confirm it.' },
+    { q: 'Do I need an account, or can I order on this website?', a: 'No account is needed to browse. The website has no cart or checkout, so orders and payments are arranged directly with the shop.' },
+    { q: 'Which payment methods do you accept?', a: `We accept ${PAYMENT_METHODS}. Payment is made directly with the shop, and full payment confirms your order.` },
+    { q: 'Do you make custom, made-to-order designs?', a: 'Yes. Set your budget and we design around it, or tell us how many stems you want and we send a quotation.' },
+    { q: 'How far ahead should I order?', a: 'Same-day orders depend on flower availability. Please allow 5 to 7 days to make sure your preferred flowers will be available.' },
+    { q: 'Which occasions do you make arrangements for?', a: 'Birthdays, anniversaries, graduations, Valentine’s Day, Mother’s Day, weddings, funerals, inaugurations and ribbon cuttings.' },
+    { q: 'Can I search by price, flower type or color?', a: 'Yes. Use the filters in the catalog to narrow by occasion, price range, flower type or color.' },
+    { q: 'How do I know if an arrangement is available?', a: 'Each arrangement is marked as available or out of stock. Please confirm with the shop when you order.' },
+    { q: 'Do you deliver, or can I pick up my order?', a: 'Both. Delivery is in the morning (10:00 am – 12:00 pm) or afternoon (1:00 pm – 5:00 pm), with no exact time guaranteed. You can also pick up at the shop during store hours.' },
+    { q: 'Where is the shop, and when is it open?', a: `${address}. Store hours are ${hours}. Call or message us at ${phones.join(' or ')}.` },
+  ]
   // Questions that are currently open. More than one can be open at a time.
   const [open, setOpen] = useState<string[]>([])
   const toggle = (q: string) => setOpen((list) => (list.includes(q) ? list.filter((x) => x !== q) : [...list, q]))
