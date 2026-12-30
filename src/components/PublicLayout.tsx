@@ -22,7 +22,7 @@ export default function PublicLayout() {
     // --announce-h lets full-screen sections leave room for the announcement bar.
     <div style={{ '--announce-h': message ? '72px' : '0px' } as CSSProperties}>
       <header className="sticky top-0 z-50 border-b border-[#ecbdd3] bg-header">
-        <div className="wrap-left flex h-[72px] items-center gap-4 md:gap-6">
+        <div className="wrap-left relative z-10 flex h-[72px] items-center gap-4 md:gap-6">
           <Link to="/" className="mr-auto flex items-center gap-3">
             <img src="/logo.png" alt="Sheila May's Blossoms Flower & Gift Shop" className="block h-[60px] w-auto" width="800" height="491" />
             <span className="hidden leading-none sm:block" aria-hidden="true">
@@ -68,8 +68,8 @@ export default function PublicLayout() {
             <NavLink to="/contact" className="nav-link">Contact</NavLink>
           </nav>
         </div>
+        {message && <AnnouncementBar message={message} />}
       </header>
-      {message && <AnnouncementBar message={message} />}
       <main><Outlet /></main>
       <Footer />
     </div>

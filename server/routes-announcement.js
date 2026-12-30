@@ -5,8 +5,15 @@ import { HttpError } from './util.js'
 
 // The scrolling announcement above the navbar. There is only ever one; an empty message hides it.
 async function read() {
-  const { rows } = await query('SELECT Message AS message FROM Announcement WHERE Announcement_ID = 1')
-  return { message: rows[0]?.message ?? '' }
+  try {
+    const { rows } = await query('SELECT Message AS message FROM Announcement WHERE Announcement_ID = 1')
+    return { message: rows[0]?.message ?? '' }
+  } catch (err) {
+    // 42P01: the table is not there yet. Hide the bar rather than fail every public page.
+    if (err.code !== '42P01') throw err
+    console.warn('The Announcement table is missing. Run: npm run db:init')
+    return { message: '' }
+  }
 }
 
 /** What visitors get. */

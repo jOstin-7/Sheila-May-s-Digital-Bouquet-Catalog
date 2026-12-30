@@ -47,7 +47,7 @@ export default function LegalPage({ title, intro, updated, summary, sections, ot
         </nav>
 
         {sections.map((s, i) => (
-          <section key={s.id} id={s.id} className="mb-9 scroll-mt-24" aria-labelledby={`${s.id}-title`}>
+          <section key={s.id} id={s.id} className="mb-9 scroll-mt-[calc(6rem+var(--announce-h,0px))]" aria-labelledby={`${s.id}-title`}>
             <h2 id={`${s.id}-title`} className="mb-3 font-serif text-[1.5rem] font-normal text-ink">
               <span className="mr-2 text-magenta">{i + 1}.</span>{s.title}
             </h2>
